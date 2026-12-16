@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pocket Beam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#192d2a;font:16px/1.45 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #d4dad3}strong{font-size:23px;letter-spacing:-1px}strong b{color:#00755f}#connection{font-size:14px;color:#006652}nav{margin:24px 0;gap:5px}button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;font-weight:600}button{border:0;background:#e5e9e2;padding:10px 15px;border-radius:9px}nav button{background:none}button[aria-pressed=true],.primary{background:#006754;color:white}button:disabled{opacity:.5;cursor:wait}section{background:white;border:1px solid #dde1d9;border-radius:18px;padding:24px;min-width:0}#compose{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}h1{font:normal 34px Georgia;margin:0 0 10px;letter-spacing:-1px}p,small{color:#51635f;margin:8px 0 16px}input,textarea{background:#f9faf7;border:1px solid #ccd4cb;border-radius:9px;padding:12px;width:100%;margin:8px 0 14px}textarea{resize:vertical;min-height:235px;line-height:1.55}label{font-size:14px;font-weight:600}aside{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}canvas{width:min(100%,296px);height:auto;display:block;border:10px solid #202c2b;border-radius:14px;box-shadow:0 12px 24px #28383118;background:white}#report{position:sticky;bottom:6px;border-radius:10px;background:#deeee6;padding:14px;overflow-wrap:anywhere;white-space:pre-line}#report.bad{background:#fbe3db;color:#7a2913}#report:empty,[hidden]{display:none!important}.item{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}#track{margin-top:12px;font-size:14px}a{color:#006754}footer{font-size:13px;margin-top:20px;color:#566}input[type=file]{font-size:14px}button:hover{filter:brightness(.94)}@media(max-width:700px){main{padding:14px}#compose{grid-template-columns:1fr}section{padding:16px}nav{margin:12px 0}nav button{padding:9px}aside{margin-top:10px}h1{font-size:29px}textarea{min-height:155px}header{padding-bottom:12px}}
+
+#pair{background:#e3eee7;margin-top:20px;padding:16px 20px;border-radius:14px}#pair p{margin:0 0 10px;font-size:14px}#ip{width:210px;margin:0;background:white;flex:1;min-width:135px}#pair a{font-size:14px}#connection{font-weight:600}#pair small{margin:9px 0 0;display:block}#report{z-index:2}button:disabled{cursor:default}header strong:after{content:'  /  not jack';font:14px system-ui;letter-spacing:0;color:#62756c}nav{margin:15px 0}canvas{width:min(100%,258px)}@media(max-width:700px){#pair{padding:13px}#pair a{display:block;width:100%}header strong:after{display:none}main{padding:12px}} 
+</style>
+<main><header><strong><b>◉</b> Pocket Beam</strong><span id=connection>Offline editor</span></header>
+<form id=pair>
+<p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
+<div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
+<button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">Open on X4 ↗</a></div>
+<small id=hint>Allow local network access if prompted. If your browser blocks the connection, use Open on X4.</small></form>
+<nav id=tabs></nav>
+<div id=compose><section>
+<h1 id=head></h1><p id=desc></p>
+<label for=name>File name</label><input id=name placeholder="John 15 - Stay Connected" maxlength=85>
+<div id=writing><label for=bodytext id=prompt>Notes</label><textarea id=bodytext placeholder="Write or paste here…"></textarea></div>
+<div id=photo hidden><label for=picture>Choose an image</label><input type=file accept="image/jpeg,image/png,image/webp" id=picture></div>
+<div class=line><button class=primary id=send>Send to X4</button><button id=outline>Sermon outline</button><button id=add hidden>New page</button></div>
+</section><aside><canvas id=screen width=480 height=800></canvas>
+<div class=line id=track><button id=prev aria-label="Previous page">‹</button><span id=counter></span><button id=next aria-label="Next page">›</button></div></aside></div>
+<section id=backup hidden><h1>Back up notes</h1><p>Save text and Markdown from /notes/ plus My Clippings.txt. Files on the X4 stay in place.</p><div class=line><button class=primary id=all>Prepare ZIP</button><button id=refresh>Refresh</button><a hidden id=zip>Save ZIP</a></div><div id=items></div></section>
+<p id=report role=status></p>
+<footer>Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main>
+<script>
+// QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
+function qr(text,mask=0){
+ const src=new TextEncoder().encode(text),v=[0,14,26,42,62,84,106,122,152,180,213,251,287,331,362,412,450,504].findIndex(n=>n>=src.length);
+ if(v<1)throw Error('Use 1 to 504 bytes of QR text.');
+ const N=17+4*v,b=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11][v],ecc=[0,10,16,26,36,48,64,72,88,110,130,150,176,198,216,240,280,308][v]/b;
+ const grid=Array.from({length:N},()=>Array(N).fill(null));
+ function put(x,y,val){if(x>=0&&x<N&&y>=0&&y<N)grid[y][x]=+!!val}
+ for(let i=0;i<N;i++){put(i,6,1-i%2);put(6,i,1-i%2)}
+ function square(x,y,r){for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+ const d=Math.max(Math.abs(i),Math.abs(j));put(x+i,y+j,r===4?d!==2&&d!==4:d!==1)}}
+ square(3,3,4);square(N-4,3,4);square(3,N-4,4);
+ if(v>1){
+ const m=Math.floor(v/7)+2,step=2*Math.ceil((N-13)/(2*m-2)),a=[6];
+ for(let i=m-2;i>=0;i--)a.push(N-7-i*step);
+ for(let x of a)for(let y of a)if(!((x===6&&(y===6||y===N-7))||(x===N-7&&y===6)))square(x,y,2);
+ }
+ function bch(t,p,k){let r=t;for(let i=0;i<k;i++)r=(r<<1)^((r>>(k-1))*p);return (t<<k)|r}
+ let f=bch(mask,0x537,10)^0x5412;
+ for(let i=0;i<15;i++){
+ const bit=(f>>i)&1;
+ if(i<8)put(8,i<6?i:i+1,bit);else put(i===8?7:14-i,8,bit);
+ if(i<8)put(N-1-i,8,bit);else put(8,N-15+i,bit)
+ }
+ put(8,N-8,1);
+ if(v>=7)for(let i=0;i<18;i++){
+ let x=N-11+i%3,y=Math.floor(i/3),bit=(bch(v,0x1f25,12)>>i)&1;put(x,y,bit);put(y,x,bit)
+ }
+ const count=Math.floor(grid.flat().filter(x=>x===null).length/8)-b*ecc;
+ let bits=[],data=[];
+ function add(n,k){while(k--)bits.push((n>>k)&1)}
+ add(4,4);add(src.length,v<10?8:16);for(let x of src)add(x,8);add(0,4);
+ for(let i=0;i<bits.length;i+=8)data.push(bits.slice(i,i+8).reduce((a,c)=>2*a+c,0));
+ for(let i=0;data.length<count;i++)data.push(i%2?17:236);
+ function mul(a,c){let z=0;while(c){if(c&1)z^=a;a=(a<<1)^((a>>7)*285);c>>=1}return z}
+ let g=[1];for(let i=0,r=1;i<ecc;i++,r=mul(r,2)){
+ let t=[...g,0];g.forEach((x,j)=>t[j+1]^=mul(x,r));g=t
+ }
+ let chunks=[],checks=[],stream=[];
+ for(let i=0;i<b;i++){
+ let part=data.splice(0,Math.floor(count/b)+(i>=b-count%b?1:0)),rem=Array(ecc).fill(0);
+ for(let x of part){let factor=rem.shift()^x;rem.push(0);for(let j=0;j<ecc;j++)rem[j]^=mul(factor,g[j+1])}
+ chunks.push(part);checks.push(rem)
+ }
+ for(let arr of [chunks,checks])for(let j=0;j<arr[b-1].length;j++)for(let c of arr)if(j<c.length)stream.push(c[j]);
+ let idx=0,up=true;
+ for(let x=N-1;x>0;x-=2){
+ if(x===6)x--;
+ for(let i=0;i<N;i++)for(let j=x;j>=x-1;j--){
+ let y=up?N-1-i:i;if(grid[y][j]!==null)continue;
+ let z=j*y,flip=[(j+y)%2,y%2,j%3,(j+y)%3,((y>>1)+Math.floor(j/3))%2,z%2+z%3,(z%2+z%3)%2,((y+j)%2+z%3)%2][mask]===0;
+ put(j,y,((stream[idx>>3]>>(7-idx%8))&1)^flip);idx++
+ }up=!up
+ }
+ return grid
+}
+
+</script><script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('screen'),ctx=cv.getContext('2d'),enc=new TextEncoder();
+const types=[
+['Note','Quick note','Send plain text to /notes/. The reader controls page breaks.'],
+['Card','Cue card','Fit one talk outline on a single screen. Open in Browse Files → Cards.'],
+['Deck','Sermon deck','Separate pages with --- on a line by itself. Browse Files → Decks, then use the page buttons.'],
+['QR','QR code','Paste a link or static code. Rotating tickets need their original app. Open in Browse Files → QR.'],
+['Image','Send an image','Preview a monochrome image for Browse Files → Images.'],
+['Backups','Back up notes','']];
+let mode=0,page=0,pages=[],photo=null,busy=false,files=[],ready=false;
+const drafts=types.map(()=>['','']);
+function report(t='',bad=false){$('report').textContent=t;$('report').className=bad?'bad':''}
+function sync(){$("ip").disabled=busy;for(let b of document.querySelectorAll('button'))b.disabled=busy;
+$('send').disabled=busy||!ready||!valid;$('all').disabled=busy||!files.length}
+async function run(fn){if(busy)return;busy=true;sync();try{await fn()}catch(e){report(e.message||String(e),true)}finally{busy=false;sync()}}
+async function request(url,opts={}){
+ if(!root)throw Error('Connect to your X4 first.');
+ let r=await fetch(root+url,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),...opts});if(!r.ok)throw Error((await r.text()).slice(0,180)||'X4 error '+r.status);return r
+}
+const list=async path=>await (await request('/api/files?path='+encodeURIComponent(path))).json();
+const pull=async path=>new Uint8Array(await (await request('/download?path='+encodeURIComponent(path))).arrayBuffer());
+function clean(n){n=n.trim();if(!n||/^\.|[. ]$|[\\/:*?"<>|%\x00-\x1f]/.test(n)||enc.encode(n).length>110)throw Error('Use a short file name without special punctuation.');return n}
+function unique(rows,base,ext=''){let n=base,i=1;while(rows.some(x=>x.name.toLowerCase()===(n+ext).toLowerCase()))n=base+' ('+(++i)+')';return n+ext}
+async function mkdir(path,name){await request('/mkdir',{method:'POST',body:new URLSearchParams({path,name})})}
+async function upload(dir,name,data){
+ const body=new FormData();body.append('file',new Blob([data],{type:'application/octet-stream'}),name);
+ await request('/upload?path='+encodeURIComponent(dir),{method:'POST',body});
+ const copy=await pull(dir+'/'+name);
+ if(copy.length!==data.length||!copy.every((v,i)=>v===data[i]))throw Error('Could not verify '+name+'. Check the reader before retrying.')
+}
+function bmp(){
+ const w=cv.width,h=cv.height,src=ctx.getImageData(0,0,w,h).data,a=new Uint8Array(54+3*w*h),d=new DataView(a.buffer);
+ for(let [i,n] of [[2,a.length],[10,54],[14,40],[18,w],[22,h],[34,a.length-54]])d.setUint32(i,n,true);
+ a[0]=66;a[1]=77;a[26]=1;a[28]=24;
+ let j=54;for(let y=h-1;y>=0;y--)for(let x=0;x<w;x++){
+ let i=4*(y*w+x);a[j++]=src[i+2];a[j++]=src[i+1];a[j++]=src[i]}
+ return a
+}
+function lines(s,sz){
+ ctx.font=sz+'px Georgia,serif';let out=[];
+ for(let p of s.split('\n')){
+ let row='';for(let word of p.trim().split(/\s+/)){
+ if(row&&ctx.measureText(row+' '+word).width>422){out.push(row);row=''}
+ for(let ch of (row?' ':'')+word){if(ctx.measureText(row+ch).width>422){out.push(row);row=''}row+=ch}}
+ out.push(row)}
+ return out
+}
+function draw(i){
+ cv.height=mode===3?480:800;ctx.fillStyle='#fff';ctx.fillRect(0,0,480,cv.height);ctx.fillStyle='#000';
+ let s=pages[i]||'';
+ if(mode===3){
+ if(!s)return false;
+ let m=qr(s),k=Math.floor(480/(m.length+8)),o=Math.floor((480-k*m.length)/2);
+ m.forEach((row,y)=>row.forEach((bit,x)=>{if(bit)ctx.fillRect(o+k*x,o+k*y,k,k)}));return true
+ }
+ if(mode===4){
+ if(!photo)return false;
+ let k=Math.min(480/photo.width,700/photo.height),w=k*photo.width,h=k*photo.height;
+ ctx.drawImage(photo,(480-w)/2,(800-h)/2,w,h);
+ let im=ctx.getImageData(0,0,480,800),d=im.data;
+ for(let j=0;j<d.length;j+=4)d[j]=d[j+1]=d[j+2]=(.299*d[j]+.587*d[j+1]+.114*d[j+2])<156?0:255;
+ ctx.putImageData(im,0,0);return true
+ }
+ ctx.font='bold 21px system-ui';ctx.fillText($('name').value||types[mode][1],28,54,355);
+ if(mode===2)ctx.fillText((i+1)+'/'+pages.length,395,54,60);
+ ctx.fillRect(28,78,424,3);
+ let size=mode===0?26:38,rows;
+ for(;size>=18;size--){rows=lines(s||'Your preview',size);if(mode===0||rows.length*size*1.28<=635)break}
+ if(size<18)throw Error('Page '+(i+1)+' is too long. Split it or shorten the text.');
+ rows.forEach((r,j)=>{let y=112+size+j*size*1.28;if(y<750)ctx.fillText(r,28,y)});
+ return !!s.trim()
+}
+let valid=false;
+function preview(){
+ if(mode===5)return;
+ pages=mode===2?$('bodytext').value.split(/^---[ \t]*$/m).map(s=>s.trim()):[$('bodytext').value.trim()];
+ page=Math.min(page,pages.length-1);
+ $('prev').hidden=$('next').hidden=pages.length===1;
+ $('counter').textContent=mode===0?'Text preview • first screen only':mode===2?'Page '+(page+1)+' of '+pages.length:mode===3?'480 × 480':'480 × 800';
+ valid=false;
+ try{valid=draw(page)&&!!$('name').value.trim()&&(mode!==2||pages.every(Boolean));if(mode===2&&pages.some(x=>!x))$('counter').textContent+=' • empty page'}
+ catch(e){$('counter').textContent=e.message}
+ sync()
+}
+function tab(i){
+ if(busy)return;
+ drafts[mode]=[$('name').value,$('bodytext').value];mode=i;page=0;report();
+ [$('name').value,$('bodytext').value]=drafts[i];
+ [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('compose').hidden=i===5;$('backup').hidden=i!==5;
+ $('head').textContent=types[i][1];$('desc').textContent=types[i][2];
+ $('outline').hidden=i>2;$('add').hidden=i!==2;$('writing').hidden=i===4;$('photo').hidden=i!==4;
+ $('prompt').textContent=i===3?'URL or text':'Notes';
+ $('name').placeholder=i===3?'Concert':i===4?'Image title':'John 15 - Stay Connected';
+ if(i===5){if(ready)run(refresh);else report('Connect to your X4 to see its notes.')}else preview()
+}
+types.forEach(([title],i)=>{let b=document.createElement('button');b.textContent=title;b.onclick=()=>tab(i);$('tabs').append(b)});
+$('name').oninput=$('bodytext').oninput=()=>{report();preview()};
+$('prev').onclick=()=>{page=(page+pages.length-1)%pages.length;preview()};
+$('next').onclick=()=>{page=(page+1)%pages.length;preview()};
+$('add').onclick=()=>{$('bodytext').value+='\n---\n';page=pages.length;preview();$('bodytext').focus()};
+$('outline').onclick=()=>{
+ if($('bodytext').value&&!confirm('Replace this draft with a sermon outline?'))return;
+ $('bodytext').value=['ME — Opening story','WE — Shared tension','GOD — Passage and big idea','YOU — One next step','WE — Closing invitation and prayer'].join(mode===2?'\n---\n':'\n\n');page=0;preview()
+};
+$('picture').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;
+ photo=null;preview();let url=URL.createObjectURL(f),img=new Image();img.src=url;
+ try{await img.decode();photo=img;if(mode===4&&!$('name').value)$('name').value=f.name.replace(/\.[^.]+$/,'');preview()}catch{report('Choose a PNG or JPEG.',true)}finally{URL.revokeObjectURL(url)}
+};
+$('send').onclick=()=>run(async()=>{
+ let title=clean($('name').value),folder=['notes','Cards','Decks','QR','Images'][mode],dir='/'+folder,raw=enc.encode($('bodytext').value);
+ $('bodytext').readOnly=$('name').readOnly=$('picture').disabled=true;
+ try{
+ if(mode===2){for(let i=0;i<pages.length;i++)draw(i);draw(page)}
+ report('Checking '+dir+'…');
+ if(!(await list('/')).some(f=>f.name.toLowerCase()===folder.toLowerCase()&&f.isDirectory))await mkdir('/',folder);
+ let rows=await list(dir);
+ if(mode===2){let sub=unique(rows,title);await mkdir(dir,sub);dir+='/'+sub}
+ let path;
+ for(let i=0;i<pages.length;i++){
+ let name=mode===2?String(i+1).padStart(3,'0')+'.bmp':unique(rows,title,mode===0?'.txt':'.bmp');
+ report('Sending and verifying '+(i+1)+' of '+pages.length+'…');
+ if(mode===2)draw(i);
+ await upload(dir,name,mode===0?raw:bmp());path=dir+'/'+name
+ }
+ report('Verified '+(mode===2?pages.length+' pages in '+dir:path))
+ }finally{$('bodytext').readOnly=$('name').readOnly=$('picture').disabled=false;preview()}
+});
+async function refresh(){
+ report('Reading notes…');files=[];$('zip').hidden=true;$('items').replaceChildren();
+ let queue=['/'],count=0;
+ while(queue.length){
+ if(++count>500)throw Error('Too many folders.');
+ let dir=queue.pop();
+ for(let f of await list(dir)){
+ if(!f.name||/[\\/]/.test(f.name)||f.name.startsWith('.'))continue;
+ let p=(dir==='/'?'':dir)+'/'+f.name;
+ if(f.isDirectory){if(dir!=='/'||f.name.toLowerCase()==='notes')queue.push(p)}
+ else if(dir==='/'?f.name.toLowerCase()==='my clippings.txt':/\.(md|txt)$/i.test(f.name))files.push({p,size:f.size})
+ }}
+ for(let {p} of files){
+ let row=document.createElement('div'),a=document.createElement('a');row.className='item';row.textContent=p;
+ a.href='#';a.textContent='Save';a.onclick=e=>{e.preventDefault();run(async()=>{const data=await pull(p),link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data]));link.download=p.split('/').pop();link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)})};row.append(a);$('items').append(row)}
+ report(files.length?files.length+' available':'No notes found.')
+}
+$('refresh').onclick=()=>run(refresh);
+$('all').onclick=()=>run(async()=>{
+ report('Preparing backup…');
+ if(!window.JSZip)await new Promise((resolve,reject)=>{let s=document.createElement('script');s.onload=resolve;s.onerror=()=>reject(Error('ZIP unavailable. Save individual files.'));s.src='./jszip.min.js';document.head.append(s)});
+ let zip=new JSZip(),i=0;
+ for(let {p,size} of files){report('Reading '+(++i)+' of '+files.length);let data=await pull(p);if(data.length!==size)throw Error('File changed. Refresh and retry.');zip.file(p.slice(1),data)}
+ let a=$('zip');if(a.href)URL.revokeObjectURL(a.href);
+ a.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));a.download='Pocket-Beam-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip';a.hidden=false;report('Ready. Choose Save ZIP to keep this backup on your device.')
+});
+
+let root='';
+function reader(value){
+ let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
+ if(h==='crosspoint.local')return 'http://'+h;
+ let parts=h.split('.');
+ if(parts.length!==4||!parts.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)&&Number(x)<256))return '';
+ let [a,b]=parts.map(Number);
+ return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
+}
+function reset(){
+ ready=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ $('connection').textContent='Offline editor';$('connect').textContent='Connect';
+ let addr=reader($('ip').value);
+ if(addr)$('direct').href=addr+'/plugin?name=pocketbeam&file=index.html';else $('direct').removeAttribute('href');
+ $('direct').style.opacity=addr?1:.45;report();sync()
+}
+$('ip').oninput=reset;
+$('pair').onsubmit=e=>{
+ e.preventDefault();if(busy)return;
+ reset();root=reader($('ip').value);
+ if(!root){$('hint').textContent='Enter a private IPv4 address or crosspoint.local.';return}
+ run(async()=>{
+ $('connection').textContent='Connecting…';$('hint').textContent='Checking the reader on your Wi-Fi…';
+ try{
+ const info=await(await request('/api/status',{signal:AbortSignal.timeout(12000)})).json();
+ if(info.firmwareFamily!=='crosspoint')throw Error('Wrong reader');
+ ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
+ $('hint').textContent='Leave File Transfer open until transfers finish.';
+ try{localStorage.setItem('beam-reader',root.slice(7))}catch{}
+ }catch(err){
+ root='';$('connection').textContent='Offline editor';$('hint').textContent='Check the address, then try Open on X4. If asked, allow the browser to open the local HTTP page. Drafts stay in this tab.';return
+ }
+ if(mode===5)await refresh()
+ })
+};
+try{$('ip').value=localStorage.getItem('beam-reader')||'crosspoint.local'}catch{$('ip').value='crosspoint.local'}
+tab(0);reset();
+</script></html>
