@@ -5,7 +5,7 @@
 
 #pair{background:#e3eee7;margin-top:20px;padding:16px 20px;border-radius:14px}#pair p{margin:0 0 10px;font-size:14px}#ip{width:210px;margin:0;background:white;flex:1;min-width:135px}#pair a{font-size:14px}#connection{font-weight:600}#pair small{margin:9px 0 0;display:block}#report{z-index:2}button:disabled{cursor:default}header strong:after{content:'  /  not jack';font:14px system-ui;letter-spacing:0;color:#62756c}nav{margin:15px 0}canvas{width:min(100%,258px)}@media(max-width:700px){#pair{padding:13px}#pair a{display:block;width:100%}header strong:after{display:none}main{padding:12px}} 
 </style>
-<main><header><strong><b>◉</b> Pocket Beam</strong><span id=connection>Offline editor</span></header>
+<main><header><strong><b>◉</b> Pocket Beam</strong><a href="./install/" style="color:inherit;font-weight:600">Update X4 ↗</a><span id=connection>Offline editor</span></header>
 <form id=pair>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
 <div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
@@ -20,7 +20,7 @@
 <div class=line><button class=primary id=send>Send to X4</button><button id=outline>Sermon outline</button><button id=add hidden>New page</button></div>
 </section><aside><canvas id=screen width=480 height=800></canvas>
 <div class=line id=track><button id=prev aria-label="Previous page">‹</button><span id=counter></span><button id=next aria-label="Next page">›</button></div></aside></div>
-<section id=backup hidden><h1>Back up notes</h1><p>Save text and Markdown from /notes/ plus My Clippings.txt. Files on the X4 stay in place.</p><div class=line><button class=primary id=all>Prepare ZIP</button><button id=refresh>Refresh</button><a hidden id=zip>Save ZIP</a></div><div id=items></div></section>
+<section id=backup hidden><h1>Back up notes</h1><p>Save legacy notes, Nocket writing, planner files, journal history, favourites, notebook assignments, IDs, recovery files and My Clippings.txt. Back up the entire card separately for other content. Files on the X4 stay in place.</p><div class=line><button class=primary id=all>Prepare ZIP</button><button id=refresh>Refresh</button><a hidden id=zip>Save ZIP</a></div><div id=items></div></section>
 <p id=report role=status></p>
 <footer>Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main>
 <script>
@@ -84,7 +84,7 @@ function qr(text,mask=0){
 'use strict';
 const $=id=>document.getElementById(id),cv=$('screen'),ctx=cv.getContext('2d'),enc=new TextEncoder();
 const types=[
-['Note','Quick note','Send plain text to /notes/. The reader controls page breaks.'],
+['Note','Quick note','Send a note to Nocket or the legacy notes folder. The reader controls page breaks.'],
 ['Card','Cue card','Fit one talk outline on a single screen. Open in Browse Files → Cards.'],
 ['Deck','Sermon deck','Separate pages with --- on a line by itself. Browse Files → Decks, then use the page buttons.'],
 ['QR','QR code','Paste a link or static code. Rotating tickets need their original app. Open in Browse Files → QR.'],
@@ -197,12 +197,18 @@ $('send').onclick=()=>run(async()=>{
  try{
  if(mode===2){for(let i=0;i<pages.length;i++)draw(i);draw(page)}
  report('Checking '+dir+'…');
- if(!(await list('/')).some(f=>f.name.toLowerCase()===folder.toLowerCase()&&f.isDirectory))await mkdir('/',folder);
+ if(mode===0&&nocket){
+  const marker=await pull('/Nocket/System/v1.ready').catch(()=>null);
+  if(!marker||new TextDecoder().decode(marker)!=='Nocket 1\n')throw Error('Finish Nocket setup first. Hold Select on Home.');
+  dir='/Nocket/Notes';
+  if(raw.length>4096)throw Error('Nocket edits up to 4096 bytes. Split this note first.');
+ }else if(!(await list('/')).some(f=>f.name.toLowerCase()===folder.toLowerCase()&&f.isDirectory))await mkdir('/',folder);
  let rows=await list(dir);
+ if(mode===0&&nocket)rows=rows.concat(rows.map(({name})=>({name:name.replace(/\.(nid|pocket-prev|pocket-new\d*)$/i,'')})));
  if(mode===2){let sub=unique(rows,title);await mkdir(dir,sub);dir+='/'+sub}
  let path;
  for(let i=0;i<pages.length;i++){
- let name=mode===2?String(i+1).padStart(3,'0')+'.bmp':unique(rows,title,mode===0?'.txt':'.bmp');
+ let name=mode===2?String(i+1).padStart(3,'0')+'.bmp':unique(rows,title,mode===0?(nocket?'.md':'.txt'):'.bmp');
  report('Sending and verifying '+(i+1)+' of '+pages.length+'…');
  if(mode===2)draw(i);
  await upload(dir,name,mode===0?raw:bmp());path=dir+'/'+name
@@ -219,8 +225,8 @@ async function refresh(){
  for(let f of await list(dir)){
  if(!f.name||/[\\/]/.test(f.name)||f.name.startsWith('.'))continue;
  let p=(dir==='/'?'':dir)+'/'+f.name;
- if(f.isDirectory){if(dir!=='/'||f.name.toLowerCase()==='notes')queue.push(p)}
- else if(dir==='/'?f.name.toLowerCase()==='my clippings.txt':/\.(md|txt)$/i.test(f.name))files.push({p,size:f.size})
+ if(f.isDirectory){if(dir!=='/'||f.name.toLowerCase()==='notes'||f.name==='Nocket')if(dir!=='/Nocket'||['Notes','Plan','Journal','System'].includes(f.name))queue.push(p)}
+ else if(dir==='/'?f.name.toLowerCase()==='my clippings.txt':p.startsWith('/Nocket/')?/\.(md|txt|nid|org1|day1|tsv|ready|importing|pocket-prev|pocket-new\d*)$/i.test(f.name):/\.(md|txt|pocket-prev|pocket-new\d*)$/i.test(f.name))files.push({p,size:f.size})
  }}
  for(let {p} of files){
  let row=document.createElement('div'),a=document.createElement('a');row.className='item';row.textContent=p;
@@ -237,7 +243,7 @@ $('all').onclick=()=>run(async()=>{
  a.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));a.download='Pocket-Beam-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip';a.hidden=false;report('Ready. Choose Save ZIP to keep this backup on your device.')
 });
 
-let root='';
+let root='',nocket=false;
 function reader(value){
  let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
  if(h==='crosspoint.local')return 'http://'+h;
@@ -247,7 +253,7 @@ function reader(value){
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
 function reset(){
- ready=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ ready=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
  if(addr)$('direct').href=addr+'/plugin?name=pocketbeam&file=index.html';else $('direct').removeAttribute('href');
@@ -263,7 +269,7 @@ $('pair').onsubmit=e=>{
  try{
  const info=await(await request('/api/status',{signal:AbortSignal.timeout(12000)})).json();
  if(info.firmwareFamily!=='crosspoint')throw Error('Wrong reader');
- ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
+ nocket=/(?:^|-)nocket-\d/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
  $('hint').textContent='Leave File Transfer open until transfers finish.';
  try{localStorage.setItem('beam-reader',root.slice(7))}catch{}
  }catch(err){

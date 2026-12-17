@@ -29,9 +29,9 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 <main>
 <header><b>Nocket</b><a href="/">Pocket Beam ↗</a></header>
 <h1>Update your X4</h1>
-<p>Original X4 · Pocketed 0.6 → Nocket 0.7.0<br><small>Trial release · Plan in your pocket · Verified file migration</small></p>
-<small>Earlier updates &nbsp; <a href="./v05.html">0.4 → 0.5</a> &nbsp; <a href="./v06.html">0.5 → 0.6</a></small>
-<p>Back up your microSD card first. Leave room for a second copy of your notes. After installing, you decide when to import them on the X4.</p>
+<p>Original X4 · Nocket 0.8.0<br><small>Daily journal, handwritten haikus and persistent tasks</small></p>
+<small>Earlier updates &nbsp; <a href="./v05.html">0.4 → 0.5</a> &nbsp; <a href="./v06.html">0.5 → 0.6</a> &nbsp; <a href="./v07.html">0.6 → 0.7.0</a></small>
+<p>Back up your microSD card first. Keep your dictionary and the entire Nocket folder, including System.</p>
 <section>
 <label for="host"><i>01</i>Connect the reader</label>
 <p>Use the same trusted Wi-Fi. Open <b>File Transfer</b> on the X4 and enter its address. Allow local network access if Chrome asks.</p>
@@ -40,12 +40,13 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 <a hidden id="direct" target="_blank" rel="noopener noreferrer">Open the X4 file manager ↗</a>
 </section>
 <section>
-<h2><i>02</i>Get Nocket 0.7.0</h2>
-<p>Load the update in this tab over the internet. No need to save a file on your phone.</p>
-<button id="load" type="button">Load update · 5.51 MB</button>
-<details><summary>Use a file instead</summary>
-<p><a href="./Nocket-X4-0.7.0.bin" download>Download Nocket-X4-0.7.0.bin</a></p>
+<h2><i>02</i>Get Nocket 0.8.0</h2>
+<p>Load the update directly in this tab. No phone download needed.</p>
+<button id="load" type="button">Load update · 5.53 MB</button>
+<details><summary>Use another X4 firmware file</summary>
+<p><a href="./Nocket-X4-0.8.0.bin" download>Download Nocket-X4-0.8.0.bin</a></p>
 <label for="file">Choose a saved .bin</label>
+<p>Choose a trusted CrossPoint X4 application image. Its filename and version can differ. Extract ZIPs first.</p>
 <input id="file" type="file">
 </details>
 <output id="check" role="status"></output>
@@ -60,32 +61,36 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 <section id="finish" hidden tabindex="-1">
 <h2>Verified on your X4</h2>
 <p>Exit File Transfer. With the reader charged, open <b>Settings → System → SD Card Firmware Update → Firmware</b>.</p>
-<p>Choose <code>Nocket-X4-0.7.0.bin</code>. Confirm on the reader and keep power connected until it finishes.</p>
-<p>After restart, hold <b>Select</b> on Home. Tap Select on <b>Set up Nocket</b> to copy your notes and planner. Keep power connected. The original /notes folder remains on the card.</p>
-<p>If setup stops, check free space and file conflicts. Back up both folders before retrying. Never delete the originals to free space.</p>
+<p>Choose <code id="filename"></code>. Confirm on the reader and keep power connected until it finishes.</p>
+<div id="guide"><p>After restart, hold Select on Home. From the top of Today, press front Up twice, then Select to open Journal.</p>
+<p>Check the clock and time zone first. Open Evening haiku to write. Side keys change the journal date. If prompted, complete Nocket setup first.</p></div>
 </section>
 <details><summary>Connection or transfer trouble?</summary>
 <p>Use Android Chrome, check the address and allow local network access in site settings. Avoid guest networks that isolate devices. This transfer uses local HTTP. Only connect on a network you trust.</p>
 <p>If Chrome blocks the connection, open the reader’s address directly in your browser. Its file manager can upload the original .bin to Firmware manually. This bypasses this page’s read-back check.</p>
 <p>After an interruption, reconnect and try again. Incomplete .part files can be left alone. Never install an unverified file or rename a .part file yourself.</p>
 </details>
-<details><summary>Which file works?</summary><p>Only the original X4 trial upgrade from 0.6. Choose the .bin inside Card/Firmware if you downloaded a ZIP. No X3, X4 Pro, Classic or USB flash images. This page never installs firmware automatically.</p>
+<details><summary>Which file works?</summary><p>The reader must report an original X4 with CrossPoint File Transfer. The included 0.8.0 release was tested in simulation from 0.7.0 and 0.7.1. Other versions may need setup or a dictionary. Back up the card first.</p>
+<p>Saved files must be ESP32-C3 applications with an X4 board tag and embedded SHA-256. A valid checksum cannot establish who made a custom build. Never use a full USB flash image. Installation always requires confirmation on the reader.</p>
 <small>SHA-256</small><br><code id="hash"></code></details>
-<p><small><a href="./Nocket-X4-0.7.0-source.zip" download>Build source and licences</a></small></p>
+<p><small><a href="./Nocket-X4-0.8.0-source.zip" download>Build source and licences</a></small></p>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const name07='Nocket-X4-0.7.0.bin', bytes=5509952, sha='60695241846fe0defe953e3aa3b10e2c2fa86032ebb817dec9d6b0976c2e1272';
+const latest='Nocket-X4-0.8.0.bin', bytes=5528768, sha='5fada0cf0e20d136c4715b0d8622ced07e87194adc86b2824778ed8e54bd1785';
 $('hash').textContent=sha;
-let root='',image=null,working=false,revision=0;
+let root='',image=null,working=false,revision=0,installed='';
+let target=latest,selectedHash=sha;
+function current(){return /(?:^|-)nocket-0[.]8[.]0$/i.test(installed)&&target===latest}
+
 function report(id,msg='',bad=false){$(id).textContent=msg;$(id).classList.toggle('bad',bad)}
 function controls(){
  for(const id of ['connect','host','file','load'])$(id).disabled=working;
- $('send').disabled=working||!root||!image;
+ $('send').disabled=working||!root||!image||current();
  $('busy').hidden=!working;
 }
-function reset(){root='';report('reader');report('status');$('direct').hidden=true;$('finish').hidden=true;controls()}
+function reset(){root='';installed='';report('reader');report('status');$('direct').hidden=true;$('finish').hidden=true;controls()}
 $('host').oninput=reset;
 function address(input){
  const h=input.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
@@ -103,10 +108,8 @@ async function request(base,path,body,timeout=180000){
 }
 async function compatible(base){
  const info=await (await request(base,'/api/status',null,18000)).json();
- if(info.device!=='X4')throw Error('This update requires an original X4. No file sent.');
- if(info.version==='2.1.0-nocket-0.7.0')throw Error('Nocket 0.7.0 is already installed.');
- if(['2.1.0-pocket-type-0.4','2.1.0-pocketed-0.5'].includes(info.version))throw Error('Use the earlier update links above to reach 0.6 first.');
- if(info.version!=='2.1.0-pocketed-0.6')throw Error('Expected Pocketed 0.6. Reader reports '+String(info.version).slice(0,60)+'. No file sent.');
+ if(info.device!=='X4'||(info.firmwareFamily&&info.firmwareFamily!=='crosspoint'))throw Error('This updater requires an original X4 using CrossPoint File Transfer. No file sent.');
+ return String(info.version||'Unknown version').slice(0,80);
 }
 function explain(e){return e instanceof TypeError||e instanceof DOMException||e instanceof SyntaxError?'Check Wi-Fi, the X4 address and Chrome’s local network permission. Reconnect to retry.':e.message}
 $('pair').onsubmit=async e=>{
@@ -115,40 +118,76 @@ $('pair').onsubmit=async e=>{
  if(!base)return report('reader','Enter a private Wi-Fi address or crosspoint.local.',true);
  working=true;controls();report('reader','Checking model and firmware…');
  try{
-  await compatible(base);root=base;report('reader','Connected · X4 · Pocketed 0.6');
+  installed=await compatible(base);root=base;
+  report('reader','Connected · X4 · '+installed+(/(?:^|-)nocket-0[.]8[.]0$/i.test(installed)?' · 0.8.0 already installed. You can choose another file.':''));
   try{localStorage.setItem('beam-reader',base.slice(7))}catch{}
  }catch(err){report('reader',explain(err),true);
  if(err instanceof TypeError||err instanceof DOMException){$('direct').href=base+'/files';$('direct').hidden=false}}
  finally{working=false;controls()}
 };
-async function valid(data){
- if(data.byteLength!==bytes)return false;
- const digest=await crypto.subtle.digest('SHA-256',data);
- return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===sha;
+async function digest(data){
+ const hash=await crypto.subtle.digest('SHA-256',data);
+ return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+}
+async function checkImage(data){
+ const b=new Uint8Array(data),v=new DataView(data);
+ const invalid=()=>{throw Error('File does not match the X4 application format. Choose an unpacked X4 .bin.')};
+ if(b.length<80||b.length>0x640000||b[0]!==0xe9||!b[1]||b[1]>16||v.getUint16(12,true)!==5||b[23]!==1)invalid();
+ let pos=24,sum=0xef,found=false;
+ const magic='CROSSPOINT-BOARD-V1:';
+ for(let i=0;i<b[1];i++){
+  if(pos+8>b.length)invalid();
+  const end=pos+8+v.getUint32(pos+4,true);
+  if(end>b.length)invalid();
+  for(pos+=8;pos<end;pos++){
+   sum^=b[pos];
+   if(b[pos]!==67||pos+magic.length>=end)continue;
+   let j=1;while(j<magic.length&&b[pos+j]===magic.charCodeAt(j))j++;
+   if(j===magic.length){
+    const at=pos+j;
+    if(at+3>end||b[at]!==120||b[at+1]!==52||b[at+2]!==59)throw Error('This firmware is for another board.');
+    found=true;
+   }
+  }
+ }
+ if(!found)throw Error('Missing X4 board tag. Nothing sent.');
+ const footer=Math.floor((pos+16)/16)*16;
+ if(footer+32!==b.length||b[footer-1]!==sum)invalid();
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',b.subarray(0,footer)));
+ if(!hash.every((x,i)=>x===b[footer+i]))throw Error('Embedded firmware checksum failed. Nothing sent.');
+ return digest(data);
+}
+const known={"60695241846fe0defe953e3aa3b10e2c2fa86032ebb817dec9d6b0976c2e1272": "Nocket-X4-0.7.0.bin", "251839d27946da016abd7621e4a0bfab50c542b14c2f4f76dee6fca6969f0e26": "Nocket-X4-0.7.1.bin", "34789558440d1fe730ba02ac8ee39eb5f10e6553952ff9174dfd09c48fa44641": "Pocketed-X4-0.6.bin", "e67c005e3556ccb0d3971d7ae8fb267913fcd53db8e15e04110c105e87c7c7e6": "Pocketed-X4-0.5.bin", "5fada0cf0e20d136c4715b0d8622ced07e87194adc86b2824778ed8e54bd1785": "Nocket-X4-0.8.0.bin"};
+function selectImage(data,hash){
+ selectedHash=hash;
+ target=known[hash]||'X4-'+hash.slice(0,12)+'.bin';
+ image=data;
+ $('filename').textContent=target;$('guide').hidden=hash!==sha;
+ report('check',(known[hash]?'Verified release · ':'Custom build · source unverified · ')+target+' · '+(data.byteLength/1e6).toFixed(2)+' MB'+(known[hash]?'':' · SHA-256 '+hash));
 }
 $('load').onclick=async()=>{
  if(working)return;
  working=true;revision++;image=null;$('file').value='';$('finish').hidden=true;controls();
  report('status');report('check','Loading the firmware from Nocket…');
  try{
-  const r=await request('./',name07,null,90000);
+  const r=await request('./',latest,null,90000);
   const data=await r.arrayBuffer();
-  if(!await valid(data))throw Error('mismatch');
-  image=data;report('check','Verified · 5.51 MB · SHA-256 matched');
+  if(data.byteLength!==bytes||await digest(data)!==sha)throw Error('mismatch');
+  selectImage(data,sha);
  }catch(e){
   report('check',e.message==='mismatch'?'The file failed verification. Nothing sent. Reload this page to try again.':'Could not load the update. Check internet access and retry, or choose a saved .bin.',true);
  }finally{working=false;controls()}
 };
 $('file').onchange=async()=>{
+ if(working)return;
  const token=++revision,f=$('file').files[0];image=null;controls();report('status');$('finish').hidden=true;report('check');
  if(!f)return;
  report('check','Checking file…');
  try{
   if(!window.isSecureContext||!crypto.subtle)throw Error('Open this page with HTTPS to verify files.');
-  if(f.size!==bytes)throw Error('Wrong file size. Choose the 0.7.0 .bin, not the ZIP.');
-  const data=await f.arrayBuffer();
-  if(!await valid(data))throw Error('File does not match Nocket 0.7.0. Download a fresh copy.');
-  if(token===revision){image=data;report('check','Verified · 5.51 MB · SHA-256 matched')}
+  if(f.size>0x640000||f.size<80)throw Error('Choose an X4 application .bin up to 6.25 MiB. Extract ZIPs first.');
+  const data=await f.arrayBuffer(),hash=await checkImage(data);
+  if(token===revision)selectImage(data,hash);
  }catch(e){if(token===revision)report('check',e.message,true)}
  finally{controls()}
 };
@@ -156,32 +195,34 @@ const list=async dir=>(await request(root,'/api/files?path='+encodeURIComponent(
 const match=(rows,name)=>rows.find(f=>f.name.toLowerCase()===name.toLowerCase());
 async function verify(path){
  const r=await request(root,'/download?path='+encodeURIComponent(path));
- return valid(await r.arrayBuffer());
+ const data=await r.arrayBuffer();return data.byteLength===image.byteLength&&await digest(data)===selectedHash;
 }
 $('send').onclick=async()=>{
- if(working||!root||!image)return;
+ if(working||!root||!image||current())return;
+ if(!known[selectedHash]&&!window.confirm('This custom build passes file checks, but its source is unverified. Only continue if you trust its author. Copy '+target+' to the X4?'))return;
+ if(target!==latest&&known[selectedHash]&&!window.confirm('This is an earlier version. Copy '+target+' to the X4?'))return;
  working=true;controls();$('finish').hidden=true;
  try{
-  report('status','Checking the reader again…');await compatible(root);
+  report('status','Checking the reader again…');if(await compatible(root)!==installed)throw Error('The connected reader changed. Please reconnect.');
   const folder=match(await list('/'),'Firmware');
   if(folder&&!folder.isDirectory)throw Error('Firmware is not a folder. No changes made.');
   if(!folder)await request(root,'/mkdir',new URLSearchParams({path:'/',name:'Firmware'}));
-  const dir='/Firmware',rows=await list(dir),old=match(rows,name07);
+  const dir='/Firmware',rows=await list(dir),old=match(rows,target);
   if(old){
    report('status','Verifying the existing copy…');
-   if(old.isDirectory||!await verify(dir+'/'+name07))throw Error('A different item already has this name. Nothing was overwritten. Do not install it.');
+   if(old.isDirectory||!await verify(dir+'/'+target))throw Error('A different item already has this name. Nothing was overwritten. Do not install it.');
   }else{
-   const tmp='Nocket-07-'+crypto.randomUUID()+'.part';
+   const tmp='X4-'+crypto.randomUUID()+'.part';
    if(match(rows,tmp))throw Error('Temporary name collision. Try again.');
    const body=new FormData();body.append('file',new Blob([image],{type:'application/octet-stream'}),tmp);
-   report('status','Sending 5.51 MB to your X4…');
+   report('status','Sending '+target+' to your X4…');
    await request(root,'/upload?path=%2FFirmware',body);
    report('status','Reading the copy back from the X4…');
    if(!await verify(dir+'/'+tmp))throw Error('Verification failed. The copy was left as .part. Reconnect and retry.');
    report('status','Finishing the verified copy…');
-   await request(root,'/rename',new URLSearchParams({path:dir+'/'+tmp,name:name07}));
-   const final=match(await list(dir),name07);
-   if(!final||final.isDirectory||Number(final.size)!==bytes)throw Error('Could not confirm the final file. Reconnect and retry before installing.');
+   await request(root,'/rename',new URLSearchParams({path:dir+'/'+tmp,name:target}));
+   const final=match(await list(dir),target);
+   if(!final||final.isDirectory||Number(final.size)!==image.byteLength)throw Error('Could not confirm the final file. Reconnect and retry before installing.');
   }
   report('status','Transfer verified. Installation is still pending.');
   $('finish').hidden=false;$('finish').focus();root='';
