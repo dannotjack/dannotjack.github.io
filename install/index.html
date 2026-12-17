@@ -27,7 +27,7 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 </head>
 <body>
 <main>
-<header><b>Pocketed</b><a href="../">Pocket Beam ↗</a></header>
+<header><b>Pocketed</b><a href="/">Pocket Beam ↗</a></header>
 <h1>Update your X4</h1>
 <p>Original X4 · Pocket Type 0.4 → Pocketed 0.5<br><small>Trial release · Today, Tasks and Quick Capture</small></p>
 <section>
@@ -38,9 +38,14 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 <a hidden id="direct" target="_blank" rel="noopener noreferrer">Open the X4 file manager ↗</a>
 </section>
 <section>
-<label for="file"><i>02</i>Choose the update</label>
-<p>Choose <code>Pocketed-X4-0.5.bin</code> from Downloads. The file stays on your phone until you send it to the reader.</p>
+<h2><i>02</i>Get Pocketed 0.5</h2>
+<p>Load the update in this tab over the internet. No need to save a file on your phone.</p>
+<button id="load" type="button">Load update · 5.50 MB</button>
+<details><summary>Use a file instead</summary>
+<p><a href="./Pocketed-X4-0.5.bin" download>Download Pocketed-X4-0.5.bin</a></p>
+<label for="file">Choose a saved .bin</label>
 <input id="file" type="file">
+</details>
 <output id="check" role="status"></output>
 </section>
 <section>
@@ -63,6 +68,7 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 </details>
 <details><summary>Which file works?</summary><p>Only the original X4 trial upgrade from 0.4. Choose the .bin inside Card/Firmware if you downloaded a ZIP. No X3, X4 Pro, Classic or USB flash images. This page never installs firmware automatically.</p>
 <small>SHA-256</small><br><code id="hash"></code></details>
+<p><small><a href="./Pocketed-X4-0.5-source.zip" download>Build source and licences</a></small></p>
 </main>
 <script>
 'use strict';
@@ -72,7 +78,7 @@ $('hash').textContent=sha;
 let root='',image=null,working=false,revision=0;
 function report(id,msg='',bad=false){$(id).textContent=msg;$(id).classList.toggle('bad',bad)}
 function controls(){
- for(const id of ['connect','host','file'])$(id).disabled=working;
+ for(const id of ['connect','host','file','load'])$(id).disabled=working;
  $('send').disabled=working||!root||!image;
  $('busy').hidden=!working;
 }
@@ -116,6 +122,19 @@ async function valid(data){
  const digest=await crypto.subtle.digest('SHA-256',data);
  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===sha;
 }
+$('load').onclick=async()=>{
+ if(working)return;
+ working=true;revision++;image=null;$('file').value='';$('finish').hidden=true;controls();
+ report('status');report('check','Loading the firmware from Pocketed…');
+ try{
+  const r=await request('./',name05,null,90000);
+  const data=await r.arrayBuffer();
+  if(!await valid(data))throw Error('mismatch');
+  image=data;report('check','Verified · 5.50 MB · SHA-256 matched');
+ }catch(e){
+  report('check',e.message==='mismatch'?'The file failed verification. Nothing sent. Reload this page to try again.':'Could not load the update. Check internet access and retry, or choose a saved .bin.',true);
+ }finally{working=false;controls()}
+};
 $('file').onchange=async()=>{
  const token=++revision,f=$('file').files[0];image=null;controls();report('status');$('finish').hidden=true;report('check');
  if(!f)return;
