@@ -21,6 +21,19 @@
 </section><aside><canvas id=screen width=480 height=800></canvas>
 <div class=line id=track><button id=prev aria-label="Previous page">‹</button><span id=counter></span><button id=next aria-label="Next page">›</button></div></aside></div>
 <section id=backup hidden><h1>Back up notes</h1><p>Save legacy notes, Nocket writing, planner files, journal history, favourites, notebook assignments, IDs, recovery files and My Clippings.txt. Back up the entire card separately for other content. Files on the X4 stay in place.</p><div class=line><button class=primary id=all>Prepare ZIP</button><button id=refresh>Refresh</button><a hidden id=zip>Save ZIP</a></div><div id=items></div></section>
+<section id=calendar hidden><h1>Calendar</h1>
+<p>Connect to Nocket 0.10 or later. Choose an iCalendar export, or type appointments below. Times use this browser’s time zone. Match it to your reader.</p>
+<label for=ics>Calendar file</label><input id=ics type=file accept=".ics,text/calendar"><button id=previewCal>Preview .ics</button>
+<p>Imports busy events from seven days ago through the next 60 days. Preview replaces the list below. Sending updates the imported view on the X4 and keeps local entries separate. Earlier snapshots remain on the card.</p>
+<label for=rows>One appointment per line, in 24-hour time</label><textarea id=rows placeholder="2026-12-18 10:00-11:30 Meeting&#10;2026-12-19 All day Retreat"></textarea>
+<button id=pushCal class=primary>Send calendar to X4</button>
+<p><small>Processed locally with <a href="https://github.com/kewisch/ical.js/tree/v2.2.1">ical.js 2.2.1</a> · <a href="./ical-LICENSE.txt">MPL 2.0</a></small></p></section>
+<section id=database hidden><h1>Manual sync</h1><p>Save your X4 writing, tasks, journal and planner in this browser. Anyone using this browser profile can open it. Browser data can be cleared, so keep a ZIP backup too.</p>
+<div class=line><button id=saveLocal class=primary>Copy X4 to browser</button><button id=readLocal>Open local copy</button><button id=forgetLocal>Forget local copy</button></div>
+<p id=savedAt></p><label for=localfiles>Saved text files</label><select id=localfiles style="width:100%;padding:10px;font:inherit;margin:10px 0"></select>
+<label for=copyText>Working copy</label><textarea id=copyText></textarea>
+<p>Changing files discards unsent edits. Send a revision as a new Inbox note. The original stays intact.</p>
+<button id=saveCopy>Send as new note</button></section>
 <p id=report role=status></p>
 <footer>Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main>
 <script>
@@ -85,11 +98,11 @@ function qr(text,mask=0){
 const $=id=>document.getElementById(id),cv=$('screen'),ctx=cv.getContext('2d'),enc=new TextEncoder();
 const types=[
 ['Note','Quick note','Send a note to Nocket or the legacy notes folder. The reader controls page breaks.'],
-['Card','Cue card','Fit one talk outline on a single screen. Open in Browse Files → Cards.'],
+['Card','Cue card','Fit one talk outline on a single screen. Use Read → Cue cards on v0.10 or Browse Files → Cards on earlier versions.'],
 ['Deck','Sermon deck','Separate pages with --- on a line by itself. Browse Files → Decks, then use the page buttons.'],
-['QR','QR code','Paste a link or static code. Rotating tickets need their original app. Open in Browse Files → QR.'],
+['QR','QR code','Paste a link or static code. Rotating tickets need their original app. Open Wallet on v0.10 or Browse Files → QR on earlier versions.'],
 ['Image','Send an image','Preview a monochrome image for Browse Files → Images.'],
-['Backups','Back up notes','']];
+['Backups','Back up notes',''],['Calendar','Calendar',''],['Sync','Sync','']];
 let mode=0,page=0,pages=[],photo=null,busy=false,files=[],ready=false;
 const drafts=types.map(()=>['','']);
 function report(t='',bad=false){$('report').textContent=t;$('report').className=bad?'bad':''}
@@ -155,7 +168,7 @@ function draw(i){
 }
 let valid=false;
 function preview(){
- if(mode===5)return;
+ if(mode>=5)return;
  pages=mode===2?$('bodytext').value.split(/^---[ \t]*$/m).map(s=>s.trim()):[$('bodytext').value.trim()];
  page=Math.min(page,pages.length-1);
  $('prev').hidden=$('next').hidden=pages.length===1;
@@ -170,7 +183,7 @@ function tab(i){
  drafts[mode]=[$('name').value,$('bodytext').value];mode=i;page=0;report();
  [$('name').value,$('bodytext').value]=drafts[i];
  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
- $('compose').hidden=i===5;$('backup').hidden=i!==5;
+ $('compose').hidden=i>=5;$('calendar').hidden=i!==6;$('database').hidden=i!==7;$('backup').hidden=i!==5;
  $('head').textContent=types[i][1];$('desc').textContent=types[i][2];
  $('outline').hidden=i>2;$('add').hidden=i!==2;$('writing').hidden=i===4;$('photo').hidden=i!==4;
  $('prompt').textContent=i===3?'URL or text':'Notes';
@@ -202,7 +215,7 @@ $('send').onclick=()=>run(async()=>{
   if(!marker||new TextDecoder().decode(marker)!=='Nocket 1\n')throw Error('Finish Nocket setup first. Hold Select on Home.');
   dir='/Nocket/Notes';
   if(raw.length>4096)throw Error('Nocket edits up to 4096 bytes. Split this note first.');
- }else if(!(await list('/')).some(f=>f.name.toLowerCase()===folder.toLowerCase()&&f.isDirectory))await mkdir('/',folder);
+ }else if(v10&&(mode===3||mode===1)){await requireNocket();dir=mode===3?'/Nocket/Wallet':'/Nocket/Cards'}else if(!(await list('/')).some(f=>f.name.toLowerCase()===folder.toLowerCase()&&f.isDirectory))await mkdir('/',folder);
  let rows=await list(dir);
  if(mode===0&&nocket)rows=rows.concat(rows.map(({name})=>({name:name.replace(/\.(nid|pocket-prev|pocket-new\d*)$/i,'')})));
  if(mode===2){let sub=unique(rows,title);await mkdir(dir,sub);dir+='/'+sub}
@@ -243,6 +256,133 @@ $('all').onclick=()=>run(async()=>{
  a.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));a.download='Pocket-Beam-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip';a.hidden=false;report('Ready. Choose Save ZIP to keep this backup on your device.')
 });
 
+
+const planDir='/Nocket/Plan',pad=n=>String(n).padStart(2,'0');
+const ymd=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+const hhmm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+function calendarRows(ICAL,text,now=new Date()){
+ if(!/^BEGIN:VCALENDAR/im.test(text))throw Error('Choose an iCalendar export.');
+ const cal=new ICAL.Component(ICAL.parse(text)),rows=new Set(),local=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ for(const zone of cal.getAllSubcomponents('vtimezone'))ICAL.TimezoneService.register(zone);
+ const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-7),end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+61);
+ const parts=cal.getAllSubcomponents('vevent'),except=parts.filter(p=>p.hasProperty('recurrence-id'));
+ let budget=60000;
+ for(const p of parts){
+  if(p.hasProperty('recurrence-id')||p.getFirstPropertyValue('status')==='CANCELLED')continue;
+  const event=new ICAL.Event(p,{exceptions:except.filter(e=>e.getFirstPropertyValue('uid')===p.getFirstPropertyValue('uid'))});
+  for(const k of ['dtstart','dtend']){
+    const tz=p.getFirstProperty(k)?.getParameter('tzid');
+    if(tz&&tz!==local&&tz!=='UTC'&&!ICAL.TimezoneService.has(tz))throw Error('Missing time zone rules for '+tz+'. Export with time zones or UTC.');
+  }
+  const it=event.iterator();
+  for(let at;(at=it.next());){
+    if(--budget<0)throw Error('Calendar too large. Export a shorter date range.');
+    if(at.toJSDate()>=end)break;
+    const detail=event.getOccurrenceDetails(at),item=detail.item;
+    if(item.component.getFirstPropertyValue('status')==='CANCELLED'||item.component.getFirstPropertyValue('transp')==='TRANSPARENT')continue;
+    const a=detail.startDate.toJSDate(),b=detail.endDate.toJSDate();
+    if(b<=a)b.setMinutes(a.getMinutes()+1);
+    if(b<=start||a>=end)continue;
+    let name=String(item.summary||'Busy').replace(/\s+/g,' ').trim()||'Busy';
+    name=Array.from(name).slice(0,46).join('');
+    for(let d=new Date(Math.max(+start,+new Date(a.getFullYear(),a.getMonth(),a.getDate())));d<b&&d<end;d.setDate(d.getDate()+1)){
+      let next=new Date(d);next.setDate(d.getDate()+1);
+      const slot=detail.startDate.isDate?'All day':(a<=d?'00:00':hhmm(a))+'-'+(b>=next?'24:00':hhmm(b));
+      rows.add(ymd(d)+'\t'+slot+' '+name);
+      if(rows.size>950)throw Error('Too many appointments. Select a smaller calendar.');
+    }
+  }
+ }
+ return [...rows].sort();
+}
+let v10=false;
+async function requireNocket(){
+ if(!ready||!v10)throw Error('Connect to Nocket 0.10 or newer with File Transfer.');
+ if(new TextDecoder().decode(await pull('/Nocket/System/v1.ready'))!=='Nocket 1\n')throw Error('Complete Nocket setup on the reader first.');
+}
+$('previewCal').onclick=()=>run(async()=>{
+ const file=$('ics').files[0];
+ if(!file||file.size>4000000)throw Error('Choose an .ics file up to 4 MB.');
+ const ICAL=(await import('./ical.min.js')).default;
+ const rows=calendarRows(ICAL,await file.text());
+ if(!rows.length)throw Error('No busy events in this date range. The reader is unchanged.');
+ $('rows').value=rows.join('\n');report(rows.length+' appointments. Check dates and times before sending.');
+});
+$('pushCal').onclick=()=>run(async()=>{
+ await requireNocket();
+ const lines=$('rows').value.trim().split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+ const m=l.trim().match(/^(\d{4}-\d\d-\d\d)\s+(All day|(?:[01]\d|2[0-3]):[0-5]\d-(?:(?:[01]\d|2[0-3]):[0-5]\d|24:00))\s+(.+)$/);
+ if(!m||ymd(new Date(m[1]+'T12:00:00'))!==m[1]||m[2]!=='All day'&&m[2].slice(0,5)>=m[2].slice(6)||enc.encode(l).length>215)throw Error('Check this appointment and its time range — '+l.slice(0,65));
+ return m[1]+'\t'+m[2]+' '+m[3].replace(/\s+/g,' ');
+ });
+ if(!lines.length)throw Error('Add an appointment first.');
+ const data=enc.encode([...new Set(lines)].sort().join('\n')+'\n');
+ if(data.length>131072)throw Error('Calendar exceeds 128 KiB.');
+ const existing=(await list(planDir)).map(f=>f.name).filter(n=>/^Calendar-\d{13}\.tsv$/.test(n)).sort().pop();
+ if(existing){
+ const prev=await pull(planDir+'/'+existing);
+ if(prev.length===data.length&&prev.every((x,i)=>x===data[i])){report('Calendar already matches.');return}
+ if(!confirm('Replace the imported calendar view? Earlier snapshots stay on the card. Local entries stay separate.'))return;
+ }
+ const name='Calendar-'+Math.max(Date.now(),existing?Number(existing.slice(9,22))+1:0)+'.tsv';
+ const tmp=name+'.'+crypto.randomUUID().slice(0,8)+'.part';
+ await upload(planDir,tmp,data);
+ await request('/rename',{method:'POST',body:new URLSearchParams({path:planDir+'/'+tmp,name})});
+ const check=await pull(planDir+'/'+name);
+ if(check.length!==data.length||!check.every((v,i)=>v===data[i]))throw Error('Final calendar verification failed. Check File Transfer.');
+ report('Calendar verified. Exit File Transfer and return to Today.');
+});
+function localDB(){
+ return new Promise((ok,fail)=>{
+ const req=indexedDB.open('nocket-private',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('archive');
+ req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);
+ });
+}
+async function archive(action,value){
+ const db=await localDB();
+ try{return await new Promise((ok,fail)=>{
+ const t=db.transaction('archive',action==='get'?'readonly':'readwrite'),s=t.objectStore('archive');
+ const r=action==='put'?s.put(value,'latest'):s[action]('latest');
+ t.oncomplete=()=>ok(r.result);t.onabort=()=>fail(t.error||Error('Database not saved.'));
+ })}finally{db.close()}
+}
+async function openLocal(){
+ const saved=await archive('get'),sel=$('localfiles');
+ sel.replaceChildren();$('copyText').value='';$('savedAt').textContent=saved?'Saved '+new Date(saved.when).toLocaleString()+' · '+saved.rows.length+' files':'No local copy yet.';
+ if(!saved)return;
+ const rows=saved.rows.filter(x=>/\.(txt|md)$/i.test(x.p));
+ for(let i=0;i<rows.length;i++)sel.add(new Option(rows[i].p,String(i)));
+ sel.onchange=()=>{$('copyText').value=new TextDecoder().decode(rows[Number(sel.value)]?.data||new Uint8Array())};
+ sel.onchange();
+}
+$('readLocal').onclick=()=>run(openLocal);
+$('saveLocal').onclick=()=>run(async()=>{
+ await requireNocket();
+ if(!confirm('Save a private copy of your writing and planner data in this browser, replacing its last snapshot? Use a trusted device.'))return;
+ await refresh();const rows=[];
+ let size=0;
+ for(const f of files.filter(f=>f.p.startsWith('/Nocket/'))){
+ if((size+=Number(f.size))>16*1024*1024)throw Error('Use ZIP backup for more than 16 MB.');
+ report('Reading '+f.p);const data=await pull(f.p);
+ if(data.length!==f.size)throw Error('File changed. Retry the sync.');
+ rows.push({p:f.p,data});
+ }
+ if(!rows.length)throw Error('No Nocket data found.');
+ await archive('put',{when:Date.now(),rows});await openLocal();report('Snapshot saved on this device.');
+});
+$('saveCopy').onclick=()=>run(async()=>{
+ await requireNocket();
+ const data=enc.encode($('copyText').value);
+ if(!data.length||data.length>4096)throw Error('Use 1 to 4096 bytes for an editable note.');
+ const dir='/Nocket/Notes',name='Revision-'+crypto.randomUUID()+'.md';
+ await upload(dir,name,data);report('New note verified. The original is unchanged.');
+});
+$('forgetLocal').onclick=()=>run(async()=>{
+ if(!confirm('Remove this browser’s local Nocket snapshot? The reader stays unchanged.'))return;
+ await archive('delete');$('localfiles').onchange=null;await openLocal();report('Local snapshot removed.');
+});
+
 let root='',nocket=false;
 function reader(value){
  let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
@@ -253,7 +393,7 @@ function reader(value){
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
 function reset(){
- ready=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
  if(addr)$('direct').href=addr+'/plugin?name=pocketbeam&file=index.html';else $('direct').removeAttribute('href');
@@ -269,7 +409,7 @@ $('pair').onsubmit=e=>{
  try{
  const info=await(await request('/api/status',{signal:AbortSignal.timeout(12000)})).json();
  if(info.firmwareFamily!=='crosspoint')throw Error('Wrong reader');
- nocket=/(?:^|-)nocket-\d/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
+ nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
  $('hint').textContent='Leave File Transfer open until transfers finish.';
  try{localStorage.setItem('beam-reader',root.slice(7))}catch{}
  }catch(err){
