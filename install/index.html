@@ -29,8 +29,8 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 <main>
 <header><b>Nocket</b><a href="/">Pocket Beam ↗</a></header>
 <h1>Update your X4</h1>
-<p>Original X4 · Nocket 0.11.0<br><small>T4 dictionary upgrade · Keep your existing SD dictionary</small></p>
-<small>Earlier updates &nbsp; <a href="./v102.html">0.10.2</a> &nbsp; <a href="./v101.html">0.10.1</a> &nbsp; <a href="./v10.html">0.10.0</a> &nbsp; <a href="./v09.html">0.9.0</a> &nbsp; <a href="./v08.html">0.8.0</a> &nbsp; <a href="./v05.html">0.4 → 0.5</a> &nbsp; <a href="./v06.html">0.5 → 0.6</a> &nbsp; <a href="./v07.html">0.6 → 0.7.0</a></small>
+<p>Original X4 · Nocket 0.12.0<br><small>Rhythm library · Choose weekdays in Plan</small></p>
+<small>Earlier updates &nbsp; <a href="./v110.html">0.11.0</a> &nbsp; <a href="./v102.html">0.10.2</a> &nbsp; <a href="./v101.html">0.10.1</a> &nbsp; <a href="./v10.html">0.10.0</a> &nbsp; <a href="./v09.html">0.9.0</a> &nbsp; <a href="./v08.html">0.8.0</a> &nbsp; <a href="./v05.html">0.4 → 0.5</a> &nbsp; <a href="./v06.html">0.5 → 0.6</a> &nbsp; <a href="./v07.html">0.6 → 0.7.0</a></small>
 <p>Back up your microSD card first. Keep your dictionary and the entire Nocket folder, including System.</p>
 <section>
 <label for="host"><i>01</i>Connect the reader</label>
@@ -40,11 +40,11 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 <a hidden id="direct" target="_blank" rel="noopener noreferrer">Open the X4 file manager ↗</a>
 </section>
 <section>
-<h2><i>02</i>Get Nocket 0.11.0</h2>
+<h2><i>02</i>Get Nocket 0.12.0</h2>
 <p>Load the update directly in this tab. No phone download needed.</p>
 <button id="load" type="button">Load update · 5.53 MB</button>
 <details><summary>Use another X4 firmware file</summary>
-<p><a href="./Nocket-X4-0.11.0.bin" download>Download Nocket-X4-0.11.0.bin</a></p>
+<p><a href="./Nocket-X4-0.12.0.bin" download>Download Nocket-X4-0.12.0.bin</a></p>
 <label for="file">Choose a saved .bin</label>
 <p>Choose a trusted CrossPoint X4 application image. Its filename and version can differ. Extract ZIPs first.</p>
 <input id="file" type="file">
@@ -70,19 +70,19 @@ output.bad{color:#a12e19}output:empty{display:none}summary{cursor:pointer;font-s
 <p>If Chrome blocks the connection, open the reader’s address directly in your browser. Its file manager can upload the original .bin to Firmware manually. This bypasses this page’s read-back check.</p>
 <p>After an interruption, reconnect and try again. Incomplete .part files can be left alone. Never install an unverified file or rename a .part file yourself.</p>
 </details>
-<details><summary>Which file works?</summary><p>The reader must report an original X4 with CrossPoint File Transfer. This is a trial for Nocket 0.10.2 users. Keep your existing dictionary. Tested in simulation only. Other versions may need setup or a dictionary. Back up the card first.</p>
+<details><summary>Which file works?</summary><p>The reader must report an original X4 with CrossPoint File Transfer. This is a trial for Nocket 0.11.0 users. Keep your existing dictionary. Tested in simulation only. Other versions may need setup or a dictionary. Back up the card first.</p>
 <p>Saved files must be ESP32-C3 applications with an X4 board tag and embedded SHA-256. A valid checksum cannot establish who made a custom build. Never use a full USB flash image. Installation always requires confirmation on the reader.</p>
 <small>SHA-256</small><br><code id="hash"></code></details>
-<p><small><a href="./Nocket-X4-0.11.0-source.zip" download>Build source and licences</a> · English rankings adapted from <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> by Hermit Dave (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</small></p>
+<p><small><a href="./Nocket-X4-0.12.0-source.zip" download>Build source and licences</a> · English rankings adapted from <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> by Hermit Dave (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</small></p>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const latest='Nocket-X4-0.11.0.bin', bytes=6107600, sha='af4c7a9fe8e9104117d0e256a18738abae35d86270b354513f32baadd38e1705';
+const latest='Nocket-X4-0.12.0.bin', bytes=6111808, sha='e58d3ad253faa585f2dd80211906bdf21eb8fe5724c83e1ff4c5473cf75963d0';
 $('hash').textContent=sha;
 let root='',image=null,working=false,revision=0,installed='';
 let target=latest,selectedHash=sha;
-function current(){return /(?:^|-)nocket-0[.]11[.]0$/i.test(installed)&&target===latest}
+function current(){return /(?:^|-)nocket-0[.]12[.]0$/i.test(installed)&&target===latest}
 
 function report(id,msg='',bad=false){$(id).textContent=msg;$(id).classList.toggle('bad',bad)}
 function controls(){
@@ -119,7 +119,7 @@ $('pair').onsubmit=async e=>{
  working=true;controls();report('reader','Checking model and firmware…');
  try{
   installed=await compatible(base);root=base;
-  report('reader','Connected · X4 · '+installed+(/(?:^|-)nocket-0[.]11[.]0$/i.test(installed)?' · 0.11.0 already installed. You can choose another file.':''));
+  report('reader','Connected · X4 · '+installed+(/(?:^|-)nocket-0[.]12[.]0$/i.test(installed)?' · 0.12.0 already installed. You can choose another file.':''));
   try{localStorage.setItem('beam-reader',base.slice(7))}catch{}
  }catch(err){report('reader',explain(err),true);
  if(err instanceof TypeError||err instanceof DOMException){$('direct').href=base+'/files';$('direct').hidden=false}}
@@ -157,7 +157,7 @@ async function checkImage(data){
  if(!hash.every((x,i)=>x===b[footer+i]))throw Error('Embedded firmware checksum failed. Nothing sent.');
  return digest(data);
 }
-const known={"60695241846fe0defe953e3aa3b10e2c2fa86032ebb817dec9d6b0976c2e1272": "Nocket-X4-0.7.0.bin", "251839d27946da016abd7621e4a0bfab50c542b14c2f4f76dee6fca6969f0e26": "Nocket-X4-0.7.1.bin", "34789558440d1fe730ba02ac8ee39eb5f10e6553952ff9174dfd09c48fa44641": "Pocketed-X4-0.6.bin", "e67c005e3556ccb0d3971d7ae8fb267913fcd53db8e15e04110c105e87c7c7e6": "Pocketed-X4-0.5.bin", "5fada0cf0e20d136c4715b0d8622ced07e87194adc86b2824778ed8e54bd1785": "Nocket-X4-0.8.0.bin","7668b4dba352c5475cd354ebea615943149cd5727583b6712398a17cca1662cd":"Nocket-X4-0.9.0.bin","0cde4e42cab6d45c3d08c841d6be31d518c2a910cb91fd5056243cc231525c84":"Nocket-X4-0.10.0.bin","78367c5dd4fd7459b3030da4a17cdf07127d82f0de4ec38bf73cebef76b8478e":"Nocket-X4-0.10.1.bin","8c0c0a0e3f33b22a41ae65262b26c36522227806210395fa5e0ef3ebd475a7db":"Nocket-X4-0.10.2.bin","af4c7a9fe8e9104117d0e256a18738abae35d86270b354513f32baadd38e1705":"Nocket-X4-0.11.0.bin"};
+const known={"60695241846fe0defe953e3aa3b10e2c2fa86032ebb817dec9d6b0976c2e1272": "Nocket-X4-0.7.0.bin", "251839d27946da016abd7621e4a0bfab50c542b14c2f4f76dee6fca6969f0e26": "Nocket-X4-0.7.1.bin", "34789558440d1fe730ba02ac8ee39eb5f10e6553952ff9174dfd09c48fa44641": "Pocketed-X4-0.6.bin", "e67c005e3556ccb0d3971d7ae8fb267913fcd53db8e15e04110c105e87c7c7e6": "Pocketed-X4-0.5.bin", "5fada0cf0e20d136c4715b0d8622ced07e87194adc86b2824778ed8e54bd1785": "Nocket-X4-0.8.0.bin","7668b4dba352c5475cd354ebea615943149cd5727583b6712398a17cca1662cd":"Nocket-X4-0.9.0.bin","0cde4e42cab6d45c3d08c841d6be31d518c2a910cb91fd5056243cc231525c84":"Nocket-X4-0.10.0.bin","78367c5dd4fd7459b3030da4a17cdf07127d82f0de4ec38bf73cebef76b8478e":"Nocket-X4-0.10.1.bin","8c0c0a0e3f33b22a41ae65262b26c36522227806210395fa5e0ef3ebd475a7db":"Nocket-X4-0.10.2.bin","af4c7a9fe8e9104117d0e256a18738abae35d86270b354513f32baadd38e1705":"Nocket-X4-0.11.0.bin","e58d3ad253faa585f2dd80211906bdf21eb8fe5724c83e1ff4c5473cf75963d0":"Nocket-X4-0.12.0.bin"};
 function selectImage(data,hash){
  selectedHash=hash;
  target=known[hash]||'X4-'+hash.slice(0,12)+'.bin';
