@@ -49,7 +49,15 @@
 <section id=backup hidden><h1>Back up notes</h1><p>Save legacy notes, Nocket writing, planner files, journal history, favourites, notebook assignments, IDs, recovery files and My Clippings.txt. Back up the entire card separately for other content. Files on the X4 stay in place.</p><div class=line><button class=primary id=all>Prepare ZIP</button><button id=refresh>Refresh</button><a hidden id=zip>Save ZIP</a></div><div id=items></div></section>
 <section id=calendar hidden>
 <h1>Calendar</h1>
-<p>Bring appointments from this device to your X4. No account needed. Nocket reads the files in this tab and sends only the schedule you approve.</p>
+<p>Review events before sending them to your X4.</p>
+<div id=gBox><strong>Google Calendar</strong>
+<p>14 days behind · today · 60 days ahead · Melbourne time</p>
+<a id=gOpen hidden target=_blank rel="noopener noreferrer">Choose calendars in Google ↗</a>
+<details id=gSettings><summary>Connect a private Google Apps Script</summary>
+<p><a href="/calendar/setup.html" target=_blank rel=noopener>One-time setup ↗</a> · Your link stays in this browser.</p>
+<label for=gUrl>Private web app URL</label><input type=url id=gUrl placeholder="https://script.google.com/macros/s/…/exec">
+<div class=line><button id=gSave>Save link</button><button id=gForget>Forget link</button></div></details>
+<p role=status id=gNotice></p></div>
 <div id=calSource>
 <label for=ics>Choose .ics files or a Google Calendar .zip</label>
 <input id=ics type=file multiple accept=".ics,.zip,text/calendar,application/zip">
@@ -305,7 +313,7 @@ $('all').onclick=()=>run(async()=>{
 const planDir='/Nocket/Plan',pad=n=>String(n).padStart(2,'0');
 const ymd=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
 const hhmm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
-function calendarRows(ICAL,text,now=new Date(),start=dateAt(-7,now),end=dateAt(61,now)){
+function calendarRows(ICAL,text,now=new Date(),start=dateAt(-14,now),end=dateAt(61,now)){
  if(!/^BEGIN:VCALENDAR/im.test(text))throw Error('Choose an iCalendar export.');
  const cal=new ICAL.Component(ICAL.parse(text)),rows=new Set(),local=Intl.DateTimeFormat().resolvedOptions().timeZone;
  for(const zone of cal.getAllSubcomponents('vtimezone'))ICAL.TimezoneService.register(zone);
@@ -350,7 +358,7 @@ async function requireNocket(){
  if(new TextDecoder().decode(await pull('/Nocket/System/v1.ready'))!=='Nocket 1\n')throw Error('Complete Nocket setup on the reader first.');
 }
 const dateAt=(n,now=new Date())=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+n);
-$('calFrom').value=ymd(dateAt(-7));
+$('calFrom').value=ymd(dateAt(-14));
 $('calTo').value=ymd(dateAt(60));
 $('zone').textContent='Times in '+Intl.DateTimeFormat().resolvedOptions().timeZone+'. Match this to your X4.';
 function statusCal(text,bad=false){
@@ -447,7 +455,7 @@ $('pushCal').onclick=()=>run(async()=>{
  if(!m||ymd(new Date(m[1]+'T12:00:00'))!==m[1]||m[2]!=='All day'&&m[2].slice(0,5)>=m[2].slice(6)||enc.encode(l).length>215)throw Error('Check this appointment and its time range — '+l.slice(0,65));
  return m[1]+'\t'+m[2]+' '+($('busyOnly').checked?'Busy':m[3].replace(/\s+/g,' '));
  });
- if(!lines.length)throw Error('Add an appointment first.');
+ if(!lines.length&&!(typeof googleEmpty!=='undefined'&&googleEmpty&&confirm('This Google preview is empty. Clear the imported schedule on the reader?')))throw Error('Add an appointment first.');
  const data=enc.encode([...new Set(lines)].sort().join('\n')+'\n');
  if(data.length>131072)throw Error('Calendar exceeds 128 KiB.');
  const existing=(await list(planDir)).map(f=>f.name).filter(n=>/^Calendar-\d{13}\.tsv$/.test(n)).sort().pop();
@@ -575,4 +583,38 @@ $('googleView').onsubmit=e=>{
 $('toImport').onclick=()=>{if(!busy)tab(6)};
 $('calTop').onclick=()=>{if(!busy)tab(6)};
 tab(location.hash==='#calendar'?6:0);reset();
+</script><script>
+let googleEmpty=false;
+(()=>{
+ const valid=u=>typeof u==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,250}\/exec$/.test(u);
+ const note=m=>$('gNotice').textContent=m;
+ function link(u){
+  const ok=valid(u);
+  $('gUrl').value=ok?u:'';
+  $('gOpen').hidden=!ok;$('gOpen').href=ok?u:'#calendar';
+  $('gSettings').open=!ok;$('gForget').hidden=!ok;
+  try{if(ok)localStorage.setItem('nocket.gas',u);else localStorage.removeItem('nocket.gas')}catch{}
+ }
+ try{link(localStorage.getItem('nocket.gas'))}catch{link('')}
+ $('gSave').onclick=()=>{const u=$('gUrl').value.trim();if(!valid(u))return note('Use the web app URL ending in /exec.');link(u);note('Open Google above to choose calendars.')};
+ $('gForget').onclick=()=>{link('');note('Link forgotten on this browser.')};
+ const match=location.hash.match(/^#receive=([a-f0-9-]{36})$/);
+ if(!match)return;
+ tab(6);note('Waiting for Google Calendar… If nothing arrives, return to Google and copy the schedule.');
+ function receive(e){
+  if(!window.opener||e.source!==window.opener||!/^https:\/\/(?:script\.google\.com|(?:[a-z0-9-]+-)?script\.googleusercontent\.com)$/.test(e.origin)||e.data?.key!==match[1])return;
+  const d=e.data.schedule,date=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
+  if(!d||!date(d.from)||!date(d.through)||!Array.isArray(d.rows)||d.rows.length>950||!d.rows.every(r=>typeof r==='string'&&r.length<=215&&/^\d{4}-\d\d-\d\d\t(All day|\d\d:\d\d-\d\d:\d\d) [^\r\n\t]+$/.test(r)&&r.slice(0,10)>=d.from&&r.slice(0,10)<=d.through))return note('Invalid schedule. No changes made.');
+  window.removeEventListener('message',receive);
+  if(!allowRebuild())return;
+  if(valid(d.url))link(d.url);
+  $('calFrom').value=d.from;$('calTo').value=d.through;
+  showEvents(d.rows);googleEmpty=!d.rows.length;
+  $('calSource').hidden=true;$('calDates').hidden=true;$('zone').hidden=true;
+  note('Google Calendar · '+d.from+' through '+d.through+' · Melbourne time. '+(googleEmpty?'No events. Sync only to clear the imported view.':'Review below, then connect to the X4.'));
+  history.replaceState(null,'','#calendar');
+  e.source.postMessage('received:'+match[1],e.origin);
+ }
+ window.addEventListener('message',receive);
+})();
 </script></html>

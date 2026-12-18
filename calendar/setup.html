@@ -1,0 +1,93 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Nocket · Private calendar setup</title><style>body{max-width:38em;margin:6vh auto;padding:0 20px;background:#faf9f4;color:#263832;font:16px/1.65 system-ui}h1{font:32px Georgia}a{color:inherit}textarea{box-sizing:border-box;width:100%;height:12em;padding:12px;border:1px solid #ccc;border-radius:8px}</style>
+<a href="/#calendar">← Nocket Calendar</a><h1>Private Google Calendar setup</h1>
+<p>Set up once on a computer. If you already have your private web app link, open it on your phone or Mac to start.</p>
+<p>1. Create a project in <a href="https://script.google.com/home" target="_blank" rel="noopener">Google Apps Script</a>. In Project Settings enable the manifest. In Editor replace appsscript.json with this read-only configuration.</p>
+<textarea readonly onclick="this.select()" aria-label="Manifest">{"timeZone":"Australia/Melbourne","dependencies":{},"runtimeVersion":"V8","oauthScopes":["https://www.googleapis.com/auth/calendar.readonly"]}</textarea>
+<p>2. Replace Code.gs with the script below and save.</p>
+<details><summary>Show Apps Script</summary><textarea readonly onclick="this.select()" aria-label="Code.gs">function calendars() {
+  return CalendarApp.getAllCalendars().map(c=&gt;({id:c.getId(),name:c.getName(),selected:c.isSelected()}));
+}
+function schedule(ids,privateMode) {
+  const day=d=&gt;Utilities.formatDate(d,&#x27;Australia/Melbourne&#x27;,&#x27;yyyy-MM-dd&#x27;);
+  const time=d=&gt;Utilities.formatDate(d,&#x27;Australia/Melbourne&#x27;,&#x27;HH:mm&#x27;);
+  const shift=(d,n)=&gt;new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const today=shift(new Date(),0),from=shift(today,-14),until=shift(today,61);
+  const rows=new Set(),wanted=new Set(ids);
+  if(!wanted.size)throw Error(&#x27;Select a calendar.&#x27;);
+  for(const c of CalendarApp.getAllCalendars()){
+    if(!wanted.delete(c.getId()))continue;
+    for(const e of c.getEvents(from,until)){
+      if(e.getMyStatus()===CalendarApp.GuestStatus.NO)continue;
+      const all=e.isAllDayEvent();
+      const a=all?e.getAllDayStartDate():e.getStartTime();
+      const b=all?e.getAllDayEndDate():e.getEndTime();
+      const title=privateMode?&#x27;Busy&#x27;:Array.from(e.getTitle().replace(/[\x00-\x1f\s]+/g,&#x27; &#x27;).trim()).slice(0,46).join(&#x27;&#x27;)||&#x27;Busy&#x27;;
+      for(let d=a&lt;from?from:shift(a,0);d&lt;until&amp;&amp;d&lt;b;d=shift(d,1)){
+        const left=a&lt;=d?&#x27;00:00&#x27;:time(a),right=b&gt;=shift(d,1)?&#x27;24:00&#x27;:time(b);
+        if(!all&amp;&amp;right&lt;=left)continue;
+        rows.add(day(d)+&#x27;\t&#x27;+(all?&#x27;All day&#x27;:left+&#x27;-&#x27;+right)+&#x27; &#x27;+title);
+        if(rows.size&gt;950)throw Error(&#x27;Over 950 appointments. Choose fewer calendars.&#x27;);
+      }
+    }
+  }
+  if(wanted.size)throw Error(&#x27;Calendar unavailable. Reload and try again.&#x27;);
+  return {rows:[...rows].sort(),from:day(from),through:day(shift(until,-1)),url:ScriptApp.getService().getUrl()};
+}
+function doGet(){
+  return HtmlService.createHtmlOutput(`
+&lt;!doctype html&gt;&lt;style&gt;
+body{max-width:32em;margin:6vh auto;padding:0 20px;background:#faf9f4;color:#25332e;font:16px/1.6 system-ui}
+h1{font:32px Georgia}label{display:block;padding:8px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+input{accent-color:#304e40;margin-right:12px}button{border:none;border-radius:8px;background:#304e40;color:white;padding:14px 20px;font:inherit;margin:16px 0}button:disabled{opacity:.5}textarea{width:100%;height:12em}
+&lt;/style&gt;&lt;small&gt;NOCKET / CALENDAR&lt;/small&gt;&lt;h1&gt;Choose calendars&lt;/h1&gt;
+&lt;p&gt;14 days behind · today · 60 days ahead&lt;br&gt;Melbourne time · Read only&lt;/p&gt;
+&lt;fieldset style=&quot;border:none;padding:0&quot; id=&quot;choices&quot;&gt;&lt;div id=&quot;list&quot;&gt;&lt;/div&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;privacy&quot;&gt;Replace titles with “Busy”&lt;/label&gt;&lt;/fieldset&gt;
+&lt;button disabled id=&quot;load&quot;&gt;Read selected calendars&lt;/button&gt;
+&lt;p id=&quot;msg&quot; role=&quot;status&quot;&gt;Finding calendars…&lt;/p&gt;
+&lt;div id=&quot;result&quot; hidden&gt;&lt;button id=&quot;send&quot;&gt;Review in Nocket ↗&lt;/button&gt;
+&lt;details&gt;&lt;summary&gt;Having trouble opening Nocket?&lt;/summary&gt;Copy these lines into Edit schedule on Nocket’s Calendar tab.&lt;textarea readonly id=&quot;copy&quot; onclick=&quot;this.select()&quot;&gt;&lt;/textarea&gt;&lt;/details&gt;&lt;/div&gt;
+&lt;script&gt;
+const el=id=&gt;document.getElementById(id),say=s=&gt;el(&#x27;msg&#x27;).textContent=s;
+let data,timer,dest,key;
+function reset(){clearInterval(timer);data=null;el(&#x27;result&#x27;).hidden=true;el(&#x27;copy&#x27;).value=&#x27;&#x27;;say(&#x27;&#x27;)}
+el(&#x27;choices&#x27;).onchange=reset;
+google.script.run.withFailureHandler(()=&gt;say(&#x27;Could not read calendars. Check your Google permissions.&#x27;)).withSuccessHandler(items=&gt;{
+ for(const item of items){
+  const label=document.createElement(&#x27;label&#x27;),box=document.createElement(&#x27;input&#x27;);
+  box.type=&#x27;checkbox&#x27;;box.value=item.id;box.checked=item.selected;
+  label.append(box,document.createTextNode(item.name));el(&#x27;list&#x27;).append(label);
+ }
+ el(&#x27;load&#x27;).disabled=false;say(&#x27;&#x27;);
+}).calendars();
+el(&#x27;load&#x27;).onclick=()=&gt;{
+ reset();
+ const ids=Array.from(document.querySelectorAll(&#x27;#list input:checked&#x27;),b=&gt;b.value);
+ if(!ids.length)return say(&#x27;Choose at least one calendar.&#x27;);
+ el(&#x27;choices&#x27;).disabled=el(&#x27;load&#x27;).disabled=true;say(&#x27;Reading events…&#x27;);
+ const done=()=&gt;el(&#x27;choices&#x27;).disabled=el(&#x27;load&#x27;).disabled=false;
+ google.script.run.withFailureHandler(e=&gt;{done();say(e.message)}).withSuccessHandler(d=&gt;{
+  done();data=d;el(&#x27;copy&#x27;).value=d.rows.join(&#x27;\\n&#x27;);el(&#x27;result&#x27;).hidden=false;
+  say(d.from+&#x27; through &#x27;+d.through+&#x27; · &#x27;+d.rows.length+&#x27; appointment lines&#x27;);
+ }).schedule(ids,el(&#x27;privacy&#x27;).checked);
+};
+const site=&#x27;https://pocket.notjack.au&#x27;;
+window.addEventListener(&#x27;message&#x27;,e=&gt;{
+ if(e.origin===site&amp;&amp;e.source===dest&amp;&amp;e.data===&#x27;received:&#x27;+key){clearInterval(timer);say(&#x27;Ready to review in Nocket.&#x27;)}
+});
+el(&#x27;send&#x27;).onclick=()=&gt;{
+ clearInterval(timer);key=crypto.randomUUID();
+ dest=window.open(site+&#x27;/?v=gs14#receive=&#x27;+key,&#x27;_blank&#x27;);
+ if(!dest)return say(&#x27;Allow pop-ups or copy the schedule below.&#x27;);
+ let tries=0;
+ timer=setInterval(()=&gt;{
+  if(++tries&gt;75||dest.closed){clearInterval(timer);say(&#x27;Try again or copy the schedule below.&#x27;);return}
+  dest.postMessage({key:key,schedule:data},site);
+ },400);
+};
+&lt;/script&gt;`).setTitle(&#x27;Nocket Calendar&#x27;).addMetaTag(&#x27;viewport&#x27;,&#x27;width=device-width, initial-scale=1&#x27;);
+}
+</textarea></details>
+<p>3. Select Deploy → New deployment → Web app. Execute as Me and set access to <strong>Only myself</strong>. Keep this private. Deploy and review the Calendar read permission.</p>
+<p>4. Bookmark the web app URL ending in /exec. Choose calendars, read events and select Review in Nocket. The browser remembers your link after a successful handoff. Only selected schedule lines go to your reader when you confirm.</p>
