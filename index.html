@@ -245,6 +245,63 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 #ritual .side details [role=status].bad{color:#872617;background:#f8eae5}
 #ritual #saveReflection,#ritual #setHeadings{margin-top:12px}
 }
+@media screen{
+#tabs{gap:clamp(13px,1.8vw,27px)}
+#shelf{margin-top:44px}
+.shelfHead,.readingTools,.foldBar,.foldTools{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.shelfHead h1{margin:0}.shelfHead p,#fold p{margin:8px 0 16px}
+#jStatus,#jCount,#jMeta,#fold small,#fold p{color:var(--dim);font-size:14px;line-height:1.5}
+#jStatus{padding-block:14px;border-block:1px solid var(--line)}
+.readingTools{align-items:end;margin:22px 0}.readingTools label{flex:1 1 140px;margin:0}.readingTools label+label{flex-grow:2}
+.readingTools input,.readingTools select,.readingTools button{height:46px;width:100%;margin:6px 0 0}
+.readingTools button{width:auto}
+.readingDesk,#foldGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6%;align-items:start}
+#jIndex{max-height:60vh;overflow:auto;margin-top:10px}
+#jIndex button{display:block;width:100%;text-align:left;background:none;border-radius:0;border-top:1px solid var(--line);padding:14px 8px;overflow-wrap:anywhere}
+#jIndex small{color:var(--dim);display:block;margin-bottom:4px}
+#jIndex button:hover,#jIndex [aria-current=true]{background:#edece5;color:var(--red)}
+#jReader{overflow-wrap:anywhere;scroll-margin-top:16px}
+#jTitle{margin:8px 0 20px}#jBody{white-space:pre-wrap;font:19px/1.7 var(--serif);margin-bottom:24px}
+#fold{background:var(--paper);color:var(--ink);padding:30px;width:min(920px,95vw);max-width:95vw;max-height:92dvh;border:1px solid var(--line);border-radius:10px;overscroll-behavior:contain}
+#fold::backdrop{background:#161c17a1}
+#fold .foldBar{position:sticky;top:-30px;background:var(--paper);padding:10px 0;z-index:1;border-bottom:1px solid var(--line)}
+#fold .foldTools{justify-content:start;margin:20px 0;gap:8px;flex-wrap:nowrap}
+#foldPage{width:auto;min-width:0;flex:auto;margin:0;font-size:16px}
+.foldTools button{font:24px/1 Georgia;width:44px}
+#foldGrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin:18px 0;gap:5%}
+#foldFields label{display:block;margin:0 0 17px}
+#foldFields input,#foldFields select,#foldFields textarea{width:100%;margin:6px 0 0;display:block;min-width:0;line-height:1.45}
+#foldFields textarea{min-height:70px;resize:vertical}
+.proof{position:sticky;top:64px}
+#singlePage svg,#paperPreview svg{background:white;display:block;width:100%;border:1px solid var(--line)}
+#singlePage svg{max-height:48vh;width:auto;max-width:100%;margin:auto}
+#fold .calCheck{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+#fold .calCheck input{width:18px;margin:0}
+#fold details{border-top:1px solid var(--line);padding-top:18px}
+#fold summary{font-weight:600}
+#fold #printWarnings{color:var(--red)}
+@media(max-width:900px){header{gap:10px}#tabs{gap:12px}#tabs button{font-size:13px}}
+@media(max-width:780px){#tabs{gap:0}#shelf{margin-top:28px}}
+@media(max-width:650px){
+.readingDesk,#foldGrid{display:block}#jIndex{max-height:34vh}#jReader{margin-top:28px}
+#fold{padding:15px}#fold .foldBar{top:-15px}#fold h2{font-size:23px}
+.proof{position:static;margin-top:16px}#foldPage{font-size:14px;padding:10px 6px}
+#fold .foldTools{position:sticky;top:46px;background:var(--paper);padding:7px 0;z-index:1}
+#singlePage svg{max-height:none;width:100%}
+}
+@media(max-width:375px){#tabs button{font-size:12px}#tabs{gap:4px}main{padding-inline:13px}}
+}
+@media screen{
+#editFold{display:flex;gap:14px;align-items:center;border-radius:0;border-top:1px solid var(--line);width:100%;font:500 15px/1.4 system-ui;color:var(--ink);background:transparent;text-align:left;padding:12px 4px 12px 0;min-height:56px}
+#editFold:hover{background:#efeee7}
+#editFold svg,#editFold span{color:var(--dim)}
+#editFold span{margin-left:auto}
+#fold #foldFields select{min-height:42px;padding:7px 10px}
+#fold .foldTools{position:sticky;top:49px;background:var(--paper);z-index:1;padding:7px 0}
+#foldFields input,#foldFields textarea,#foldFields select{scroll-margin-top:135px}
+#jIndex button[aria-current=true]{background:#edece5;color:var(--red)}
+@media(max-width:650px){#fold .foldTools{top:46px}#jSearch{padding-inline:8px}}
+}
 </style>
 <main><header><div class=brand><svg xmlns="http://www.w3.org/2000/svg" width="38" height="36" viewBox="0 0 42 38" aria-hidden="true"><g stroke="#42463b" stroke-width="1.55" stroke-linejoin="round"><path fill="#fefdf3" d="M2 35L7 10l10-7-5 25zM25 35l5-25 10-7-5 25z"/><path fill="#ccc8b8" d="M2 35L7 10l7 9zM40 3l-5 25-7-9z"/><path fill="#fffdf4" d="M7 10l10-7 18 25-10 7z"/><path fill="#e8e5d9" d="M7 10l28 18-10 7z"/></g></svg>Nocket</div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
@@ -252,6 +309,16 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
 <small id=hint>Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
 </header><div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
+<section id=shelf hidden>
+<div class=shelfHead><div><h1>Journal</h1><p>Read your daily reflections, weekly notes and library.</p></div>
+<div class=line><button class=primary id=jDevice>Browse X4</button><button id=jSync>Use Sync copy</button></div></div>
+<div id=jStatus role=status>Open File Transfer and connect your X4 for the full library, or use your recent Sync copy offline.</div>
+<div id=jWorkspace hidden>
+<div class=readingTools><label>Show<select id=jKind><option value="">All entries</option><option>Daily haikus</option><option>Weekly notes</option><option>Note library</option></select></label>
+<label>Find<input type=search id=jSearch placeholder="Title or date"></label><button id=jClear>Close library</button></div>
+<div class=readingDesk><div><div id=jCount></div><div id=jIndex></div></div>
+<article id=jReader><div id=jMeta></div><h2 tabindex=-1 id=jTitle></h2><div id=jBody></div><button id=jBack>Back to entries ↑</button></article></div>
+</div></section>
 <section id=books hidden><h1>Books</h1>
 <p>Choose DRM-free EPUBs on your phone or computer. Keep File Transfer open and this screen awake until verification finishes.</p>
 <label for=bookFiles>EPUB files</label><input id=bookFiles type=file multiple accept=".epub,application/epub+zip">
@@ -340,12 +407,7 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
 <p><a href="#entryBox" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
 </div>
-</details><details id=paperPanel><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6ZM17 11H18"/></svg>Print Pocket Mod</summary>
-<p>Selected week and the following week · A4 landscape · 100% scale · margins and headers off.</p>
-<label class=calCheck><input type=checkbox id=privatePaper>Replace appointment titles with “Busy”</label>
-<div id=paperPreview></div><p id=printWarnings></p><button id=printPocket>Print or save PDF</button>
-<small>The review and journal stay off paper. Your word, phrase, priorities and rhythms appear on the sheet.</small></details>
-<p role=status id=ritualStatus></p>
+</details><button id=editFold aria-haspopup=dialog><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6ZM17 11H18"/></svg>Edit &amp; print Pocket Mod<span aria-hidden=true>↗</span></button><p role=status id=ritualStatus></p>
 <div class=exchange><h3>On your X4</h3><div class=line><button id=loadWeek>Load from X4</button><button id=fromCache>Use Sync copy</button></div>
 <small id=weekSource>Load your schedule, journal and rhythms.</small>
 <button id=pushCal class=primary>Send plan to X4</button>
@@ -362,7 +424,20 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <p>Revisions go to the Inbox as new notes. The original stays intact. This browser and other devices keep separate copies.</p>
 <button id=saveCopy>Send as new note</button></section>
 <p id=report role=status></p>
-<footer><span>Nocket &nbsp; / &nbsp; 0.15.4</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>First time with Nocket?</b><br>The current trial upgrades Nocket 0.11 or 0.12 on an original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+<dialog id=fold aria-labelledby=foldTitle>
+<div class=foldBar><h2 id=foldTitle>Pocket Mod</h2><button id=doneFold>Done</button></div>
+<p id=foldDate></p>
+<p>Starts with your plan. Edits affect this printout only and last until you close or reload this tab.</p>
+<div class=foldTools><button id=foldPrev aria-label="Previous page">‹</button>
+<select id=foldPage aria-label="Page to edit"><option>1 · Cover</option><option>2 · Mon – Thu</option><option>3 · Fri – Sun</option><option>4 · Next week</option><option>5 · Month</option><option>6 · Rhythms &amp; habits</option><option>7 · Notes</option><option>8 · Tasks</option></select>
+<button id=foldNext aria-label="Next page">›</button></div>
+<div id=foldGrid><div><div id=foldFields></div><button id=resetPage>Reset this page</button></div>
+<div class=proof><div id=singlePage></div><label class=calCheck><input type=checkbox id=privatePaper>Hide appointment titles on paper</label>
+<small>Check your own notes, tasks and month labels separately. Daily haikus and weekly reflections stay private.</small>
+<p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
+<details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
+</dialog>
+<footer><span>Nocket &nbsp; / &nbsp; 0.16.0</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>First time with Nocket?</b><br>The current trial upgrades Nocket 0.11 or 0.12 on an original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
 </main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
@@ -430,7 +505,7 @@ const types=[
 ['Deck','Sermon deck','Separate pages with --- on a line by itself. Browse Files → Decks, then use the page buttons.'],
 ['QR','QR code','Paste a link or static code. Rotating tickets need their original app. Open Wallet on v0.10 or Browse Files → QR on earlier versions.'],
 ['Image','Send an image','Preview a monochrome image for Browse Files → Images.'],
-['Backups','Back up notes',''],['Calendar','Calendar',''],['Sync','Sync',''],['Books','Books','']];
+['Backups','Back up notes',''],['Calendar','Calendar',''],['Sync','Sync',''],['Books','Books',''],['Journal','Journal','']];
 let mode=0,page=0,pages=[],photo=null,busy=false,files=[],ready=false;
 const drafts=types.map(()=>['','']);
 function report(t='',bad=false){$('report').textContent=t;$('report').className=bad?'bad':''}
@@ -516,7 +591,7 @@ function tab(i){
  $('tools').replaceChildren();$('tools').hidden=group.ids.length===1;
  if(group.ids.length>1)for(const id of group.ids){
  const b=document.createElement('button');b.textContent=types[id][0];b.setAttribute('aria-pressed',id===i);b.onclick=()=>tab(id);$('tools').append(b)}
- $('books').hidden=i!==8;
+ $('shelf').hidden=i!==9;if(i===9&&snapshot!==null)void expireCache();$('books').hidden=i!==8;
  $('compose').hidden=i>=5;$('calendar').hidden=i!==6;$('database').hidden=i!==7;$('backup').hidden=i!==5;
  $('head').textContent=types[i][1];$('desc').textContent=types[i][2];
  $('outline').hidden=i>2;$('add').hidden=i!==2;$('writing').hidden=i===4;$('photo').hidden=i!==4;
@@ -526,7 +601,7 @@ function tab(i){
  if(i===7)void expireCache();
  if(i===5&&!ready)report('Connect your X4 to prepare a backup.');else preview()
 }
-const groups=[{title:'Plan',ids:[6]},{title:'Write',ids:[0,1,2]},{title:'Books',ids:[8]},{title:'Wallet',ids:[3,4]},{title:'Sync',ids:[7]},{title:'Backup',ids:[5]}];
+const groups=[{title:'Plan',ids:[6]},{title:'Journal',ids:[9]},{title:'Write',ids:[0,1,2]},{title:'Books',ids:[8]},{title:'Wallet',ids:[3,4]},{title:'Sync',ids:[7]},{title:'Backup',ids:[5]}];
 groups.forEach(g=>{let b=document.createElement('button');b.textContent=g.title;b.onclick=()=>tab(g.ids[0]);$('tabs').append(b)});
 $('name').oninput=$('bodytext').oninput=()=>{report();preview()};
 $('prev').onclick=()=>{page=(page+pages.length-1)%pages.length;preview()};
@@ -829,6 +904,7 @@ async function activeCopy(){
 async function expireCache(){
  try{
  const saved=await activeCopy();
+ if(snapshot!==null&&saved?.when!==snapshot)closeLibrary('Sync copy changed or expired.');
  if(dataExpiry&&(!saved||saved.when+ttl!==dataExpiry||Date.now()>=dataExpiry))discardTemp();
  if(shown&&shown!==saved?.when){
   const draft=$('copyText').value!==workingBase?$('copyText').value:'';
@@ -887,7 +963,7 @@ async function syncRecent(){
  const summary=rows.length+' files · '+Math.ceil(bytes/1024)+' KiB · '+added+' new · '+changed+' changed · '+old.size+' leaving this browser copy'+(skipped?' · '+skipped+' over the limit':'');
  $('reviewSync').textContent=summary;
  if(!confirm(summary+'\n\n'+(previous&&!previous.temporary?'This replaces your earlier permanent browser copy. Keep a ZIP first.\n':'')+'Save for 14 days in this browser? Your reader stays unchanged.'))return;
- await archive('put',{when:Date.now(),temporary:true,rows});discardTemp();await openLocal();report('Sync complete. Revisions are sent separately.');
+ await archive('put',{when:Date.now(),temporary:true,rows});discardTemp();if(snapshot!==null)closeLibrary();await openLocal();report('Sync complete. Revisions are sent separately.');
 }
 
 let workingBase='';
@@ -923,7 +999,7 @@ $('saveCopy').onclick=()=>run(async()=>{
 });
 $('forgetLocal').onclick=()=>run(async()=>{if(!allowLocalChange())return;
  if(!confirm('Remove this browser’s local Nocket snapshot? The reader stays unchanged.'))return;
- await archive('delete');discardTemp();$('reviewSync').textContent='';$('localfiles').onchange=null;await openLocal();report('Local snapshot removed.');
+ await archive('delete');discardTemp();if(snapshot!==null)closeLibrary();$('reviewSync').textContent='';$('localfiles').onchange=null;await openLocal();report('Local snapshot removed.');
 });
 
 let root='',nocket=false;
@@ -1109,24 +1185,96 @@ function showWeek(){
  $('habitsGrid').append(piece('small','● Done   ○ Scheduled   – Off · Uses your current rhythm schedule.'));
  }
  $('taskList').textContent=tasks.length?'Open tasks on the reader\n'+tasks.join('\n'):'';
- if($('paperPanel').open)drawPaper();else $('paperPreview').replaceChildren();
+ if($('fold').open){drawPaper();renderFoldFields()}else $('paperPreview').replaceChildren();
 }
+const paperChanges=new Map();
+let currentPage=0,paperBase={},paperValues={},pageFields=[];
+function paperFields(d){
+ const daily=(offset,n)=>Array.from({length:n},(_,j)=>{
+ const i=offset+j;return [(i<7?'day':'next')+i%7,fmtDay(wk(i),{weekday:'short',day:'numeric',month:'short'}),i<7?5:2]});
+ return [
+ [['word','Word of the year'],['phrase','Phrase of the week'],['symbol','Cover artwork',['Wheat','None']]],
+ daily(0,4),[...daily(4,3),['memo','Weekend notes',4]],daily(7,7),
+ [['month','Calendar month','month'],['boxes','Date squares',['Yes','No']],['events','Day number and short label, e.g. 14 Gig',7]],
+ [['rhythm','Monday to Sunday · up to three per day, separated by |',7],['habits','Habits',8],['repeatDays','Include rhythms on both weeks',['No','Yes']]],
+ [['notes','Paper',['Dots','Ruled','Blank']],['text','Notes',19]],
+ [['count','Task rows',['16','18','20','22']],['tasks','Tasks · first three are priorities',Number(d.count)]]
+ ];
+}
+const masked=s=>s.split('\n').map(t=>t.trim()?((t.match(/^(All day|\d\d:\d\d-\d\d:\d\d)/i)?.[0]||'')+' Busy').trim():'').join('\n');
+function renderFoldFields(){
+ const panel=$('foldFields');panel.replaceChildren();
+ $('foldPage').selectedIndex=currentPage;
+ pageFields=paperFields(paperValues)[currentPage];
+ for(const [key,title,type] of pageFields){
+ const label=piece('label',title+(typeof type==='number'&&key!=='events'?' · '+type+' lines':''));
+ const el=document.createElement(Array.isArray(type)?'select':typeof type==='number'?'textarea':'input');
+ if(Array.isArray(type))for(const option of type)el.append(piece('option',option));
+ else if(type==='month')el.type='month';
+ else if(type)el.rows=Math.min(type,9);
+ el.value=paperValues[key]??'';el.id='fold_'+key;
+ el.oninput=()=>{
+ const patch=paperChanges.get(focusWeek)||{};
+ if(el.value===String(paperBase[key]??''))delete patch[key];else patch[key]=el.value;
+ paperChanges.set(focusWeek,patch);drawPaper();
+ if(key==='month'||key==='count')renderFoldFields();
+ };
+ label.append(el);panel.append(label);
+ }
+}
+function openFold(page){
+ currentPage=(page+8)%8;drawPaper();renderFoldFields();
+ $('foldDate').textContent=fmtDay(wk(0))+' – '+fmtDay(wk(13),{day:'numeric',month:'short',year:'numeric'});
+ if(!$('fold').open)$('fold').showModal();
+ $('fold').scrollTop=0;
+}
+$('editFold').onclick=()=>openFold(0);
+$('foldPrev').onclick=()=>openFold(currentPage-1);
+$('foldNext').onclick=()=>openFold(currentPage+1);
+$('foldPage').onchange=e=>openFold(e.target.selectedIndex);
+$('doneFold').onclick=()=>$('fold').close();
+$('resetPage').onclick=()=>{
+ const patch=paperChanges.get(focusWeek);
+ if(!patch||!pageFields.some(([k])=>k in patch)||!confirm('Remove your print edits for just this page?'))return;
+ for(const [key] of pageFields)delete patch[key];openFold(currentPage);
+};
+$('fold').onclose=()=>{
+ $('foldFields').replaceChildren();$('singlePage').replaceChildren();$('paperPreview').replaceChildren();
+ paperBase={};paperValues={};
+};
+
 function drawPaper(){
  const {days,rhythms}=weeklyModel(),warnings=[],hidden=$('privatePaper').checked;
- const d={start:focusWeek,printYear:weekYear,word:$('wordYear').value,phrase:$('phraseWeek').value,symbol:'Wheat',count:20,style:'Weekdays',boxes:'Yes',notes:'Dots',habits:rhythms.map(r=>r.name).join('\n'),tasks:[1,2,3].map(i=>$('priority'+i).value).join('\n')};
+ const d={month:focusWeek.slice(0,7),repeatDays:'No',start:focusWeek,printYear:focusWeek.slice(0,4),word:$('wordYear').value,phrase:$('phraseWeek').value,symbol:'Wheat',count:20,style:'Weekdays',boxes:'Yes',notes:'Dots',habits:rhythms.map(r=>r.name).join('\n'),tasks:[1,2,3].map(i=>$('priority'+i).value).join('\n')};
  const repeats=[];
  days.forEach(({k,events},i)=>{
- if(events.length>(i<7?5:2))warnings.push(fmtDay(k));
- d[(i<7?'day':'next')+i%7]=events.map(s=>hidden?((s.match(/^(All day|\d\d:\d\d-\d\d:\d\d)/i)?.[0]||'')+' Busy').trim():s).join('\n');
+ 
+ d[(i<7?'day':'next')+i%7]=events.join('\n');
  if(i<7){
  const scheduled=rhythms.filter(r=>r.mask&(1<<i)).map(r=>r.name.replaceAll('|','/'));
- if(scheduled.length>3)warnings.push(fmtDay(k)+' rhythms');
+ if(scheduled.length>3&&paperChanges.get(focusWeek)?.rhythm===undefined)warnings.push(fmtDay(k)+' rhythms');
  repeats.push(scheduled.slice(0,3).join('|'));
  }
  });
- d.rhythm=repeats.join('\n');
- d.events=days.filter(x=>x.events.length&&x.k.slice(0,7)===focusWeek.slice(0,7)).map(x=>Number(x.k.slice(8))+' •').join('\n');
- if(rhythms.length>8)warnings.push('habit list');
+ d.rhythm=repeats.join('\n').trimEnd();d.tasks=d.tasks.trimEnd();
+ const patch=paperChanges.get(focusWeek)||{};
+ const month=patch.month||d.month;
+ d.events=days.filter(x=>x.events.length&&x.k.slice(0,7)===month).map(x=>Number(x.k.slice(8))+' •').join('\n');
+ paperBase={...d};Object.assign(d,patch);paperValues={...d};
+ const lines=s=>s?s.split('\n').length:0;
+ for(let i=0;i<14;i++){
+ const key=(i<7?'day':'next')+i%7;
+ if(hidden)d[key]=masked(d[key]);
+ const extra=d.repeatDays==='Yes'&&d.rhythm.split('\n')[i%7]?.trim()?1:0;
+ if(lines(d[key])+extra>(i<7?5:2))warnings.push(fmtDay(wk(i)));
+ }
+ for(const [k,max] of [['memo',4],['rhythm',7],['habits',8],['text',19],['tasks',+d.count]])if(lines(d[k])>max)warnings.push(k==='text'?'notes':k);
+ if(d.rhythm.split('\n').some(s=>s.split('|').length>3))warnings.push('rhythm columns');
+ const seenDays=new Set(),last=new Date(+(month.slice(0,4)),+month.slice(5),0).getDate();
+ for(const s of d.events.split('\n').filter(Boolean)){
+ const n=Number(s.match(/^(\d+)\s+\S/)?.[1]);if(!(n>=1&&n<=last)||seenDays.has(n)){warnings.push('calendar labels');break}seenDays.add(n);
+ }
+ $('singlePage').innerHTML=paperSVG(d,currentPage);
  const svg=paperSVG(d);
  $('paperPreview').innerHTML=svg;
  $('printWarnings').textContent=(warnings.length?'Extra lines won’t fit on '+warnings.join(', ')+'. ':'')+(wk(13)>dateInput.max?'The second week extends beyond your planning window. ':'')+'Check the sheet before printing.';
@@ -1243,17 +1391,19 @@ function startWeek(){
  $('setHeadings').onclick=action(saveHeadings,'headingStatus');$('saveWeek').onclick=action(reviewNote,'intentionStatus');
  $('weekNext').onclick=()=>chooseWeek(wk(7));$('weekPrev').onclick=()=>chooseWeek(wk(-7));$('weekNow').onclick=()=>chooseWeek(ymd(new Date()));
  dateInput.onchange=()=>{if(inWindow(dateInput.value))chooseWeek(dateInput.value)};
- $('paperPanel').ontoggle=()=>{if($('paperPanel').open)drawPaper()};
- for(const id of ['privatePaper','wordYear',...prompts])$(id).oninput=()=>{if($('paperPanel').open)drawPaper()};
+ 
+ for(const id of ['privatePaper','wordYear',...prompts])$(id).oninput=()=>{if($('fold').open)drawPaper()};
  $('printPocket').onclick=()=>{
- if($('whatPlan').value.trim())return weekStatus('Add your unfinished entry before printing.',true);
- $('printSheet').innerHTML=drawPaper();document.body.classList.add('paperReady');window.print();
+ if($('whatPlan').value.trim()&&!confirm('Your unfinished appointment is not on the sheet. Print without it?'))return;
+ const sheet=drawPaper();
+ if($('printWarnings').textContent!=='Check the sheet before printing.'&&!confirm($('printWarnings').textContent+' Print anyway?'))return;
+ $('printSheet').innerHTML=sheet;if($('fold').open)$('fold').close();document.body.classList.add('paperReady');window.print();
  };
  window.addEventListener('afterprint',()=>{document.body.classList.remove('paperReady');$('printSheet').replaceChildren()});
  chooseWeek(ymd(new Date()));
 }
 
-function paperSVG(d){
+function paperSVG(d,page){
 const days='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const rows=k=>(d[k]||'').split('\n'),repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -1262,7 +1412,7 @@ function span(i){return short(date(i))+' – '+short(date(i+6))}
 function entries(i,future=false){
  const content=rows((future?'next':'day')+i);
  const rhythm=rows('rhythm')[i];
- if(d.repeatDays==='Yes'&&d.style==='Weekdays'&&rhythm)
+ if(d.repeatDays==='Yes'&&d.style==='Weekdays'&&rhythm?.trim())
   content.unshift(rhythm.split('|').map(v=>v.trim()).filter(Boolean).join(' · '));
  return content
 }
@@ -1322,8 +1472,66 @@ function tasks(){return repeat(+d.count,i=>{let y=2.3+(i+1)*98/d.count;return bo
  const previews=[cover(),week(0),week(4),next(),month(),rhythms(),notes(),tasks()];
  
  let svg=(w,h,body)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'">'+body+'</svg>';
+if(page!=null)return svg(74.25,105,previews[page]);
 return svg(297,210,[4,3,2,1,5,6,7,0].map((p,i)=>'<g transform="translate('+((i%4+(i<4?1:0))*74.25)+' 105) rotate('+(i<4?180:0)+')">'+previews[p]+'</g>').join(''));
 }
+
+let library=[],snapshot=null,deviceAt='',opened='';
+function closeLibrary(message='Library closed.'){
+ library=[];snapshot=null;deviceAt='';opened='';
+ $('jWorkspace').hidden=true;$('jIndex').replaceChildren();
+ for(const id of ['jCount','jMeta','jTitle','jBody'])$(id).textContent='';
+ $('jSearch').value=$('jKind').value='';$('jStatus').textContent=message;
+}
+function libraryItem(f){
+ const day=f.p.match(/^\/Nocket\/Journal\/(\d{4}-\d\d-\d\d)\.md$/),week=f.p.match(weeklyNotePath);
+ if(!day&&!/^\/Nocket\/Notes\/.+\.(txt|md)$/i.test(f.p))return;
+ const key=day?.[1]||week?.[1],kind=day?'Daily haikus':week?'Weekly notes':'Note library';
+ const title=key?(week?'Week of ':'')+fmtDay(key,{day:'numeric',month:'short',year:'numeric'})+(week?.[2]?' · '+week[2]:''):f.p.slice(14).replace(/\.(md|txt)$/i,'');
+ return {f,kind,title,key:key||''};
+}
+function listLibrary(){
+ const q=$('jSearch').value.trim().toLowerCase(),kind=$('jKind').value;
+ const matches=library.filter(x=>(!kind||kind===x.kind)&&(x.title+' '+x.key+' '+x.f.p.slice(14)).toLowerCase().includes(q));
+ $('jCount').textContent=matches.length===1?'1 entry':matches.length+' entries';
+ $('jIndex').replaceChildren();$('jReader').hidden=true;opened='';
+ for(const id of ['jMeta','jTitle','jBody'])$(id).textContent='';
+ for(const x of matches){
+ const b=piece('button','');b.append(piece('small',x.kind),piece('span',x.title));
+ b.onclick=()=>journalAction(async()=>{
+ if(snapshot!==null&&(await activeCopy())?.when!==snapshot)return closeLibrary('Sync copy changed or expired. Open the current copy again.');
+ if(deviceAt&&(!ready||deviceAt!==root))return closeLibrary('Reconnect and browse this X4 again.');
+ if(x.f.size>1048576)throw Error('This note is over 1 MiB. Open it from your computer backup.');
+ const bytes=x.f.data??await checkedRead(x.f);
+ if(!library.includes(x))return;
+ if(opened)opened.removeAttribute('aria-current');
+ opened=b;b.setAttribute('aria-current','true');
+ $('jMeta').textContent=x.kind;$('jTitle').textContent=x.title;
+ $('jBody').textContent=new TextDecoder().decode(bytes)||'Empty entry';
+ $('jReader').hidden=false;$('jTitle').focus({preventScroll:true});
+ $('jReader').scrollIntoView({block:'nearest'});
+ });$('jIndex').append(b);
+ }
+}
+async function journalAction(fn){
+ await run(async()=>{try{await fn()}catch(e){$('jStatus').textContent=e.message||'Cannot open the library.'}});
+}
+async function browseJournal(local){
+ closeLibrary('Opening library…');
+ let rows;
+ if(local){
+ const saved=await activeCopy();if(!saved)throw Error('No Sync copy here yet. Use Sync or browse your X4.');
+ rows=saved.rows;snapshot=saved.when;
+ }else{await requireNocket();rows=await scanX4('sync');deviceAt=root}
+ library=rows.map(libraryItem).filter(Boolean).sort((a,b)=>b.key.localeCompare(a.key)||(a.key?b.title.localeCompare(a.title,undefined,{numeric:true}):a.title.localeCompare(b.title,undefined,{numeric:true})));
+ $('jStatus').textContent=(local?'Sync copy · '+new Date(snapshot).toLocaleString()+' · Recent files only':'X4 · Keep File Transfer open while reading')+' · Read only';
+ $('jWorkspace').hidden=false;listLibrary();
+}
+$('jDevice').onclick=()=>journalAction(()=>browseJournal(false));
+$('jSync').onclick=()=>journalAction(()=>browseJournal(true));
+$('jKind').onchange=$('jSearch').oninput=listLibrary;
+$('jClear').onclick=()=>closeLibrary();
+$('jBack').onclick=()=>{if(opened){opened.focus();opened.scrollIntoView({block:'center'})}};
 
 function reader(value){
  let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
@@ -1333,7 +1541,7 @@ function reader(value){
  let [a,b]=parts.map(Number);
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
-function reset(){
+function reset(){if(deviceAt)closeLibrary();
  clearBooks();resetBackup();weekRoot='';$('pairLabel').textContent='Connect X4';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
@@ -1392,5 +1600,5 @@ if(typeof window.addEventListener==='function'){
  setInterval(expireCache,60000);
 }
 if(typeof window.addEventListener==='function')startWeek();
-tab(({'#books':8,'#sync':7,'#write':0,'#wallet':3,'#backup':5})[location.hash]??6);reset();
+tab(({'#journal':9,'#books':8,'#sync':7,'#write':0,'#wallet':3,'#backup':5})[location.hash]??6);reset();
 </script></html>
