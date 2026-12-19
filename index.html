@@ -33,6 +33,14 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 .item{gap:8px;align-items:center}#books input{max-width:100%}
 #database button{margin-bottom:4px}
 @media(max-width:620px){main{padding:12px}header{gap:8px;padding-bottom:12px}header strong{font-size:26px}header strong:after{content:none}#connection{order:3;width:100%;margin-left:0}#tabs button{font-size:14px}section{padding:16px;border-radius:12px}h1{font-size:29px}.item{flex-wrap:wrap}#pair .line{align-items:stretch}#ip{width:100%;flex-basis:170px}#tools button{padding:8px}}
+#tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+#backup details{margin:18px 0;padding:14px;background:#f5f5ef;border-radius:10px}
+#backup summary{font-weight:600}#backup a[download]{display:inline-block;padding:12px;overflow-wrap:anywhere}
+#backup small,#database small{display:block}#backup h2{font:24px Georgia}
+#backup .calCheck{padding:6px 0}#backup input[type=file]{max-width:100%}
+#cacheInfo,#backupTime,#archiveInfo,#reviewSync{white-space:pre-line;overflow-wrap:anywhere}
+#due{font-size:14px;margin:0 0 12px;padding:8px 12px;background:#fff7dd}
+@media(max-width:700px),(pointer:coarse) and (max-width:1024px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#tabs button:last-child{display:none}}
 </style>
 <main><header><strong>Nocket</strong><span id=connection>Offline editor</span><a href="./install/">Install &amp; update ↗</a></header>
 <aside id=welcome hidden><div><b>First time with Nocket?</b><br>The current trial upgrades Nocket 0.11 or 0.12 on an original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
@@ -41,7 +49,7 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
 <button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
 <small id=hint>Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
-<nav id=tabs aria-label="Companion"></nav><nav id=tools aria-label="Tools"></nav>
+<nav id=tabs aria-label="Companion"></nav><div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
 <section id=books hidden><h1>Books</h1>
 <p>Choose DRM-free EPUBs on your phone or computer. Keep File Transfer open and this screen awake until verification finishes.</p>
 <label for=bookFiles>EPUB files</label><input id=bookFiles type=file multiple accept=".epub,application/epub+zip">
@@ -56,7 +64,23 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <div class=line><button class=primary id=send>Send to X4</button><button id=outline>Sermon outline</button><button id=add hidden>New page</button></div>
 </section><aside><canvas id=screen width=480 height=800></canvas>
 <div class=line id=track><button id=prev aria-label="Previous page">‹</button><span id=counter></span><button id=next aria-label="Next page">›</button></div></aside></div>
-<section id=backup hidden><h1>Back up notes</h1><p>Save legacy notes, Nocket writing, planner files, journal history, favourites, notebook assignments, IDs, recovery files and My Clippings.txt. Back up the entire card separately for other content. Files on the X4 stay in place.</p><div class=line><button class=primary id=all>Prepare ZIP</button><button id=refresh>Refresh</button><a hidden id=zip>Save ZIP</a></div><div id=items></div></section>
+<section id=backup hidden><h1>Backup</h1>
+<p>Keep a dated master ZIP on your computer. Includes visible Nocket writing, journals, tasks, history, notebooks, favourites, planning files, cards, legacy notes and clippings.</p>
+<p id=backupTime></p>
+<label class=calCheck><input type=checkbox id=withBooks>EPUBs in /Books and the card root</label>
+<label class=calCheck><input type=checkbox id=withWallet>Wallet and QR images, including the pinned pass reference</label>
+<label class=calCheck><input type=checkbox id=withSettings>Selected display and reading preferences for reference</label>
+<small>Up to 128 MiB per archive. Private, unencrypted files. Keep them somewhere safe. This is a personal archive, not a full card image. Hidden files, credentials, firmware and the dictionary are excluded.</small>
+<div class=line><button id=refresh>Review files</button><button class=primary id=all>Prepare backup</button><a hidden id=zip>Save ZIP</a></div>
+<p id=archiveInfo role=status></p>
+<div id=checkArea hidden><label for=verifyZip>Check the ZIP you just saved to record this backup</label><input type=file id=verifyZip accept=".zip,application/zip"></div>
+<details><summary>Files on the X4</summary><div id=items></div></details>
+<details><summary>Restore to a replacement X4</summary>
+<p>Use your own trusted Nocket 0.14 backup. Set up Nocket on the replacement X4 first, then connect over Wi-Fi. Extract the ZIP and choose the folder containing Nocket-backup.json. The browser checks the files before asking to send anything.</p>
+<p>Restore adds missing files only. Different files at the same path stop the restore. Preferences stay in the archive for reference. Rebuild the index on Today afterwards.</p>
+<input type=file id=restoreDir aria-label="Extracted backup folder" webkitdirectory multiple>
+<button id=restore>Check restore</button><p id=restoreInfo role=status></p></details>
+<button id=goSync>Return to Sync</button></section>
 <section id=calendar hidden>
 <h1>Plan by hand</h1>
 <p>Look back two weeks. What’s worth remembering? Look ahead four weeks. What deserves your time?</p>
@@ -88,14 +112,18 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
 <button id=pushCal class=primary>Send plan to X4</button>
 <p><small>Sending replaces the browser plan on your reader. Earlier copies remain on the card. Drafts stay in this tab until you leave.</small></p></section>
-<section id=database hidden><h1>Manual sync</h1><p>Keep the X4 as your main copy. Load your last schedule in Plan, transfer EPUBs in Books and use Write for new notes or cards.</p><p>Save your X4 writing, tasks, journal and planner in this browser. Anyone using this browser profile can open it. Browser data can be cleared, so keep a ZIP backup too.</p>
-<div class=line><button id=saveLocal class=primary>Copy X4 to browser</button><button id=readLocal>Open local copy</button><button id=forgetLocal>Forget local copy</button></div>
+<section id=database hidden><h1>Sync</h1>
+<p>Take a temporary copy of recent writing, active tasks, rhythms and the plan from two weeks ago through four weeks ahead. The X4 keeps the originals.</p>
+<small>Up to 40 recent or undated notes and 1 MiB of text per browser. Expires after 14 days and is cleared when Nocket next runs. Anyone using this browser profile can read it. Drafts stay in this tab.</small>
+<div class=line><button id=saveLocal class=primary>Sync with X4</button><button id=readLocal>Open copy</button><button id=forgetLocal>Clear copy</button></div>
+<p id=reviewSync role=status></p>
+<details><summary>More options</summary><p>For a permanent copy, save a dated ZIP on your computer.</p><button id=otherBackup>Backup</button><p id=cacheInfo></p></details>
 <p id=savedAt></p><label for=searchNotes>Find by folder or filename</label><input type=search id=searchNotes placeholder="Journal, Notes, Plan…" autocomplete=off><label for=localfiles>Saved text files · choose one to review</label><select id=localfiles style="width:100%;padding:10px;font:inherit;margin:10px 0"></select>
 <label for=copyText>Working copy</label><textarea id=copyText></textarea>
 <p>Revisions go to the Inbox as new notes. The original stays intact. This browser and other devices keep separate copies.</p>
 <button id=saveCopy>Send as new note</button></section>
 <p id=report role=status></p>
-<footer>Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main>
+<footer>Nocket Companion 0.14 · Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
@@ -168,7 +196,7 @@ const drafts=types.map(()=>['','']);
 function report(t='',bad=false){$('report').textContent=t;$('report').className=bad?'bad':''}
 function sync(){for(const field of document.querySelectorAll("#calendar input,#calendar textarea"))field.disabled=busy;$("ip").disabled=busy;for(let b of document.querySelectorAll('button'))b.disabled=busy;
  for(let id of ['bookFiles','searchNotes','copyText','localfiles'])$(id).disabled=busy;
-$('send').disabled=busy||!ready||!valid;$('all').disabled=busy||!files.length}
+$('send').disabled=busy||!ready||!valid;$('all').disabled=busy;for(const el of document.querySelectorAll('#backup input'))el.disabled=busy}
 async function run(fn){if(busy)return;busy=true;sync();try{await fn()}catch(e){(mode===6?statusCal:report)(e.message||String(e),true)}finally{busy=false;sync()}}
 async function request(url,opts={}){
  if(!root){$('pair').open=true;throw Error('Connect to your X4 first.')}
@@ -182,7 +210,7 @@ async function mkdir(path,name){await request('/mkdir',{method:'POST',body:new U
 async function upload(dir,name,data){
  const body=new FormData();body.append('file',new Blob([data],{type:'application/octet-stream'}),name);
  await request('/upload?path='+encodeURIComponent(dir),{method:'POST',body});
- const copy=await pull(dir+'/'+name);
+ const copy=await pull((dir==='/'?'':dir)+'/'+name);
  if(copy.length!==data.length||!copy.every((v,i)=>v===data[i]))throw Error('Could not verify '+name+'. Check the reader before retrying.')
 }
 function bmp(){
@@ -254,9 +282,11 @@ function tab(i){
  $('outline').hidden=i>2;$('add').hidden=i!==2;$('writing').hidden=i===4;$('photo').hidden=i!==4;
  $('prompt').textContent=i===3?'URL or text':'Notes';
  $('name').placeholder=i===3?'Concert':i===4?'Image title':'John 15 - Stay Connected';
- if(i===5){if(ready)run(refresh);else report('Connect to your X4 to see its notes.')}else preview()
+ if(i===5||i===7)backupLabel();
+ if(i===7)void expireCache();
+ if(i===5&&!ready)report('Connect your X4 to prepare a backup.');else preview()
 }
-const groups=[{title:'Plan',ids:[6]},{title:'Write',ids:[0,1,2]},{title:'Books',ids:[8]},{title:'Wallet',ids:[3,4]},{title:'Sync',ids:[7,5]}];
+const groups=[{title:'Plan',ids:[6]},{title:'Write',ids:[0,1,2]},{title:'Books',ids:[8]},{title:'Wallet',ids:[3,4]},{title:'Sync',ids:[7]},{title:'Backup',ids:[5]}];
 groups.forEach(g=>{let b=document.createElement('button');b.textContent=g.title;b.onclick=()=>tab(g.ids[0]);$('tabs').append(b)});
 $('name').oninput=$('bodytext').oninput=()=>{report();preview()};
 $('prev').onclick=()=>{page=(page+pages.length-1)%pages.length;preview()};
@@ -296,33 +326,155 @@ $('send').onclick=()=>run(async()=>{
  report('Verified '+(mode===2?pages.length+' pages in '+dir:path))
  }finally{$('bodytext').readOnly=$('name').readOnly=$('picture').disabled=false;preview()}
 });
-async function refresh(){
- report('Reading notes…');files=[];$('zip').hidden=true;$('items').replaceChildren();
- let queue=['/'],count=0;
+const reminder='nocket.checkedBackup',zipLimit=128*1024*1024;
+let pendingZip=null;
+function backupLabel(){
+ let time=0;try{time=Number(localStorage.getItem(reminder))}catch{}
+ const msg=time?'Last ZIP checked in this browser · '+new Date(time).toLocaleString():'No verified backup recorded in this browser.';
+ $('backupTime').textContent=$('cacheInfo').textContent=msg;
+ $('due').hidden=!time||Date.now()-time<=14*86400000;
+}
+$('otherBackup').onclick=$('goBackup').onclick=()=>tab(5);
+$('goSync').onclick=()=>tab(7);
+function resetBackup(){
+ const a=$('zip');if(a.href)URL.revokeObjectURL(a.href);
+ a.removeAttribute('href');a.hidden=$('checkArea').hidden=true;pendingZip=null;
+ $('archiveInfo').textContent=$('restoreInfo').textContent='';$('verifyZip').value='';
+ $('items').replaceChildren();files=[];
+}
+for(const id of ['withBooks','withWallet','withSettings'])$(id).onchange=resetBackup;
+const options=()=>({books:$('withBooks').checked,wallet:$('withWallet').checked,settings:$('withSettings').checked});
+function safePart(s){
+ return !!s&&!/^[. ]|[. ]$|[\\/:*?"<>|\x00-\x1f]|~\d/.test(s)&&!['__proto__','prototype','constructor'].includes(s.toLowerCase());
+}
+function included(p,opt){
+ if(/^\/Nocket\/(Wallet\/|System\/pinned\.txt)|^\/QR\//i.test(p))return opt.wallet;
+ return /^\/Nocket\/(Notes|Plan|Journal|System|Trash|Cards)\//.test(p)||/^\/notes\/.*\.(txt|md|pocket-prev|pocket-new\d*)$/i.test(p)||/^\/My Clippings\.txt$/i.test(p)||(/^\/(Books\/.*|[^/]+)\.epub$/i.test(p)&&opt.books);
+}
+async function scanX4(kind,opt=options()){
+ const recent=kind==='sync',queue=[recent?'/Nocket':'/'],seen=new Set(),out=[];
+ let count=0;
  while(queue.length){
- if(++count>500)throw Error('Too many folders.');
- let dir=queue.pop();
- for(let f of await list(dir)){
- if(!f.name||/[\\/]/.test(f.name)||f.name.startsWith('.'))continue;
- let p=(dir==='/'?'':dir)+'/'+f.name;
- if(f.isDirectory){if(dir!=='/'||f.name.toLowerCase()==='notes'||f.name==='Nocket')if(dir!=='/Nocket'||['Notes','Plan','Journal','System'].includes(f.name))queue.push(p)}
- else if(dir==='/'?f.name.toLowerCase()==='my clippings.txt':p.startsWith('/Nocket/')?/\.(md|txt|nid|org1|day1|tsv|ready|importing|pocket-prev|pocket-new\d*)$/i.test(f.name):/\.(md|txt|pocket-prev|pocket-new\d*)$/i.test(f.name))files.push({p,size:f.size})
+ if(++count>1000)throw Error('Too many folders. Use a card backup.');
+ const dir=queue.pop();
+ for(const f of await list(dir)){
+ if(!f.name||f.name.startsWith('.')||/^NocketRestore-[a-f0-9-]{36}\.part$/.test(f.name))continue;
+ const p=(dir==='/'?'/':dir+'/')+f.name;
+ if(f.isDirectory){
+ if(dir==='/'&&!(f.name==='Nocket'||/^notes$/i.test(f.name)||(opt.books&&/^books$/i.test(f.name))||(opt.wallet&&/^qr$/i.test(f.name))))continue;
+ if(dir==='/Nocket'&&!( ['Notes','Plan','Journal','System'].includes(f.name)||(!recent&&(['Trash','Cards'].includes(f.name)||(opt.wallet&&f.name==='Wallet')))))continue;
+ }else if(!included(p,opt))continue;
+ if(!safePart(f.name)||seen.has(p.toLowerCase()))throw Error('Unsupported or duplicate path. Use a card backup. '+p);
+ seen.add(p.toLowerCase());
+ if(f.isDirectory)queue.push(p);
+ else{if(!Number.isSafeInteger(f.size)||f.size<0)throw Error('Unknown file size. '+p);out.push({p,size:f.size})}
  }}
- for(let {p} of files){
- let row=document.createElement('div'),a=document.createElement('a');row.className='item';row.textContent=p;
- a.href='#';a.textContent='Save';a.onclick=e=>{e.preventDefault();run(async()=>{const data=await pull(p),link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data]));link.download=p.split('/').pop();link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)})};row.append(a);$('items').append(row)}
- report(files.length?files.length+' available':'No notes found.')
+ return out.sort((a,b)=>a.p.localeCompare(b.p));
+}
+async function checkedRead(f){
+ const data=await pull(f.p);
+ if(data.length!==f.size)throw Error('Incomplete file. Please retry. '+f.p);
+ return data;
+}
+const hashBytes=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');
+async function refresh(){
+ resetBackup();await requireNocket();report('Reviewing files…');files=await scanX4('backup');
+ if(!files.some(f=>f.p==='/Nocket/System/v1.ready'))throw Error('Could not list Nocket system files. Check the card.');
+ let total=0;
+ for(const f of files){
+ total+=f.size;
+ const row=document.createElement('div'),a=document.createElement('a');row.className='item';row.textContent=f.p;
+ a.href='#';a.textContent='Save';a.onclick=e=>{e.preventDefault();if(!busy)run(async()=>{
+ const data=await checkedRead(f),link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data]));link.download=f.p.split('/').pop();link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ })};row.append(a);$('items').append(row)
+ }
+ $('archiveInfo').textContent=files.length+' files · '+(total/1048576).toFixed(2)+' MiB';
+ report('File review complete.');return total;
 }
 $('refresh').onclick=()=>run(refresh);
-$('all').onclick=()=>run(async()=>{
- report('Preparing backup…');
+async function makeBackup(){
+ const total=await refresh();
+ if(total>zipLimit)throw Error('Over 128 MiB. Exclude optional media or copy the card directly.');
  if(!window.JSZip)await new Promise((resolve,reject)=>{let s=document.createElement('script');s.onload=resolve;s.onerror=()=>reject(Error('ZIP unavailable. Save individual files.'));s.src='./jszip.min.js';document.head.append(s)});
- let zip=new JSZip(),i=0;
- for(let {p,size} of files){report('Reading '+(++i)+' of '+files.length);let data=await pull(p);if(data.length!==size)throw Error('File changed. Refresh and retry.');zip.file(p.slice(1),data)}
- let a=$('zip');if(a.href)URL.revokeObjectURL(a.href);
- a.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));a.download='Pocket-Beam-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip';a.hidden=false;report('Ready. Choose Save ZIP to keep this backup on your device.')
+ const zip=new JSZip(),created=new Date().toISOString(),opt=options(),manifest={format:'Nocket-0.14',created,options:opt,files:[]};
+ for(const f of files){
+ report('Backing up '+(manifest.files.length+1)+' of '+files.length+' · '+f.p);
+ const data=await checkedRead(f);
+ manifest.files.push({...f,sha256:await hashBytes(data)});zip.file(f.p.slice(1),data);
+ }
+ if(opt.settings){
+ const keys=['nocketHome','sleepScreen','sleepScreenCoverMode','orientation','fontSize','frontButtonFollowOrientation','sideButtonFollowOrientation'];
+ const settings=(await(await request('/api/settings?keys='+keys.join(','))).json()).filter(x=>keys.includes(x.key)&&typeof x.value==='number').map(x=>({key:x.key,name:x.name,value:x.value,choice:x.options?.[x.value]}));
+ if(!settings.length)throw Error('Preferences unavailable. Retry without settings.');
+ zip.file('Preferences.json',JSON.stringify(settings,null,2));
+ }
+ if(JSON.stringify(await scanX4('backup',opt))!==JSON.stringify(files))throw Error('The file list changed. Prepare a new backup.');
+ zip.file('Nocket-backup.json',JSON.stringify(manifest,null,2));
+ zip.file('Read me.txt','Nocket personal archive · '+created+'\nKeep this ZIP private. Notes and journal entries are plain text. Preserve filenames, identity files and folders. Extract the ZIP to restore via Backup on pocket.notjack.au. Preferences are for reference only. This archive does not contain firmware, credentials or a dictionary.');
+ const blob=await zip.generateAsync({type:'blob'}),a=$('zip');
+ pendingZip={size:blob.size,hash:await hashBytes(await blob.arrayBuffer()),created};
+ a.download='Nocket-Backup-'+created.replace(/[:.]/g,'-')+'.zip';a.href=URL.createObjectURL(blob);a.hidden=$('checkArea').hidden=false;
+ report('Choose Save ZIP, then select the saved file below to verify it.');
+}
+$('all').onclick=()=>run(makeBackup);
+$('verifyZip').onchange=()=>run(async()=>{
+ const file=$('verifyZip').files[0];if(!file)return;
+ if(!pendingZip||file.size!==pendingZip.size||await hashBytes(await file.arrayBuffer())!==pendingZip.hash)throw Error('This file differs from the prepared ZIP. Save and check it again.');
+ try{localStorage.setItem(reminder,String(Date.parse(pendingZip.created)))}catch{report('ZIP verified. This browser cannot save reminders.');return}
+ backupLabel();report('Saved ZIP verified. Keep it in a safe place.');
 });
-
+async function restoreArchive(){
+ const info=$('restoreInfo');info.textContent='Checking folder…';
+ const selected=Array.from($('restoreDir').files);
+ const source=selected.find(f=>/^[^/]+\/Nocket-backup\.json$/.test(f.webkitRelativePath));
+ if(!source||source.size>8*1048576)throw Error('Choose the extracted folder containing Nocket-backup.json.');
+ const m=JSON.parse(await source.text()),prefix=source.webkitRelativePath.split('/')[0];
+ if(m.format!=='Nocket-0.14'||!Array.isArray(m.files)||!m.files.some(f=>f.p==='/Nocket/System/v1.ready'))throw Error('Unrecognised Nocket backup.');
+ const local=new Map(selected.map(f=>[f.webkitRelativePath,f])),seen=new Set(),plan=[];
+ let total=0;
+ for(const f of m.files){
+ if(typeof f.p!=='string'||!f.p.startsWith('/')||!included(f.p,{books:true,wallet:true})||!f.p.slice(1).split('/').every(safePart)||seen.has(f.p.toLowerCase()))throw Error('Unsafe or duplicate archive path.');
+ seen.add(f.p.toLowerCase());
+ const file=local.get(prefix+f.p);
+ if(!file||file.size!==f.size||(total+=file.size)>zipLimit||await hashBytes(await file.arrayBuffer())!==f.sha256)throw Error('Missing or changed backup file. '+f.p);
+ if(f.p==='/Nocket/System/v1.ready'&&await file.text()!=='Nocket 1\n')throw Error('Incompatible Nocket data.');
+ if(!/^\/Nocket\/System\/(index-v1\.(tsv|tmp)|v1\.(ready|importing))$/.test(f.p))plan.push({...f,file});
+ }
+ await requireNocket();
+ const current=await scanX4('backup',{books:true,wallet:true}),byName=new Map(current.map(f=>[f.p.toLowerCase(),f])),todo=[];
+ if(current.some(f=>/^\/Nocket\/(Notes|Journal|Plan|System)\//.test(f.p)&&!seen.has(f.p.toLowerCase())&&!/\/index-v1\.(tsv|tmp)$/.test(f.p)))throw Error('Reader contains other Nocket data. Only restore to a freshly set up replacement.');
+ for(const f of plan){
+ const old=byName.get(f.p.toLowerCase());
+ if(!old)todo.push(f);
+ else if(old.size!==f.size||await hashBytes(await checkedRead(old))!==f.sha256)throw Error('Restore stopped. Existing file differs. '+old.p);
+ }
+ info.textContent=todo.length+' missing files · '+(plan.length-todo.length)+' identical files. No existing files will be replaced.';
+ if(!todo.length||!confirm('Restore '+todo.length+' missing files to '+root+'? Keep File Transfer open until done. This can include personal notes, wallet passes and books.'))return;
+ const dirs=new Set(['/']);
+ for(const [i,f] of todo.entries()){
+ const parts=f.p.slice(1).split('/'),name=parts.pop();let dir='/';
+ for(const part of parts){
+ const next=(dir==='/'?'':dir)+'/'+part;
+ if(!dirs.has(next)){
+ const old=(await list(dir)).find(x=>x.name.toLowerCase()===part.toLowerCase());
+ if(old&&!old.isDirectory)throw Error('Folder conflict. '+next);
+ if(!old)await mkdir(dir,part);
+ dirs.add(next);
+ }
+ dir=next;
+ }
+ info.textContent='Restoring '+(i+1)+' of '+todo.length+' · '+f.p;
+ const data=new Uint8Array(await f.file.arrayBuffer());
+ if(await hashBytes(data)!==f.sha256)throw Error('File changed during restore.');
+ if((await list(dir)).some(x=>x.name.toLowerCase()===name.toLowerCase()))throw Error('Reader changed. Check restore again.');
+ const tmp='NocketRestore-'+crypto.randomUUID()+'.part';
+ await upload(dir,tmp,data);
+ await request('/rename',{method:'POST',body:new URLSearchParams({path:(dir==='/'?'':dir)+'/'+tmp,name})});
+ if(await hashBytes(await checkedRead(f))!==f.sha256)throw Error('Final file differs. Check '+f.p);
+ }
+ info.textContent='Restored and verified '+todo.length+' files. Exit File Transfer and hold Back on Today to rebuild the index.';
+}
+$('restore').onclick=()=>run(async()=>{try{await restoreArchive()}catch(e){$('restoreInfo').textContent=e.message;throw e}});
 
 const planDir='/Nocket/Plan',pad=n=>String(n).padStart(2,'0');
 const ymd=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
@@ -421,17 +573,89 @@ async function archive(action,value){
  const db=await localDB();
  try{return await new Promise((ok,fail)=>{
  const t=db.transaction('archive',action==='get'?'readonly':'readwrite'),s=t.objectStore('archive');
- const r=action==='put'?s.put(value,'latest'):s[action]('latest');
+ const r=action==='put'?s.put(value,'latest'):action==='expire'?s.get('latest'):s[action]('latest');
+ if(action==='expire')r.onsuccess=()=>{if(expired(r.result))s.delete('latest')};
  t.oncomplete=()=>ok(r.result);t.onabort=()=>fail(t.error||Error('Database not saved.'));
  })}finally{db.close()}
 }
+const ttl=14*86400000;
+let shown=0;
+const expired=s=>!!s?.temporary&&Date.now()>=s.when+ttl;
+async function activeCopy(){
+ const saved=await archive('get');
+ if(expired(saved)){await archive('expire');return null}
+ return saved;
+}
+async function expireCache(){
+ try{
+ const saved=await activeCopy();
+ if(shown&&shown!==saved?.when){
+  const draft=$('copyText').value!==workingBase?$('copyText').value:'';
+  shown=0;workingBase='';$('copyText').value=draft;$('searchNotes').oninput=$('localfiles').onchange=null;
+  $('localfiles').replaceChildren();$('searchNotes').value='';$('reviewSync').textContent='';
+  $('savedAt').textContent='Previous copy expired or changed.'+(draft?' Your edited draft stays in this tab.':'');
+ }
+ if(!shown)$('savedAt').textContent=saved?'Open the copy saved '+new Date(saved.when).toLocaleString()+(saved.temporary?' · Expires '+new Date(saved.when+ttl).toLocaleDateString():' · Earlier permanent browser copy'):'No temporary copy saved here.';
+ }catch{$('savedAt').textContent='Browser storage unavailable. You can still download a backup.'}
+}
+async function syncRecent(){
+ const inventory=await scanX4('sync'),today=new Date(),from=ymd(dateAt(-14,today)),to=ymd(dateAt(28,today));
+ const rows=[],notes=[],core=[],dates={},previous=await activeCopy();
+ let bytes=0,skipped=0,latest=null;
+ const index=inventory.find(f=>f.p==='/Nocket/System/index-v1.tsv');
+ if(index&&index.size<=512*1024){
+ for(const row of new TextDecoder().decode(await checkedRead(index)).split('\n')){
+ const [,stamp,,,path]=row.split('\t');if(path&&/^\d{10}$/.test(stamp))dates[path]=Number(stamp);
+ }}
+ for(const f of inventory){
+ const path=f.p;
+ if(/^\/Nocket\/Plan\/Calendar-\d{13}\.tsv$/.test(path)){if(!latest||path>latest.p)latest=f;continue}
+ if(!/\.(md|txt)$/i.test(path))continue;
+ if(path.startsWith('/Nocket/Notes/')){
+  let stamp=dates[path]||0;
+  if(!stamp){
+   const meta=inventory.find(x=>x.p===path+'.nid'&&x.size===43);
+   if(meta)stamp=Number(new TextDecoder().decode(await checkedRead(meta)).split('\t')[1])||0;
+  }
+  if(!stamp||ymd(new Date(stamp*1000))>=from)notes.push({...f,stamp});
+  continue;
+ }
+ const date=path.match(/(\d{4}-\d\d-\d\d)\.(md|txt)$/i)?.[1];
+ const weekly=/\/(Week|Habits|RhythmTicks)-/.test(path);
+ if(date&&(date<(weekly?ymd(dateAt(-20,today)):from)||date>to))continue;
+ if(/^\/Nocket\/Plan\/Tasks\/(Star|Task)-\d+\.txt$/i.test(path)||/^\/Nocket\/(Plan\/Rhythm-|System\/RhythmDays-)/.test(path)||
+ (date&&/^\/Nocket\/(Journal\/|Plan\/(Day|Week)-|System\/(Habits|RhythmTicks)-)/.test(path))||
+ path==='/Nocket/Plan/Year-'+today.getFullYear()+'.txt')core.push(f);
+ }
+ notes.sort((a,b)=>b.stamp-a.stamp||b.p.localeCompare(a.p));
+ const add=(p,data)=>{if(bytes+data.length>1048576){skipped++;return}bytes+=data.length;rows.push({p,data})};
+ if(latest&&latest.size<=131072){
+ const lines=new TextDecoder().decode(await checkedRead(latest)).split(/\r?\n/).filter(l=>l.slice(0,10)>=from&&l.slice(0,10)<=to);
+ if(lines.length)add(latest.p,enc.encode(lines.join('\n')+'\n'));
+ }
+ skipped+=Math.max(0,notes.length-40);
+ for(const f of [...core,...notes.slice(0,40)]){
+ if(bytes+f.size>1048576||rows.length>=500){skipped++;continue}
+ report('Reading '+f.p);add(f.p,await checkedRead(f));
+ }
+ if(!rows.length)throw Error('No eligible entries. Any existing copy is unchanged.');
+ const old=new Map((previous?.rows||[]).map(x=>[x.p,x.data]));
+ let added=0,changed=0;
+ for(const {p,data} of rows){const prior=old.get(p);if(!prior)added++;else if(prior.length!==data.length||!data.every((v,i)=>prior[i]===v))changed++;old.delete(p)}
+ const summary=rows.length+' files · '+Math.ceil(bytes/1024)+' KiB · '+added+' new · '+changed+' changed · '+old.size+' leaving this browser copy'+(skipped?' · '+skipped+' over the limit':'');
+ $('reviewSync').textContent=summary;
+ if(!confirm(summary+'\n\n'+(previous&&!previous.temporary?'This replaces your earlier permanent browser copy. Keep a ZIP first.\n':'')+'Save for 14 days in this browser? Your reader stays unchanged.'))return;
+ await archive('put',{when:Date.now(),temporary:true,rows});await openLocal();report('Sync complete. Revisions are sent separately.');
+}
+
 let workingBase='';
 function allowLocalChange(){return $('copyText').value===workingBase||confirm('Discard unsent changes to this working copy?')}
 async function openLocal(){
- const saved=await archive('get'),sel=$('localfiles');
- sel.replaceChildren();$('copyText').value='';$('savedAt').textContent=saved?'Saved '+new Date(saved.when).toLocaleString()+' · '+saved.rows.length+' files':'No local copy yet.';
+ const saved=await activeCopy(),sel=$('localfiles');
+ shown=saved?.when||0;sel.onchange=null;
+ sel.replaceChildren();$('copyText').value='';$('savedAt').textContent=saved?'Saved '+new Date(saved.when).toLocaleString()+' · '+saved.rows.length+' files · '+(saved.temporary?'Expires '+new Date(saved.when+ttl).toLocaleDateString():'Legacy snapshot · retained until replaced or cleared'):'No local copy yet.';
  $('searchNotes').oninput=null;$('searchNotes').value='';workingBase='';if(!saved)return;
- const rows=saved.rows.filter(x=>/\.(txt|md)$/i.test(x.p));
+ const rows=saved.rows.filter(x=>/\.(txt|md|tsv)$/i.test(x.p));
  let current='',original='';
  const show=()=>{current=sel.value;original=new TextDecoder().decode(rows[Number(current)]?.data||new Uint8Array());$('copyText').value=current===''?'':original;if(!current)original='';workingBase=original};
  const filter=()=>{sel.replaceChildren();const q=$('searchNotes').value.trim().toLowerCase();let first='';
@@ -446,17 +670,7 @@ async function openLocal(){
 $('readLocal').onclick=()=>run(async()=>{if(allowLocalChange())await openLocal()});
 $('saveLocal').onclick=()=>run(async()=>{if(!allowLocalChange())return;
  await requireNocket();
- if(!confirm('Save a private copy of your writing and planner data in this browser, replacing its last snapshot? Use a trusted device.'))return;
- await refresh();const rows=[];
- let size=0;
- for(const f of files.filter(f=>f.p.startsWith('/Nocket/'))){
- if((size+=Number(f.size))>16*1024*1024)throw Error('Use ZIP backup for more than 16 MB.');
- report('Reading '+f.p);const data=await pull(f.p);
- if(data.length!==f.size)throw Error('File changed. Retry the sync.');
- rows.push({p:f.p,data});
- }
- if(!rows.length)throw Error('No Nocket data found.');
- await archive('put',{when:Date.now(),rows});await openLocal();report('Snapshot saved on this device.');
+ await syncRecent();
 });
 $('saveCopy').onclick=()=>run(async()=>{
  await requireNocket();
@@ -467,7 +681,7 @@ $('saveCopy').onclick=()=>run(async()=>{
 });
 $('forgetLocal').onclick=()=>run(async()=>{if(!allowLocalChange())return;
  if(!confirm('Remove this browser’s local Nocket snapshot? The reader stays unchanged.'))return;
- await archive('delete');$('localfiles').onchange=null;await openLocal();report('Local snapshot removed.');
+ await archive('delete');$('reviewSync').textContent='';$('localfiles').onchange=null;await openLocal();report('Local snapshot removed.');
 });
 
 let root='',nocket=false;
@@ -545,7 +759,7 @@ function reader(value){
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
 function reset(){
- clearBooks();$('pairLabel').textContent='Connect your X4 over Wi-Fi';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ clearBooks();resetBackup();$('pairLabel').textContent='Connect your X4 over Wi-Fi';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
  if(addr)$('direct').href=addr+'/files';else $('direct').removeAttribute('href');
@@ -568,7 +782,7 @@ $('pairForm').onsubmit=e=>{
  }catch(err){
  root='';$('connection').textContent='Offline editor';$('hint').textContent='Check the address, then try X4 file manager. If asked, allow the browser to open the local HTTP page. Drafts stay in this tab.';return
  }
- if(mode===5)await refresh()
+ if(mode===5)report('Choose Review files or Prepare backup.')
  })
 };
 try{$('ip').value=localStorage.getItem('beam-reader')||'crosspoint.local'}catch{$('ip').value='crosspoint.local'}
@@ -597,5 +811,10 @@ $('toPlan').onclick=()=>{$('reference').open=false;$('whatPlan').focus()};
 function dismiss(){$('welcome').hidden=true;try{localStorage.setItem('nocket.intro','done')}catch{}}
 $('dismiss').onclick=dismiss;
 try{$('welcome').hidden=!!(localStorage.getItem('nocket.intro')||localStorage.getItem('beam-reader'))}catch{}
+backupLabel();void expireCache();
+if(typeof window.addEventListener==='function'){
+ window.addEventListener('pageshow',expireCache);window.addEventListener('focus',expireCache);
+ setInterval(expireCache,60000);
+}
 tab(({'#books':8,'#sync':7,'#write':0,'#wallet':3,'#backup':5})[location.hash]??6);reset();
 </script></html>
