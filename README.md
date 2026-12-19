@@ -15,11 +15,21 @@ The 0.13.0 trial targets existing Nocket 0.11 and 0.12 installations on CrossPoi
 
 ## A manual review
 
-- **Sync** — Copy writing and planner files to this browser. Search saved text by filename or folder. Send revisions as new Inbox notes. Use Backups for a ZIP of supported notes and planning files. Keep a full card backup separately.
+- **Sync** — Preview recent text changes, then keep a temporary copy in this browser. Search by filename or folder. Send a revision as a new Inbox note.
 - **Plan** — Load the previous browser plan before editing it. Reflect on the past 14 days and enter commitments through 28 days ahead. Google Calendar is an optional reference. Sending replaces the active browser schedule. Local X4 entries stay separate. If the schedule has changed since loading, save your draft elsewhere, reload and reconcile the changes.
 - **Write** — Send a note, a single cue card or a deck.
 - **Books** — Send DRM-free EPUBs, list the top level of /Books or save a copy back to the phone or computer. Existing filenames are skipped. Other folders are available through the file manager.
 - **Wallet** — Prepare static QR codes and monochrome images. Only pin a pass to the sleep screen if it is safe for others to see.
+
+## Sync and Backup · companion 0.14
+
+**Sync** stores a temporary working copy in IndexedDB. It includes up to 40 recent or undated notes, recent journal entries, active tasks, rhythms and a rolling schedule from 14 days back through 28 days ahead. The copy is capped at 1 MiB of text and 500 files. A new sync replaces this copy after confirmation. Copies expire in 14 days and are removed when the site runs again. Earlier snapshots stay until you replace or clear them.
+
+**Backup** creates a dated ZIP on your computer. On a phone open Sync → More options → Backup. Connect to the X4, review the file list, choose any optional media or preferences, prepare the archive and save it. Select the saved ZIP again for verification. The reminder uses the last verified backup in this browser, not the last download attempt.
+
+The archive holds visible Nocket writing, planner and journal history, IDs, notebook assignments, favourites, cue cards, legacy notes and clippings. Optional extras include EPUBs in /Books and the card root, wallet files and selected display and reading preferences. The archive is private and unencrypted. The 128 MiB limit protects browser memory. Keep a separate card copy for larger collections, dictionaries, hidden files and full recovery.
+
+**Replacement reader** — Extract your trusted ZIP on a computer. Set up an empty compatible Nocket reader first. In Backup choose the extracted folder containing Nocket-backup.json. Review the restore count before confirming. Missing files are staged and verified individually. Conflicts stop the operation. A retry skips identical files. Rebuild the index by holding Back on Today after leaving File Transfer. Preferences are for reference only. Restore has been tested with simulated storage and still needs hardware validation.
 
 ## Privacy and storage
 
