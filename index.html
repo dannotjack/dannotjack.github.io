@@ -41,6 +41,30 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 #cacheInfo,#backupTime,#archiveInfo,#reviewSync{white-space:pre-line;overflow-wrap:anywhere}
 #due{font-size:14px;margin:0 0 12px;padding:8px 12px;background:#fff7dd}
 @media(max-width:700px),(pointer:coarse) and (max-width:1024px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#tabs button:last-child{display:none}}
+#weekNav{margin:18px 0 12px;gap:6px}#weekRange{margin-right:auto;font:22px Georgia}#weekNav button{padding:9px 13px}
+#weekGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0}
+#weekGrid button{font-size:12px;text-align:center;padding:8px 2px;background:#f5f5ef;color:#46594f;border:1px solid transparent}
+#weekGrid button[aria-pressed=true]{border-color:#346555;background:#e6eee4}
+#weekGrid button.today b{text-decoration:underline;text-underline-offset:4px}
+#weekGrid b{font:22px Georgia;display:block;margin:3px 0 9px}
+#weekGrid i{display:flex;background:#e2e4dc;height:8px;width:80%;margin:auto;border-radius:2px;overflow:hidden}
+#weekGrid em{flex:1}#weekGrid .on{background:#60776a}
+#ritual small{display:block;font-size:13px;margin:8px 0 15px}
+#agendaList p,#haikuList p{margin:0;padding:7px 0;display:grid;grid-template-columns:66px 1fr;border-bottom:1px solid #eee;white-space:pre-line;overflow-wrap:anywhere}
+#agendaList p:last-child{margin-bottom:14px}
+#ritual details{border-top:1px solid #dedfd8;margin:0;padding:13px 0}
+#ritual summary{font-size:16px}#ritual details[open] summary{margin-bottom:16px}
+#ritual textarea{min-height:64px}#ritual .line label{flex:1 1 222px}
+#ritualStatus:not(:empty){padding:10px;background:#eef3eb;white-space:pre-line}
+#ritualStatus.bad{background:#fff0e8;color:#882e0a}
+#habitsGrid{margin:14px 0}#habitsGrid div{display:grid;grid-template-columns:minmax(75px,1fr) repeat(7,minmax(18px,7%));padding:5px 0;color:#335947;font-size:14px}
+#habitsGrid span{text-align:center}#habitsGrid b,#taskList{overflow-wrap:anywhere}
+#taskList{font-size:14px;white-space:pre-line;margin-bottom:14px}
+#paperPreview svg{width:100%;border:1px solid #ccc}
+#printSheet{display:none}
+@media(max-width:480px){#weekNav button{padding:8px}#weekRange{font-size:17px}#weekGrid{gap:3px}#weekGrid button{font-size:10px}#weekGrid b{font-size:19px}#ritual .line button{font-size:14px}}
+@page{size:A4 landscape;margin:0}
+@media print{body{margin:0;padding:0;background:white}body>*{display:none!important}body.paperReady #printSheet{display:block!important;width:297mm;height:210mm;overflow:hidden}#printSheet svg{width:297mm;height:210mm;display:block}}
 </style>
 <main><header><strong>Nocket</strong><span id=connection>Offline editor</span><a href="./install/">Install &amp; update ↗</a></header>
 <aside id=welcome hidden><div><b>First time with Nocket?</b><br>The current trial upgrades Nocket 0.11 or 0.12 on an original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
@@ -84,6 +108,32 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <section id=calendar hidden>
 <h1>Plan by hand</h1>
 <p>Look back two weeks. What’s worth remembering? Look ahead four weeks. What deserves your time?</p>
+<div id=ritual>
+<div class=line id=weekNav><button id=weekPrev aria-label="Previous week">‹</button><strong id=weekRange></strong><button id=weekNext aria-label="Next week">›</button><button id=weekNow>This week</button></div>
+<div id=weekGrid></div>
+<small>Choose a date to write an entry. Shading shows 10–1, 1–4 and 4–7.</small>
+<div id=agendaList></div>
+<div class=line><button id=loadWeek>Load from X4</button><button id=fromCache>Use Sync copy</button></div>
+<small id=weekSource>Bring in your last schedule, reflections, active tasks and rhythms. Drafts stay in this tab.</small>
+<details id=review><summary>Look back · Reflections and rhythms</summary>
+<div id=haikuList></div><div id=habitsGrid></div>
+<label for=grateful>What am I grateful for?</label><textarea id=grateful rows=2 maxlength=500></textarea>
+<label for=release>What can I let go of?</label><textarea id=release rows=2 maxlength=500></textarea></details>
+<details id=intentions><summary>Look ahead · Choose three priorities</summary>
+<div class=line><label><span id=yearCaption>Word of the year</span><input id=wordYear maxlength=28></label><label>Phrase of the week<input id=phraseWeek maxlength=80></label></div>
+<button id=setHeadings>Save word and phrase to X4</button><small>Load from X4 first. Blank fields leave the reader unchanged.</small>
+<div id=taskList></div>
+<label for=priority1>Three things worth making time for</label>
+<input id=priority1 aria-label="First priority" maxlength=80 placeholder="1"><input id=priority2 aria-label="Second priority" maxlength=80 placeholder="2"><input id=priority3 aria-label="Third priority" maxlength=80 placeholder="3">
+<button id=saveWeek>Send weekly review as a note</button>
+<small>Includes both reflections and your priorities. Leaves task status unchanged.</small></details>
+<details id=paperPanel><summary>Print a Pocket Mod</summary>
+<p>Selected week and the following week · A4 landscape · 100% scale · margins and headers off.</p>
+<label class=calCheck><input type=checkbox id=privatePaper>Replace appointment titles with “Busy”</label>
+<div id=paperPreview></div><p id=printWarnings></p><button id=printPocket>Print or save PDF</button>
+<small>The review and journal stay off paper. Your word, phrase, priorities and rhythms appear on the sheet.</small></details>
+<p role=status id=ritualStatus></p>
+</div>
 <details id=reference><summary>View Google Calendar</summary><form id=googleView>
 <label for=calendarEmail>Google Calendar · View only</label>
 <div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="Your Google Calendar email" autocomplete=email autocapitalize=off spellcheck=false>
@@ -95,9 +145,9 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
 <p><a href="#manual" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
 </div>
-</details><div class=line><strong id=spanDates></strong><button id=resumePlan>Load last plan from X4</button></div>
-<small>Load your previous browser plan before adding to it. Entries written directly on the X4 stay separate.</small>
-<form id=manual>
+</details><h2 id=entryTitle>Add an entry</h2><small id=spanDates></small>
+<small>Only the browser schedule below is replaced when you send. X4 entries stay separate.</small>
+<button id=resumePlan hidden>Load schedule</button><form id=manual>
 <div class=line id=calDates><label>Date<input required type=date id=dayPlan></label>
 <label class=calCheck><input type=checkbox id=allDayPlan>All day</label>
 <label id=startLabel>From<input required type=time id=fromPlan></label>
@@ -106,7 +156,7 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <div class=line><input id=whatPlan required maxlength=46 placeholder="What do you want to make time for?" style="flex:1 1 240px;min-width:0;margin:0"><button>Add to plan</button></div>
 </form>
 <p role=status id=calStatus></p>
-<label for=rows>Your plan</label>
+<label for=rows>Browser schedule</label>
 <small>Edit or remove lines here. Use one line per entry and 24-hour times.</small>
 <textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
 <label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
@@ -123,7 +173,7 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <p>Revisions go to the Inbox as new notes. The original stays intact. This browser and other devices keep separate copies.</p>
 <button id=saveCopy>Send as new note</button></section>
 <p id=report role=status></p>
-<footer>Nocket Companion 0.14 · Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main>
+<footer>Nocket Companion 0.15 · Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
@@ -514,7 +564,7 @@ $('manual').onsubmit=e=>{
  const entries=$('rows').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
  if(entries.includes(row))return statusCal('That entry is already in your plan.');
  $('rows').value=[...entries,row].sort().join('\n');
- $('whatPlan').value='';statusCal('Added to your draft.');
+ $('whatPlan').value='';statusCal('Added to your draft.');if(typeof showWeek==='function')showWeek();
 };
 let loadedPlan=null;
 async function lastPlan(){
@@ -530,7 +580,7 @@ $('resumePlan').onclick=()=>run(async()=>{
  if($('rows').value.trim()&&!confirm('Replace this draft with the entries from your reader?'))return;
  loadedPlan={root,name};$('rows').value=keep.join('\n');statusCal('Loaded '+keep.length+' entries in this window. '+(lines.length-keep.length)+' outside it.');
 });
-$('rows').oninput=()=>statusCal('');
+$('rows').oninput=()=>{statusCal('');if(typeof showWeek==='function')showWeek()};
 $('pushCal').onclick=()=>run(async()=>{
  refreshWindow();
  if($('whatPlan').value.trim())throw Error('Add the unfinished entry to your plan first.');
@@ -589,6 +639,7 @@ async function activeCopy(){
 async function expireCache(){
  try{
  const saved=await activeCopy();
+ if(dataExpiry&&(!saved||saved.when+ttl!==dataExpiry||Date.now()>=dataExpiry))discardTemp();
  if(shown&&shown!==saved?.when){
   const draft=$('copyText').value!==workingBase?$('copyText').value:'';
   shown=0;workingBase='';$('copyText').value=draft;$('searchNotes').oninput=$('localfiles').onchange=null;
@@ -625,7 +676,7 @@ async function syncRecent(){
  if(date&&(date<(weekly?ymd(dateAt(-20,today)):from)||date>to))continue;
  if(/^\/Nocket\/Plan\/Tasks\/(Star|Task)-\d+\.txt$/i.test(path)||/^\/Nocket\/(Plan\/Rhythm-|System\/RhythmDays-)/.test(path)||
  (date&&/^\/Nocket\/(Journal\/|Plan\/(Day|Week)-|System\/(Habits|RhythmTicks)-)/.test(path))||
- path==='/Nocket/Plan/Year-'+today.getFullYear()+'.txt')core.push(f);
+ ['-14','0','28'].some(n=>path==='/Nocket/Plan/Year-'+dateAt(+n,today).getFullYear()+'.txt'))core.push(f);
  }
  notes.sort((a,b)=>b.stamp-a.stamp||b.p.localeCompare(a.p));
  const add=(p,data)=>{if(bytes+data.length>1048576){skipped++;return}bytes+=data.length;rows.push({p,data})};
@@ -645,7 +696,7 @@ async function syncRecent(){
  const summary=rows.length+' files · '+Math.ceil(bytes/1024)+' KiB · '+added+' new · '+changed+' changed · '+old.size+' leaving this browser copy'+(skipped?' · '+skipped+' over the limit':'');
  $('reviewSync').textContent=summary;
  if(!confirm(summary+'\n\n'+(previous&&!previous.temporary?'This replaces your earlier permanent browser copy. Keep a ZIP first.\n':'')+'Save for 14 days in this browser? Your reader stays unchanged.'))return;
- await archive('put',{when:Date.now(),temporary:true,rows});await openLocal();report('Sync complete. Revisions are sent separately.');
+ await archive('put',{when:Date.now(),temporary:true,rows});discardTemp();await openLocal();report('Sync complete. Revisions are sent separately.');
 }
 
 let workingBase='';
@@ -681,7 +732,7 @@ $('saveCopy').onclick=()=>run(async()=>{
 });
 $('forgetLocal').onclick=()=>run(async()=>{if(!allowLocalChange())return;
  if(!confirm('Remove this browser’s local Nocket snapshot? The reader stays unchanged.'))return;
- await archive('delete');$('reviewSync').textContent='';$('localfiles').onchange=null;await openLocal();report('Local snapshot removed.');
+ await archive('delete');discardTemp();$('reviewSync').textContent='';$('localfiles').onchange=null;await openLocal();report('Local snapshot removed.');
 });
 
 let root='',nocket=false;
@@ -750,6 +801,286 @@ $('putBooks').onclick=()=>run(async()=>{
  report('Verified '+sent+' book'+(sent===1?'':'s')+'.'+(skipped.length?' Existing names skipped — '+skipped.join(', '):''));
 });
 
+let weekRoot='',weekData=new Map(),focusWeek='',weekDrafts=new Map(),yearDrafts=new Map(),dataExpiry=0,weekYear='',loadedSchedule='';
+const prompts=['phraseWeek','grateful','release','priority1','priority2','priority3'];
+const dayKey=(base,n)=>ymd(dateAt(n,new Date(base+'T12:00:00')));
+const mondayKey=k=>dayKey(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
+const wk=n=>dayKey(focusWeek,n);
+const fmtDay=(k,opts={day:'numeric',month:'short'})=>new Date(k+'T12:00:00').toLocaleDateString('en-AU',opts);
+const pathWord=()=>planDir+'/Year-'+weekYear+'.txt',pathPhrase=()=>planDir+'/Week-'+focusWeek+'.txt';
+const field=p=>(weekData.get(p)||'').trim();
+const weekStatus=(s,bad=false)=>{$('ritualStatus').textContent=s;$('ritualStatus').className=bad?'bad':''};
+function rememberWeek(){
+ if(!focusWeek)return;
+ weekDrafts.set(focusWeek,Object.fromEntries(prompts.map(id=>[id,$(id).value])));
+ yearDrafts.set(pathWord(),$('wordYear').value);
+}
+function chooseWeek(date){
+ rememberWeek();refreshWindow();
+ date=date<dateInput.min?dateInput.min:date>dateInput.max?dateInput.max:date;
+ focusWeek=mondayKey(date);dateInput.value=date;weekYear=date.slice(0,4);
+ $('yearCaption').textContent='Word of the year · '+weekYear;
+ const draft=weekDrafts.get(focusWeek)||{};
+ for(const id of prompts)$(id).value=draft[id]??(id==='phraseWeek'?field(pathPhrase()):'');
+ $('wordYear').value=yearDrafts.get(pathWord())??field(pathWord());
+ weekStatus('');showWeek();
+}
+function weeklyModel(){
+ const schedule=new Map(),rhythms=[],tasks=[];
+ for(const line of $('rows').value.split(/\r?\n/)){
+ const m=line.trim().match(/^(\d{4}-\d\d-\d\d)\s+(.+)$/);if(!m)continue;
+ if(!schedule.has(m[1]))schedule.set(m[1],[]);
+ schedule.get(m[1]).push(m[2]);
+ }
+ const days=Array.from({length:14},(_,i)=>{
+ const k=wk(i),local=field(planDir+'/Day-'+k+'.txt').split(/\r?\n/).filter(Boolean);
+ const events=[...new Set([...(schedule.get(k)||[]),...local])].sort();
+ const marks=Number(field('/Nocket/System/Habits-'+k+'.txt'))|(Number(field('/Nocket/System/RhythmTicks-'+k+'.txt'))<<3);
+ const slots=[600,780,960].map(start=>events.some(s=>{
+ const m=s.match(/^(\d\d):(\d\d)-(\d\d):(\d\d)/);
+ return /^All day\b/i.test(s)||!!m&&(60*m[1]+Number(m[2])<start+180&&60*m[3]+Number(m[4])>start);
+ }));
+ return {k,events,marks,slots,poem:field('/Nocket/Journal/'+k+'.md')};
+ });
+ for(let i=1;i<=21;i++){
+ const name=field(planDir+'/Rhythm-'+i+'.txt').split('\n')[0];if(!name)continue;
+ const mask=Number(field('/Nocket/System/RhythmDays-'+i+'.txt')||(i<=3?127:0));
+ rhythms.push({name,mask,bit:1<<(i-1)});
+ }
+ for(const [path,text] of [...weekData].sort(([a],[b])=>a.localeCompare(b)))if(/^\/Nocket\/Plan\/Tasks\/(Task|Star)-\d+\.txt$/i.test(path))tasks.push(text.split('\n')[0]);
+ return {days,rhythms,tasks};
+}
+function piece(tag,s){const e=document.createElement(tag);e.textContent=s;return e}
+function showWeek(){
+ if(!focusWeek)return;
+ const {days,rhythms,tasks}=weeklyModel(),today=ymd(new Date());
+ $('weekRange').textContent=fmtDay(wk(0))+' – '+fmtDay(wk(6));
+ $('weekPrev').hidden=wk(0)<=dateInput.min;$('weekNext').hidden=wk(6)>=dateInput.max;
+ for(const id of ['weekGrid','agendaList','haikuList','habitsGrid'])$(id).replaceChildren();
+ let lines=0,poems=0;
+ days.slice(0,7).forEach(({k,events,poem,slots})=>{
+ const dow=fmtDay(k,{weekday:'short'}),button=piece('button',dow),bar=piece('i','');
+ button.setAttribute('aria-pressed',String(k===dateInput.value));if(k===today)button.className='today';
+ button.setAttribute('aria-label',dow+' '+fmtDay(k)+', '+events.length+' entries');
+ button.setAttribute('aria-disabled',String(!inWindow(k)));
+ if(!inWindow(k))button.style.opacity='.4';
+ for(const filled of slots){const part=piece('em','');if(filled)part.className='on';bar.append(part)}
+ button.append(piece('b',Number(k.slice(8))),bar);
+ button.onclick=()=>{if(busy||!inWindow(k))return;chooseWeek(k);$('whatPlan').focus()};
+ $('weekGrid').append(button);
+ for(const [id,data] of [['agendaList',events.join('\n')],['haikuList',poem]]){
+ if(!data)continue;
+ const row=piece('p','');row.append(piece('b',dow+' '+Number(k.slice(8))),piece('span',data));$(id).append(row);
+ if(id==='agendaList')lines++;else poems++;
+ }
+ });
+ if(!lines)$('agendaList').append(piece('small','No entries in this draft for the selected week.'));
+ if(!poems)$('haikuList').append(piece('small','No reflections loaded for this week.'));
+ if(rhythms.length){
+ const row=piece('div','');row.append(piece('b','Rhythms'),...Array.from('MTWTFSS',n=>piece('span',n)));$('habitsGrid').append(row);
+ for(const r of rhythms){
+ const line=piece('div','');line.append(piece('b',r.name));
+ days.slice(0,7).forEach((d,i)=>line.append(piece('span',d.marks&r.bit?'●':r.mask&(1<<i)?'○':'–')));
+ $('habitsGrid').append(line);
+ }
+ $('habitsGrid').append(piece('small','● Done   ○ Scheduled   – Off · Uses your current rhythm schedule.'));
+ }
+ $('taskList').textContent=tasks.length?'Open tasks on the reader\n'+tasks.join('\n'):'';
+ if($('paperPanel').open)drawPaper();else $('paperPreview').replaceChildren();
+}
+function drawPaper(){
+ const {days,rhythms}=weeklyModel(),warnings=[],hidden=$('privatePaper').checked;
+ const d={start:focusWeek,printYear:weekYear,word:$('wordYear').value,phrase:$('phraseWeek').value,symbol:'Wheat',count:20,style:'Weekdays',boxes:'Yes',notes:'Dots',habits:rhythms.map(r=>r.name).join('\n'),tasks:[1,2,3].map(i=>$('priority'+i).value).join('\n')};
+ const repeats=[];
+ days.forEach(({k,events},i)=>{
+ if(events.length>(i<7?5:2))warnings.push(fmtDay(k));
+ d[(i<7?'day':'next')+i%7]=events.map(s=>hidden?((s.match(/^(All day|\d\d:\d\d-\d\d:\d\d)/i)?.[0]||'')+' Busy').trim():s).join('\n');
+ if(i<7){
+ const scheduled=rhythms.filter(r=>r.mask&(1<<i)).map(r=>r.name.replaceAll('|','/'));
+ if(scheduled.length>3)warnings.push(fmtDay(k)+' rhythms');
+ repeats.push(scheduled.slice(0,3).join('|'));
+ }
+ });
+ d.rhythm=repeats.join('\n');
+ d.events=days.filter(x=>x.events.length&&x.k.slice(0,7)===focusWeek.slice(0,7)).map(x=>Number(x.k.slice(8))+' •').join('\n');
+ if(rhythms.length>8)warnings.push('habit list');
+ const svg=paperSVG(d);
+ $('paperPreview').innerHTML=svg;
+ $('printWarnings').textContent=(warnings.length?'Extra lines won’t fit on '+warnings.join(', ')+'. ':'')+(wk(13)>dateInput.max?'The second week extends beyond your planning window. ':'')+'Check the sheet before printing.';
+ return svg;
+}
+const relevant=p=>/^\/Nocket\/(?:Journal\/\d{4}-\d\d-\d\d\.md|Plan\/(?:(?:Day|Week|Year|Rhythm)-[\d-]+|Tasks\/(?:Star|Task)-\d+)\.txt|System\/(?:RhythmDays|Habits|RhythmTicks)-[\d-]+\.txt)$/.test(p);
+function discardLoaded(){
+ weekRoot='';weekData.clear();weekDrafts.clear();yearDrafts.clear();focusWeek='';dataExpiry=0;
+}
+function discardTemp(){
+ if(!dataExpiry)return;
+ const date=dateInput.value||ymd(new Date());rememberWeek();
+ for(const [k,d] of weekDrafts)if(d.phraseWeek===field(planDir+'/Week-'+k+'.txt'))d.phraseWeek='';
+ for(const [p,v] of yearDrafts)if(v===field(p))yearDrafts.set(p,'');
+ if($('rows').value===loadedSchedule)$('rows').value='';
+ else{
+ const original=new Set(loadedSchedule.split('\n'));
+ $('rows').value=$('rows').value.split('\n').filter(l=>!original.has(l)).join('\n');
+ }
+ weekRoot='';weekData.clear();dataExpiry=0;focusWeek='';loadedSchedule='';loadedPlan=null;chooseWeek(date);
+ $('weekSource').textContent='Temporary copy cleared. Only your unsent changes remain. Reload before replacing the reader schedule.';
+}
+async function loadRitual(local){
+ rememberWeek();
+ if(($('rows').value.trim()||[...weekDrafts.values()].some(v=>Object.values(v).some(Boolean))||[...yearDrafts.values()].some(Boolean))&&!confirm('Reload the schedule and weekly fields? This clears unsent weekly drafts in this tab.'))return;
+ refreshWindow();
+ let items,saved;
+ if(local){
+ saved=await activeCopy();if(!saved)throw Error('Use Sync first or load from the X4.');
+ items=saved.rows;
+ }else{
+ await requireNocket();items=await scanX4('sync');
+ }
+ const latest=items.filter(f=>/^\/Nocket\/Plan\/Calendar-\d{13}\.tsv$/.test(f.p)).sort((a,b)=>b.p.localeCompare(a.p))[0];
+ const read=async f=>new TextDecoder().decode(local?f.data:await checkedRead(f));
+ const data=new Map();
+ for(const f of items){
+ if(!relevant(f.p))continue;
+ const k=f.p.match(/(\d{4}-\d\d-\d\d)\.(txt|md)$/)?.[1];
+ if(k&&(k<dayKey(dateInput.min,-6)||k>dateInput.max))continue;
+ if((f.size??f.data?.length)>16384)throw Error('Unexpectedly large field. Check '+f.p);
+ data.set(f.p,await read(f));
+ }
+ const schedule=latest?(await read(latest)).split(/\r?\n/).filter(l=>inWindow(l.slice(0,10))).map(l=>l.replace('\t',' ')).join('\n'):'';
+ const date=dateInput.value;
+ discardLoaded();weekData=data;weekRoot=local?'':root;
+ if(local&&saved.temporary)dataExpiry=saved.when+ttl;
+ loadedPlan=latest&&!local?{root,name:latest.p.split('/').pop()}:null;
+ loadedSchedule=schedule;$('rows').value=schedule;chooseWeek(date);
+ $('weekSource').textContent=(local?'Sync copy · '+new Date(saved.when).toLocaleString():'Loaded from X4 · '+new Date().toLocaleTimeString())+'. Reader entries are shown alongside the editable browser schedule.';
+ statusCal('');
+}
+async function saveHeadings(){
+ await requireNocket();
+ if(!weekRoot||weekRoot!==root)throw Error('Load from this X4 first to check existing wording.');
+ const changes=[];
+ for(const [id,p] of [['wordYear',pathWord()],['phraseWeek',pathPhrase()]]){
+ const value=$(id).value.trim();
+ if(!value||value===field(p))continue;
+ const name=p.split('/').pop(),found=(await list(planDir)).find(f=>f.name.toLowerCase()===name.toLowerCase());
+ const old=found?await pull(p):null;
+ if((old?new TextDecoder().decode(old):undefined)!==weekData.get(p))throw Error('This wording changed on the reader. Copy your draft, then load it again.');
+ changes.push({p,name,value,old});
+ }
+ if(!changes.length)return weekStatus('No changes to send.');
+ if(!confirm('Save these headings on the X4? Existing text will be copied to Nocket/Trash first.\n'+changes.map(c=>c.name+' → '+c.value).join('\n')))return;
+ for(const {p,name,value,old} of changes){
+ const bytes=enc.encode(value+'\n');
+ if(old){
+ await upload('/Nocket/Trash',name+'-'+crypto.randomUUID()+'.txt',old);
+ if(new TextDecoder().decode(await pull(p))!==weekData.get(p))throw Error('The reader changed. Reload before saving.');
+ const body=new FormData();body.append('file',new Blob([bytes]),name);
+ await request('/upload?path='+encodeURIComponent(planDir)+'&overwrite=1',{method:'POST',body});
+ const check=await pull(p);if(check.length!==bytes.length||!check.every((v,i)=>v===bytes[i]))throw Error('Verification failed. Check '+name+' and the copy in Trash.');
+ }else await upload(planDir,name,bytes);
+ weekData.set(p,value+'\n');
+ }
+ weekStatus('Headings verified on the X4.');
+}
+async function reviewNote(){
+ await requireNocket();
+ const parts=[['Word of the year','wordYear'],['Phrase of the week','phraseWeek'],['Grateful for','grateful'],['Letting go','release'],['1','priority1'],['2','priority2'],['3','priority3']];
+ if(!parts.slice(2).some(([,id])=>$(id).value.trim()))throw Error('Write a reflection or a priority first.');
+ const text=['# Week of '+focusWeek,...parts.filter(([,id])=>$(id).value.trim()).map(([label,id])=>label+' — '+$(id).value.trim())].join('\n\n');
+ const bytes=enc.encode(text);if(bytes.length>4096)throw Error('Shorten the review to fit a 4096-byte note.');
+ const dir='/Nocket/Notes',name=unique(await list(dir),'Week of '+focusWeek,'.md');
+ if(!confirm('Save '+name+' as a new note on the reader?'))return;
+ await upload(dir,name,bytes);weekStatus('Verified in Journal → Note library · '+name);
+}
+function startWeek(){
+ const action=fn=>()=>run(async()=>{weekStatus('Working…');try{await fn();if($('ritualStatus').textContent==='Working…')weekStatus('')}catch(e){weekStatus(e.message,true)}});
+ $('loadWeek').onclick=action(()=>loadRitual(false));$('fromCache').onclick=action(()=>loadRitual(true));
+ $('setHeadings').onclick=action(saveHeadings);$('saveWeek').onclick=action(reviewNote);
+ $('weekNext').onclick=()=>chooseWeek(wk(7));$('weekPrev').onclick=()=>chooseWeek(wk(-7));$('weekNow').onclick=()=>chooseWeek(ymd(new Date()));
+ dateInput.onchange=()=>{if(inWindow(dateInput.value))chooseWeek(dateInput.value)};
+ $('paperPanel').ontoggle=()=>{if($('paperPanel').open)drawPaper()};
+ for(const id of ['privatePaper','wordYear',...prompts])$(id).oninput=()=>{if($('paperPanel').open)drawPaper()};
+ $('printPocket').onclick=()=>{
+ if($('whatPlan').value.trim())return weekStatus('Add your unfinished entry before printing.',true);
+ $('printSheet').innerHTML=drawPaper();document.body.classList.add('paperReady');window.print();
+ };
+ window.addEventListener('afterprint',()=>{document.body.classList.remove('paperReady');$('printSheet').replaceChildren()});
+ chooseWeek(ymd(new Date()));
+}
+
+function paperSVG(d){
+const days='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const rows=k=>(d[k]||'').split('\n'),repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+function short(t){return t.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}
+function span(i){return short(date(i))+' – '+short(date(i+6))}
+function entries(i,future=false){
+ const content=rows((future?'next':'day')+i);
+ const rhythm=rows('rhythm')[i];
+ if(d.repeatDays==='Yes'&&d.style==='Weekdays'&&rhythm)
+  content.unshift(rhythm.split('|').map(v=>v.trim()).filter(Boolean).join(' · '));
+ return content
+}
+const line=(x,y,X,Y=y,w=.14,c='#777')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>',box=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#555" stroke-width=".16"/>';
+let ctx=document.createElement('canvas').getContext('2d');
+function txt(x,y,s,size=2.65,width=64,center=false,bold=false,font='Arial'){
+ if(!s)return '';ctx.font=(bold?'bold ':'')+'100px '+font;
+ let len=ctx.measureText(s).width*size/100;
+ return '<text x="'+x+'" y="'+y+'" font-family="'+font+'" font-weight="'+(bold?700:400)+'" font-size="'+size+'" text-anchor="'+(center?'middle':'start')+'" '+(len>width?'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(s)+'</text>'
+}
+const label=(x,y,s)=>txt(x,y,s,2.6,30,false,true);
+function date(i){if(!d.start)return null;let t=new Date(d.start+'T12:00');t.setDate(t.getDate()-(t.getDay()+6)%7+i);return t}
+const num=i=>date(i)?.getDate();
+function coverDate(){
+ return date(0) || (d.month ? new Date(d.month+'-01T12:00') : null);
+}
+function cover(){
+ const period=coverDate();
+ const year=d.printYear||period.getFullYear();
+ const monthName=period?period.toLocaleDateString('en-AU',{month:'long'}):'';
+ let art='<path transform="translate(24.075 10.6) scale(0.07054054054054054 0.07054054054054054)" fill-rule="evenodd" d="M274,8 299,9 299,15 293,22 293,24 288,28 288,30 280,37 267,44 255,46 238,47 232,49 232,45 239,31 254,16 266,10 274,8ZM317,19 331,19 340,21 359,30 359,33 357,35 355,35 347,42 333,48 326,49 308,49 284,39 284,37 286,37 291,31 293,31 301,24 317,19ZM229,21 237,21 238,24 230,43 223,51 223,53 210,65 191,74 181,76 169,86 173,86 183,81 184,79 200,72 217,70 239,75 254,83 255,86 253,86 250,90 240,95 239,97 236,97 235,99 218,104 202,104 186,99 179,94 172,93 160,99 150,108 148,108 143,114 141,114 106,151 106,153 102,156 93,170 90,172 85,182 79,189 54,236 54,239 40,270 40,274 35,284 35,288 33,290 33,294 28,306 14,360 12,361 12,363 8,362 7,346 12,319 31,259 42,236 42,233 54,209 56,208 56,205 58,204 63,193 67,189 68,185 74,178 81,165 86,160 86,158 90,155 96,145 105,136 105,134 111,129 111,127 113,127 113,125 134,104 136,104 136,102 138,102 144,95 146,95 149,91 151,91 171,75 178,52 191,36 213,24 229,21ZM266,46 279,46 292,49 307,56 308,58 311,58 312,60 296,72 275,79 254,78 243,74 242,72 239,72 233,67 229,66 229,63 237,59 242,54 259,47 266,46Z"/>';
+ if(d.symbol!=='Wheat')art=d.symbol==='Custom'&&/^data:image\/png;base64,/.test(d.image)?'<image x="19" y="9" width="36" height="31" href="'+esc(d.image)+'"/>':'';
+ return '<g transform="translate(0 2.4)">'+art+txt(37.125,47.6,d.word,6,62,true,true,'Times New Roman, Times, serif')+txt(37.125,53.1,year,3,40,true)+txt(37.125,57.6,monthName,2.85,40,true)+repeat(7,i=>{let x=6.325+i*8.8;return box(x,63,8.8,17.5)+line(x,71.75,x+8.8)+line(x+4.4,71.75,x+4.4,80.5)+line(x,76.125,x+4.4)+txt(x+4.4,69,num(i),3.4,8,true)})+txt(6,94.8,d.phrase)+line(6,95.8,68.25)+'</g>'
+}
+function week(offset){
+ return (offset?'':label(5,5.6,'This Week')+(d.start?txt(23,5.6,span(0)): ''))+repeat(4,j=>{
+ let i=offset+j,y=10.9+j*23.5;
+ if(i===7)return label(5,y,'Notes')+repeat(4,k=>txt(5,y+5+k*4.5,rows('memo')[k]));
+ return label(5,y,days[i])+txt(16,y,num(i),2.6,6,true)+line(12.5,y+.6,19.5)+repeat(5,k=>{
+ let x=k?5:22,Y=y+k*4.7;return txt(x,Y,entries(i)[k],2.6,69-x)+line(x,Y+.6,69,Y+.6,k===4?.31:.17,k===4?'#333':'#888')})
+ })
+}
+function next(){return label(5,7,'Next Week')+(d.start?txt(23,7,span(7)): '')+repeat(7,i=>{let y=13+i*13;return label(5,y,days[i])+txt(16,y,num(i+7),2.6,6,true)+line(13,y+.6,19)+txt(21,y,entries(i,true)[0],2.6,47)+line(21,y+.6,69)+txt(5,y+6,entries(i,true)[1])+line(5,y+6.6,69)})}
+function month(){
+ let t=d.month?new Date(d.month+'-01T12:00'):date(0),start=0,last=31,events={};
+ if(t){t.setDate(1);start=(t.getDay()+6)%7;last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate()}
+ rows('events').forEach(s=>{let m=s.match(/^(\d+)\s+(.+)/);if(m)events[+m[1]]=m[2]});
+ return label(5,7,'Month')+txt(18,7,t?.toLocaleDateString('en-AU',{month:'long',year:'numeric'}))+line(17,8,69)+repeat(7,i=>txt(9.585+9.17*i,14,days[i][0],2.4,7,true))+repeat(42,i=>{
+ let x=5+i%7*9.17,y=17+Math.floor(i/7)*13.65,n=i-start+1;
+ const inMonth=n>=1&&n<=last;
+ const day=t?new Date(t.getFullYear(),t.getMonth(),n).getDate():'';
+ const number=txt(x+1.95,y+2.82,day,2.2,3,true,inMonth);
+ const square=d.boxes==='Yes'?box(x,y,3.9,3.9):'';
+ const event=inMonth?txt(x+.4,y+8,events[n],2,8.2):'';
+ return box(x,y,9.17,13.65)+square+(inMonth?number:'<g fill="#888">'+number+'</g>')+event;
+ })
+}
+function rhythms(){
+ let daily=d.style==='Weekdays';
+ return (daily?txt(37,7,'weekly rhythms',3,62,true,true,'Georgia'):label(5,7,'When')+label(26,7,'What repeats')+line(5,10.15,69))+repeat(7,i=>{
+ let y=15+i*5.85,s=rows('rhythm')[i]||'',a=s.split('|'),x=daily?13:5,w=daily?18.65:20;
+ return (daily?label(5,y,days[i])+repeat(2,j=>line(x+w*(j+1),y-4.7,x+w*(j+1),y+1,.1,'#ccc')):line(25,y-4.85,25,y+1))+line(x,y+1,69)+a.slice(0,daily?3:2).map((v,j)=>txt(x+1+j*w,y,v.trim(),2.4,j===a.length-1?67-x-j*w:w-2)).join('')
+ })+label(5,56.5,'Habit')+repeat(7,i=>txt(33.25+i*5.5,56.5,days[i][0],2.5,5,true,true))+repeat(9,i=>line(5,58.2+i*5,69))+repeat(8,i=>line(30.5+i*5.5,58.2,30.5+i*5.5,98.2)+txt(5,61.7+i*5,rows('habits')[i],2.4,24))
+}
+function notes(){return (d.notes==='Dots'?repeat(20,j=>repeat(14,i=>'<circle cx="'+(5+i*4.94)+'" cy="'+(5+j*5)+'" r=".22" fill="#888"/>')):'')+repeat(19,i=>txt(6,9.3+i*5,rows('text')[i],2.65,62)+(d.notes==='Ruled'?line(6,10+i*5,68):''))}
+function tasks(){return repeat(+d.count,i=>{let y=2.3+(i+1)*98/d.count;return box(5,y-2.6,2.4,2.4)+txt(10,y-.55,rows('tasks')[i],2.6,58)+line(10,y,69,y,i===2?.58:.17,i===2?'black':'#777')})}
+ const previews=[cover(),week(0),week(4),next(),month(),rhythms(),notes(),tasks()];
+ 
+ let svg=(w,h,body)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'">'+body+'</svg>';
+return svg(297,210,[4,3,2,1,5,6,7,0].map((p,i)=>'<g transform="translate('+((i%4+(i<4?1:0))*74.25)+' 105) rotate('+(i<4?180:0)+')">'+previews[p]+'</g>').join(''));
+}
+
 function reader(value){
  let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
  if(h==='crosspoint.local')return 'http://'+h;
@@ -759,7 +1090,7 @@ function reader(value){
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
 function reset(){
- clearBooks();resetBackup();$('pairLabel').textContent='Connect your X4 over Wi-Fi';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ clearBooks();resetBackup();weekRoot='';$('pairLabel').textContent='Connect your X4 over Wi-Fi';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
  if(addr)$('direct').href=addr+'/files';else $('direct').removeAttribute('href');
@@ -816,5 +1147,6 @@ if(typeof window.addEventListener==='function'){
  window.addEventListener('pageshow',expireCache);window.addEventListener('focus',expireCache);
  setInterval(expireCache,60000);
 }
+if(typeof window.addEventListener==='function')startWeek();
 tab(({'#books':8,'#sync':7,'#write':0,'#wallet':3,'#backup':5})[location.hash]??6);reset();
 </script></html>
