@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pocket Beam</title>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nocket · Plan in your pocket</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#192d2a;font:16px/1.45 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #d4dad3}strong{font-size:23px;letter-spacing:-1px}strong b{color:#00755f}#connection{font-size:14px;color:#006652}nav{margin:24px 0;gap:5px}button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;font-weight:600}button{border:0;background:#e5e9e2;padding:10px 15px;border-radius:9px}nav button{background:none}button[aria-pressed=true],.primary{background:#006754;color:white}button:disabled{opacity:.5;cursor:wait}section{background:white;border:1px solid #dde1d9;border-radius:18px;padding:24px;min-width:0}#compose{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}h1{font:normal 34px Georgia;margin:0 0 10px;letter-spacing:-1px}p,small{color:#51635f;margin:8px 0 16px}input,textarea{background:#f9faf7;border:1px solid #ccd4cb;border-radius:9px;padding:12px;width:100%;margin:8px 0 14px}textarea{resize:vertical;min-height:235px;line-height:1.55}label{font-size:14px;font-weight:600}aside{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}canvas{width:min(100%,296px);height:auto;display:block;border:10px solid #202c2b;border-radius:14px;box-shadow:0 12px 24px #28383118;background:white}#report{position:sticky;bottom:6px;border-radius:10px;background:#deeee6;padding:14px;overflow-wrap:anywhere;white-space:pre-line}#report.bad{background:#fbe3db;color:#7a2913}#report:empty,[hidden]{display:none!important}.item{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}#track{margin-top:12px;font-size:14px}a{color:#006754}footer{font-size:13px;margin-top:20px;color:#566}input[type=file]{font-size:14px}button:hover{filter:brightness(.94)}@media(max-width:700px){main{padding:14px}#compose{grid-template-columns:1fr}section{padding:16px}nav{margin:12px 0}nav button{padding:9px}aside{margin-top:10px}h1{font-size:29px}textarea{min-height:155px}header{padding-bottom:12px}}
 
@@ -19,25 +19,35 @@
 #calendarEmail{margin:0;flex:1 1 220px;min-width:0}
 #calendarFrame iframe{border:0;width:100%;height:clamp(365px,56vh,610px);border-radius:10px;background:white;margin:10px 0}
 #googlePanel p{font-size:14px}#googleView small{display:block}
+header strong{font:32px Georgia;letter-spacing:-1.3px}header strong:after{content:'  /  Plan in your pocket';font:italic 15px Georgia}
+header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
+#connection{margin-left:auto}main{max-width:930px}
+#welcome{margin-top:16px;border-block:1px solid #ccd7cd;flex-direction:row;gap:14px;padding:15px 0;flex-wrap:wrap}#welcome div{flex:1 1 260px}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:18px 0 8px}
+#tabs button{padding:12px 0;font-size:16px}
+#tools{margin:0 0 12px;gap:3px}#tools button{font-size:14px;padding:7px 11px}
+#pair{margin-top:12px;background:transparent;padding:0}#pair summary,summary{cursor:pointer;font-weight:600}
+#pair summary{padding:6px 0}#pair[open],#reference[open]{padding:14px;background:#e9eee7}
+#pair[open] summary{margin-bottom:9px}
+#reference{border-radius:10px}#googleView{margin-top:6px}#bookShelf button{font-size:14px;flex-shrink:0}
+.item{gap:8px;align-items:center}#books input{max-width:100%}
+#database button{margin-bottom:4px}
+@media(max-width:620px){main{padding:12px}header{gap:8px;padding-bottom:12px}header strong{font-size:26px}header strong:after{content:none}#connection{order:3;width:100%;margin-left:0}#tabs button{font-size:14px}section{padding:16px;border-radius:12px}h1{font-size:29px}.item{flex-wrap:wrap}#pair .line{align-items:stretch}#ip{width:100%;flex-basis:170px}#tools button{padding:8px}}
 </style>
-<main><header><strong><b>◉</b> Pocket Beam</strong><a href="./install/" style="color:inherit;font-weight:600">Update X4 ↗</a><a href="#calendar" id=calTop>Plan by hand</a><span id=connection>Offline editor</span></header>
-<form id=googleView>
-<label for=calendarEmail>Google Calendar · View only</label>
-<div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="Your Google Calendar email" autocomplete=email autocapitalize=off spellcheck=false>
-<button class=primary>Show calendar</button><button id=hideGoogle type=button hidden>Close</button></div>
-<small>Use your Google session for reference. Nocket cannot copy or change events in this view.</small>
-</form>
-<div id=googlePanel hidden>
-<div id=calendarFrame></div>
-<small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
-<p><a href="#calendar" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
-</div>
-<form id=pair>
+<main><header><strong>Nocket</strong><span id=connection>Offline editor</span><a href="./install/">Install &amp; update ↗</a></header>
+<aside id=welcome hidden><div><b>First time with Nocket?</b><br>The current trial upgrades Nocket 0.11 or 0.12 on an original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+<details id=pair><summary id=pairLabel>Connect your X4 over Wi-Fi</summary><form id=pairForm>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
 <div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
-<button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">Open on X4 ↗</a></div>
-<small id=hint>Allow local network access if prompted. If your browser blocks the connection, use Open on X4.</small></form>
-<nav id=tabs></nav>
+<button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
+<small id=hint>Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
+<nav id=tabs aria-label="Companion"></nav><nav id=tools aria-label="Tools"></nav>
+<section id=books hidden><h1>Books</h1>
+<p>Choose DRM-free EPUBs on your phone or computer. Keep File Transfer open and this screen awake until verification finishes.</p>
+<label for=bookFiles>EPUB files</label><input id=bookFiles type=file multiple accept=".epub,application/epub+zip">
+<div class=line><button class=primary id=putBooks>Send to X4</button><button id=getBooks>List books on X4</button></div>
+<p>Books go into /Books. Identical filenames are skipped. On the X4, open Read → Library or Browse Files → Books.</p>
+<div id=bookShelf></div></section>
 <div id=compose><section>
 <h1 id=head></h1><p id=desc></p>
 <label for=name>File name</label><input id=name placeholder="John 15 - Stay Connected" maxlength=85>
@@ -50,7 +60,18 @@
 <section id=calendar hidden>
 <h1>Plan by hand</h1>
 <p>Look back two weeks. What’s worth remembering? Look ahead four weeks. What deserves your time?</p>
-<div class=line><strong id=spanDates></strong><button id=resumePlan>Load last plan from X4</button></div>
+<details id=reference><summary>View Google Calendar</summary><form id=googleView>
+<label for=calendarEmail>Google Calendar · View only</label>
+<div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="Your Google Calendar email" autocomplete=email autocapitalize=off spellcheck=false>
+<button class=primary>Show calendar</button><button id=hideGoogle type=button hidden>Close</button></div>
+<small>Use your Google session for reference. Nocket cannot copy or change events in this view.</small>
+</form>
+<div id=googlePanel hidden>
+<div id=calendarFrame></div>
+<small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
+<p><a href="#manual" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
+</div>
+</details><div class=line><strong id=spanDates></strong><button id=resumePlan>Load last plan from X4</button></div>
 <small>Load your previous browser plan before adding to it. Entries written directly on the X4 stay separate.</small>
 <form id=manual>
 <div class=line id=calDates><label>Date<input required type=date id=dayPlan></label>
@@ -67,11 +88,11 @@
 <label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
 <button id=pushCal class=primary>Send plan to X4</button>
 <p><small>Sending replaces the browser plan on your reader. Earlier copies remain on the card. Drafts stay in this tab until you leave.</small></p></section>
-<section id=database hidden><h1>Manual sync</h1><p>Save your X4 writing, tasks, journal and planner in this browser. Anyone using this browser profile can open it. Browser data can be cleared, so keep a ZIP backup too.</p>
+<section id=database hidden><h1>Manual sync</h1><p>Keep the X4 as your main copy. Load your last schedule in Plan, transfer EPUBs in Books and use Write for new notes or cards.</p><p>Save your X4 writing, tasks, journal and planner in this browser. Anyone using this browser profile can open it. Browser data can be cleared, so keep a ZIP backup too.</p>
 <div class=line><button id=saveLocal class=primary>Copy X4 to browser</button><button id=readLocal>Open local copy</button><button id=forgetLocal>Forget local copy</button></div>
-<p id=savedAt></p><label for=localfiles>Saved text files</label><select id=localfiles style="width:100%;padding:10px;font:inherit;margin:10px 0"></select>
+<p id=savedAt></p><label for=searchNotes>Find by folder or filename</label><input type=search id=searchNotes placeholder="Journal, Notes, Plan…" autocomplete=off><label for=localfiles>Saved text files · choose one to review</label><select id=localfiles style="width:100%;padding:10px;font:inherit;margin:10px 0"></select>
 <label for=copyText>Working copy</label><textarea id=copyText></textarea>
-<p>Changing files discards unsent edits. Send a revision as a new Inbox note. The original stays intact.</p>
+<p>Revisions go to the Inbox as new notes. The original stays intact. This browser and other devices keep separate copies.</p>
 <button id=saveCopy>Send as new note</button></section>
 <p id=report role=status></p>
 <footer>Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main>
@@ -141,15 +162,16 @@ const types=[
 ['Deck','Sermon deck','Separate pages with --- on a line by itself. Browse Files → Decks, then use the page buttons.'],
 ['QR','QR code','Paste a link or static code. Rotating tickets need their original app. Open Wallet on v0.10 or Browse Files → QR on earlier versions.'],
 ['Image','Send an image','Preview a monochrome image for Browse Files → Images.'],
-['Backups','Back up notes',''],['Calendar','Calendar',''],['Sync','Sync','']];
+['Backups','Back up notes',''],['Calendar','Calendar',''],['Sync','Sync',''],['Books','Books','']];
 let mode=0,page=0,pages=[],photo=null,busy=false,files=[],ready=false;
 const drafts=types.map(()=>['','']);
 function report(t='',bad=false){$('report').textContent=t;$('report').className=bad?'bad':''}
 function sync(){for(const field of document.querySelectorAll("#calendar input,#calendar textarea"))field.disabled=busy;$("ip").disabled=busy;for(let b of document.querySelectorAll('button'))b.disabled=busy;
+ for(let id of ['bookFiles','searchNotes','copyText','localfiles'])$(id).disabled=busy;
 $('send').disabled=busy||!ready||!valid;$('all').disabled=busy||!files.length}
 async function run(fn){if(busy)return;busy=true;sync();try{await fn()}catch(e){(mode===6?statusCal:report)(e.message||String(e),true)}finally{busy=false;sync()}}
 async function request(url,opts={}){
- if(!root)throw Error('Connect to your X4 first.');
+ if(!root){$('pair').open=true;throw Error('Connect to your X4 first.')}
  let r=await fetch(root+url,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),...opts});if(!r.ok)throw Error((await r.text()).slice(0,180)||'X4 error '+r.status);return r
 }
 const list=async path=>await (await request('/api/files?path='+encodeURIComponent(path))).json();
@@ -221,7 +243,12 @@ function tab(i){
  if(busy)return;
  drafts[mode]=[$('name').value,$('bodytext').value];mode=i;page=0;report();
  [$('name').value,$('bodytext').value]=drafts[i];
- [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ const group=groups.find(g=>g.ids.includes(i));
+ groups.forEach((g,j)=>$('tabs').children[j].setAttribute('aria-pressed',g===group));
+ $('tools').replaceChildren();$('tools').hidden=group.ids.length===1;
+ if(group.ids.length>1)for(const id of group.ids){
+ const b=document.createElement('button');b.textContent=types[id][0];b.setAttribute('aria-pressed',id===i);b.onclick=()=>tab(id);$('tools').append(b)}
+ $('books').hidden=i!==8;
  $('compose').hidden=i>=5;$('calendar').hidden=i!==6;$('database').hidden=i!==7;$('backup').hidden=i!==5;
  $('head').textContent=types[i][1];$('desc').textContent=types[i][2];
  $('outline').hidden=i>2;$('add').hidden=i!==2;$('writing').hidden=i===4;$('photo').hidden=i!==4;
@@ -229,7 +256,8 @@ function tab(i){
  $('name').placeholder=i===3?'Concert':i===4?'Image title':'John 15 - Stay Connected';
  if(i===5){if(ready)run(refresh);else report('Connect to your X4 to see its notes.')}else preview()
 }
-types.forEach(([title],i)=>{let b=document.createElement('button');b.textContent=title;b.onclick=()=>tab(i);$('tabs').append(b)});
+const groups=[{title:'Plan',ids:[6]},{title:'Write',ids:[0,1,2]},{title:'Books',ids:[8]},{title:'Wallet',ids:[3,4]},{title:'Sync',ids:[7,5]}];
+groups.forEach(g=>{let b=document.createElement('button');b.textContent=g.title;b.onclick=()=>tab(g.ids[0]);$('tabs').append(b)});
 $('name').oninput=$('bodytext').oninput=()=>{report();preview()};
 $('prev').onclick=()=>{page=(page+pages.length-1)%pages.length;preview()};
 $('next').onclick=()=>{page=(page+1)%pages.length;preview()};
@@ -300,7 +328,7 @@ const planDir='/Nocket/Plan',pad=n=>String(n).padStart(2,'0');
 const ymd=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
 let v10=false;
 async function requireNocket(){
- if(!ready||!v10)throw Error('Connect to Nocket 0.10 or newer with File Transfer.');
+ if(!ready||!v10){if(!ready)$('pair').open=true;throw Error('Connect to Nocket 0.10 or newer with File Transfer.')}
  if(new TextDecoder().decode(await pull('/Nocket/System/v1.ready'))!=='Nocket 1\n')throw Error('Complete Nocket setup on the reader first.');
 }
 const dateAt=(n,now=new Date())=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+n);
@@ -336,6 +364,7 @@ $('manual').onsubmit=e=>{
  $('rows').value=[...entries,row].sort().join('\n');
  $('whatPlan').value='';statusCal('Added to your draft.');
 };
+let loadedPlan=null;
 async function lastPlan(){
  return (await list(planDir)).map(f=>f.name).filter(n=>/^Calendar-\d{13}\.tsv$/.test(n)).sort().pop();
 }
@@ -345,9 +374,9 @@ $('resumePlan').onclick=()=>run(async()=>{
  if(!name)return statusCal('No previous browser plan found.');
  const lines=new TextDecoder().decode(await pull(planDir+'/'+name)).split(/\r?\n/).filter(Boolean);
  const keep=lines.filter(l=>inWindow(l.slice(0,10))).map(l=>l.replace('\t',' '));
- if(!keep.length)return statusCal('No entries in this window. Your draft is unchanged.');
+ if(!keep.length){loadedPlan=null;return statusCal('No entries in this window. Your draft is unchanged.')}
  if($('rows').value.trim()&&!confirm('Replace this draft with the entries from your reader?'))return;
- $('rows').value=keep.join('\n');statusCal('Loaded '+keep.length+' entries in this window. '+(lines.length-keep.length)+' outside it.');
+ loadedPlan={root,name};$('rows').value=keep.join('\n');statusCal('Loaded '+keep.length+' entries in this window. '+(lines.length-keep.length)+' outside it.');
 });
 $('rows').oninput=()=>statusCal('');
 $('pushCal').onclick=()=>run(async()=>{
@@ -367,8 +396,10 @@ $('pushCal').onclick=()=>run(async()=>{
  const existing=await lastPlan();
  if(existing){
  const prev=await pull(planDir+'/'+existing);
- if(prev.length===data.length&&prev.every((x,i)=>x===data[i])){statusCal('Calendar already matches.');return}
+ if(prev.length===data.length&&prev.every((x,i)=>x===data[i])){loadedPlan={root,name:existing};statusCal('Calendar already matches.');return}
  }
+ if(loadedPlan&&(loadedPlan.root!==root||loadedPlan.name!==existing))throw Error('The reader or its plan changed. Keep a copy of your draft, then load the latest plan and reconcile your changes.');
+ if(existing&&!loadedPlan&&!confirm('The X4 has a plan you have not loaded. Continue only to replace it. Cancel to load it first.'))return;
  const detail=$('busyOnly').checked?'times only':'times and titles';
  if(!confirm('Send '+new Set(lines).size+' calendar rows ('+detail+') to '+root+'? This replaces the entire browser plan, including dates outside this window. Earlier snapshots stay on the card. Local entries stay separate.')){statusCal('Sync cancelled.');return}
  const name='Calendar-'+Math.max(Date.now(),existing?Number(existing.slice(9,22))+1:0)+'.tsv';
@@ -377,7 +408,7 @@ $('pushCal').onclick=()=>run(async()=>{
  await request('/rename',{method:'POST',body:new URLSearchParams({path:planDir+'/'+tmp,name})});
  const check=await pull(planDir+'/'+name);
  if(check.length!==data.length||!check.every((v,i)=>v===data[i]))throw Error('Final calendar verification failed. Check File Transfer.');
- statusCal('Calendar verified. Exit File Transfer and return to Today.');
+ loadedPlan={root,name};statusCal('Calendar verified. Exit File Transfer and return to Today.');
 });
 function localDB(){
  return new Promise((ok,fail)=>{
@@ -394,17 +425,26 @@ async function archive(action,value){
  t.oncomplete=()=>ok(r.result);t.onabort=()=>fail(t.error||Error('Database not saved.'));
  })}finally{db.close()}
 }
+let workingBase='';
+function allowLocalChange(){return $('copyText').value===workingBase||confirm('Discard unsent changes to this working copy?')}
 async function openLocal(){
  const saved=await archive('get'),sel=$('localfiles');
  sel.replaceChildren();$('copyText').value='';$('savedAt').textContent=saved?'Saved '+new Date(saved.when).toLocaleString()+' · '+saved.rows.length+' files':'No local copy yet.';
- if(!saved)return;
+ $('searchNotes').oninput=null;$('searchNotes').value='';workingBase='';if(!saved)return;
  const rows=saved.rows.filter(x=>/\.(txt|md)$/i.test(x.p));
- for(let i=0;i<rows.length;i++)sel.add(new Option(rows[i].p,String(i)));
- sel.onchange=()=>{$('copyText').value=new TextDecoder().decode(rows[Number(sel.value)]?.data||new Uint8Array())};
- sel.onchange();
+ let current='',original='';
+ const show=()=>{current=sel.value;original=new TextDecoder().decode(rows[Number(current)]?.data||new Uint8Array());$('copyText').value=current===''?'':original;if(!current)original='';workingBase=original};
+ const filter=()=>{sel.replaceChildren();const q=$('searchNotes').value.trim().toLowerCase();let first='';
+ for(let i=0;i<rows.length;i++)if(rows[i].p.toLowerCase().includes(q)){if(!first)first=String(i);sel.add(new Option(rows[i].p,String(i)))}
+ sel.value=first;show()};
+ const leave=allowLocalChange;
+ sel.onchange=()=>{if(!leave()){sel.value=current;return}show()};
+ $('searchNotes').value='';let query='';
+ $('searchNotes').oninput=()=>{if(!leave()){$('searchNotes').value=query;return}query=$('searchNotes').value;filter()};
+ filter();
 }
-$('readLocal').onclick=()=>run(openLocal);
-$('saveLocal').onclick=()=>run(async()=>{
+$('readLocal').onclick=()=>run(async()=>{if(allowLocalChange())await openLocal()});
+$('saveLocal').onclick=()=>run(async()=>{if(!allowLocalChange())return;
  await requireNocket();
  if(!confirm('Save a private copy of your writing and planner data in this browser, replacing its last snapshot? Use a trusted device.'))return;
  await refresh();const rows=[];
@@ -423,14 +463,79 @@ $('saveCopy').onclick=()=>run(async()=>{
  const data=enc.encode($('copyText').value);
  if(!data.length||data.length>4096)throw Error('Use 1 to 4096 bytes for an editable note.');
  const dir='/Nocket/Notes',name='Revision-'+crypto.randomUUID()+'.md';
- await upload(dir,name,data);report('New note verified. The original is unchanged.');
+ await upload(dir,name,data);workingBase=$('copyText').value;report('New note verified. The original is unchanged.');
 });
-$('forgetLocal').onclick=()=>run(async()=>{
+$('forgetLocal').onclick=()=>run(async()=>{if(!allowLocalChange())return;
  if(!confirm('Remove this browser’s local Nocket snapshot? The reader stays unchanged.'))return;
  await archive('delete');$('localfiles').onchange=null;await openLocal();report('Local snapshot removed.');
 });
 
 let root='',nocket=false;
+const bookTimeout=()=>AbortSignal.timeout(900000);
+async function bookFolder(create){
+ if(!ready){$('pair').open=true;throw Error('Connect the X4 to manage books.')}
+ const folder=(await list('/')).find(f=>f.name.toLowerCase()==='books');
+ if(folder&&!folder.isDirectory)throw Error('A file named Books is blocking the folder.');
+ if(folder)return '/'+folder.name;
+ if(!create)return null;
+ await mkdir('/','Books');return '/Books';
+}
+async function shelf(){
+ const dir=await bookFolder(false),box=$('bookShelf');
+ const files=dir?(await list(dir)).filter(f=>!f.isDirectory&&/\.epub$/i.test(f.name)&&!/[\\/]/.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name)):[];
+ box.replaceChildren();
+ const heading=document.createElement('h2');heading.textContent='Books folder · '+files.length;box.append(heading);
+ for(const f of files){
+ const row=document.createElement('div'),label=document.createElement('span'),b=document.createElement('button');
+ row.className='item';label.textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';b.textContent='Get copy';
+ b.onclick=()=>run(async()=>{
+ report('Reading '+f.name+'…');
+ const res=await request('/download?path='+encodeURIComponent(dir+'/'+f.name),{signal:bookTimeout()});
+ const data=await res.blob();if(data.size!==Number(f.size))throw Error('Size changed. Refresh the list and try again.');
+ const a=document.createElement('a');a.textContent='Save EPUB';a.href=URL.createObjectURL(data);a.download=f.name;
+ row.append(a);b.hidden=true;bookLinks.push(a.href);report('Choose Save EPUB to keep a copy on this device.');
+ });
+ row.append(label,b);box.append(row);
+ }
+}
+let bookLinks=[];
+function clearBooks(){for(const link of bookLinks)URL.revokeObjectURL(link);bookLinks=[];$('bookShelf').replaceChildren()}
+$('getBooks').onclick=()=>run(async()=>{clearBooks();await shelf();report('Showing EPUBs directly in /Books. Use the X4 file manager for other folders.')});
+async function sendBook(file,dir,name){
+ const sig=new Uint8Array(await file.slice(0,4).arrayBuffer());
+ if(sig.join(',')!=='80,75,3,4')throw Error(name+' does not have an EPUB archive header.');
+ const body=new FormData();body.append('file',file,name);
+ await request('/upload?path='+encodeURIComponent(dir),{method:'POST',body,signal:bookTimeout()});
+ report('Verifying '+name+'…');
+ const response=await request('/download?path='+encodeURIComponent(dir+'/'+name),{signal:bookTimeout()});
+ const stream=response.body.getReader();let offset=0;
+ try{
+ for(;;){
+ const {done,value}=await stream.read();if(done)break;
+ const part=new Uint8Array(await file.slice(offset,offset+value.length).arrayBuffer());
+ if(part.length!==value.length||!part.every((v,i)=>v===value[i]))throw Error('Book verification failed. Check '+name+' on your X4.');
+ offset+=value.length;
+ }
+ if(offset!==file.size)throw Error('Incomplete transfer. Check '+name+' on your X4.');
+ }finally{await stream.cancel().catch(()=>{})}
+}
+$('putBooks').onclick=()=>run(async()=>{
+ const chosen=Array.from($('bookFiles').files);
+ if(!chosen.length)throw Error('Choose an EPUB first.');
+ const dir=await bookFolder(true),known=new Set((await list(dir)).map(f=>f.name.toLowerCase()));
+ let sent=0,skipped=[];
+ clearBooks();
+ for(const file of chosen){
+ const name=clean(file.name);
+ if(!/\.epub$/i.test(name))throw Error('Choose EPUB files only.');
+ if(known.has(name.toLowerCase())){skipped.push(name);continue}
+ report('Sending '+name+'…');
+ await sendBook(file,dir,name);known.add(name.toLowerCase());sent++;
+ }
+ $('bookFiles').value='';await shelf();
+ report('Verified '+sent+' book'+(sent===1?'':'s')+'.'+(skipped.length?' Existing names skipped — '+skipped.join(', '):''));
+});
+
 function reader(value){
  let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
  if(h==='crosspoint.local')return 'http://'+h;
@@ -440,14 +545,14 @@ function reader(value){
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
 function reset(){
- ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ clearBooks();$('pairLabel').textContent='Connect your X4 over Wi-Fi';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
- if(addr)$('direct').href=addr+'/plugin?name=pocketbeam&file=index.html';else $('direct').removeAttribute('href');
+ if(addr)$('direct').href=addr+'/files';else $('direct').removeAttribute('href');
  $('direct').style.opacity=addr?1:.45;report();sync()
 }
 $('ip').oninput=reset;
-$('pair').onsubmit=e=>{
+$('pairForm').onsubmit=e=>{
  e.preventDefault();if(busy)return;
  reset();root=reader($('ip').value);
  if(!root){$('hint').textContent='Enter a private IPv4 address or crosspoint.local.';return}
@@ -458,9 +563,10 @@ $('pair').onsubmit=e=>{
  if(info.firmwareFamily!=='crosspoint')throw Error('Wrong reader');
  nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
  $('hint').textContent='Leave File Transfer open until transfers finish.';
+ $('pairLabel').textContent='Connected · '+root.slice(7);$('pair').open=false;dismiss();
  try{localStorage.setItem('beam-reader',root.slice(7))}catch{}
  }catch(err){
- root='';$('connection').textContent='Offline editor';$('hint').textContent='Check the address, then try Open on X4. If asked, allow the browser to open the local HTTP page. Drafts stay in this tab.';return
+ root='';$('connection').textContent='Offline editor';$('hint').textContent='Check the address, then try X4 file manager. If asked, allow the browser to open the local HTTP page. Drafts stay in this tab.';return
  }
  if(mode===5)await refresh()
  })
@@ -487,7 +593,9 @@ $('googleView').onsubmit=e=>{
  $('calendarFrame').replaceChildren(frame);
  $('googlePanel').hidden=false;$('hideGoogle').hidden=false;
 };
-$('toPlan').onclick=()=>{if(!busy)tab(6)};
-$('calTop').onclick=()=>{if(!busy)tab(6)};
-tab(location.hash==='#calendar'?6:0);reset();
+$('toPlan').onclick=()=>{$('reference').open=false;$('whatPlan').focus()};
+function dismiss(){$('welcome').hidden=true;try{localStorage.setItem('nocket.intro','done')}catch{}}
+$('dismiss').onclick=dismiss;
+try{$('welcome').hidden=!!(localStorage.getItem('nocket.intro')||localStorage.getItem('beam-reader'))}catch{}
+tab(({'#books':8,'#sync':7,'#write':0,'#wallet':3,'#backup':5})[location.hash]??6);reset();
 </script></html>
