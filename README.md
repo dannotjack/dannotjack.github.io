@@ -21,6 +21,16 @@ The 0.13.0 trial targets existing Nocket 0.11 and 0.12 installations on CrossPoi
 - **Books** — Send DRM-free EPUBs, list the top level of /Books or save a copy back to the phone or computer. Existing filenames are skipped. Other folders are available through the file manager.
 - **Wallet** — Prepare static QR codes and monochrome images. Only pin a pass to the sleep screen if it is safe for others to see.
 
+## Weekly planning · companion 0.15
+
+Open Plan on your phone or computer. Load from X4 reads the last browser schedule, local day entries, dated reflections, open tasks and rhythm history. Use Sync copy works without connecting to the reader if this browser already holds a copy. Loading replaces weekly drafts after confirmation.
+
+Use the arrows to review a week at a time. The three shaded areas represent 10 am–1 pm, 1–4 pm and 4–7 pm. Choose a day to write an entry. Reflect on what to remember and release, then choose up to three priorities. Each week starts on Monday. On a week crossing New Year, select a day in the year you want before editing the year word.
+
+Save word and phrase checks the loaded originals and keeps previous wording in Nocket/Trash before replacing it. Blank fields leave existing text alone. Sending a weekly review creates a new Inbox note. Sending the schedule is a separate action. Review notes and print priorities never change task status.
+
+Print a Pocket Mod previews an eight-panel A4 sheet for the selected week and the next. Use landscape at 100%, no margins, headers or footers. Check overflow warnings before printing. The privacy option hides appointment titles. Priorities, rhythms, the year word and phrase remain visible. Journal entries and private review prompts stay off the sheet.
+
 ## Sync and Backup · companion 0.14
 
 **Sync** stores a temporary working copy in IndexedDB. It includes up to 40 recent or undated notes, recent journal entries, active tasks, rhythms and a rolling schedule from 14 days back through 28 days ahead. The copy is capped at 1 MiB of text and 500 files. A new sync replaces this copy after confirmation. Copies expire in 14 days and are removed when the site runs again. Earlier snapshots stay until you replace or clear them.
