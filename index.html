@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#192d2a;font:16px/1.45 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #d4dad3}strong{font-size:23px;letter-spacing:-1px}strong b{color:#00755f}#connection{font-size:14px;color:#006652}nav{margin:24px 0;gap:5px}button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;font-weight:600}button{border:0;background:#e5e9e2;padding:10px 15px;border-radius:9px}nav button{background:none}button[aria-pressed=true],.primary{background:#006754;color:white}button:disabled{opacity:.5;cursor:wait}section{background:white;border:1px solid #dde1d9;border-radius:18px;padding:24px;min-width:0}#compose{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}h1{font:normal 34px Georgia;margin:0 0 10px;letter-spacing:-1px}p,small{color:#51635f;margin:8px 0 16px}input,textarea{background:#f9faf7;border:1px solid #ccd4cb;border-radius:9px;padding:12px;width:100%;margin:8px 0 14px}textarea{resize:vertical;min-height:235px;line-height:1.55}label{font-size:14px;font-weight:600}aside{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}canvas{width:min(100%,296px);height:auto;display:block;border:10px solid #202c2b;border-radius:14px;box-shadow:0 12px 24px #28383118;background:white}#report{position:sticky;bottom:6px;border-radius:10px;background:#deeee6;padding:14px;overflow-wrap:anywhere;white-space:pre-line}#report.bad{background:#fbe3db;color:#7a2913}#report:empty,[hidden]{display:none!important}.item{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}#track{margin-top:12px;font-size:14px}a{color:#006754}footer{font-size:13px;margin-top:20px;color:#566}input[type=file]{font-size:14px}button:hover{filter:brightness(.94)}@media(max-width:700px){main{padding:14px}#compose{grid-template-columns:1fr}section{padding:16px}nav{margin:12px 0}nav button{padding:9px}aside{margin-top:10px}h1{font-size:29px}textarea{min-height:155px}header{padding-bottom:12px}}
 
 #pair{background:#e3eee7;margin-top:20px;padding:16px 20px;border-radius:14px}#pair p{margin:0 0 10px;font-size:14px}#ip{width:210px;margin:0;background:white;flex:1;min-width:135px}#pair a{font-size:14px}#connection{font-weight:600}#pair small{margin:9px 0 0;display:block}#report{z-index:2}button:disabled{cursor:default}header strong:after{content:'  /  not jack';font:14px system-ui;letter-spacing:0;color:#62756c}nav{margin:15px 0}canvas{width:min(100%,258px)}@media(max-width:700px){#pair{padding:13px}#pair a{display:block;width:100%}header strong:after{display:none}main{padding:12px}} 
-#calDates{margin:18px 0 0;align-items:center}#calDates label{flex:1 1 135px;min-width:0}#calDates input{min-width:0;max-width:100%}
+#calDates{margin:18px 0 0;align-items:center}#calDates label{flex:1 1 135px;min-width:0}#calDates .calCheck{flex:0 0 auto}#manual{margin:18px 0;padding:15px;background:#f1f4ec;border-radius:12px}#spanDates{margin-right:auto}#calDates input{min-width:0;max-width:100%}
 #calendar summary{cursor:pointer;color:#006754;font-weight:600}#calendar details{margin:13px 0}
 #calResults{margin:22px 0}#calCount{font:22px Georgia;margin-right:auto}
 #eventList{max-height:45vh;overflow:auto;margin-top:12px;border-block:1px solid #cdd6cc}
@@ -20,17 +20,17 @@
 #calendarFrame iframe{border:0;width:100%;height:clamp(365px,56vh,610px);border-radius:10px;background:white;margin:10px 0}
 #googlePanel p{font-size:14px}#googleView small{display:block}
 </style>
-<main><header><strong><b>◉</b> Pocket Beam</strong><a href="./install/" style="color:inherit;font-weight:600">Update X4 ↗</a><a href="#calendar" id=calTop>Sync calendar</a><span id=connection>Offline editor</span></header>
+<main><header><strong><b>◉</b> Pocket Beam</strong><a href="./install/" style="color:inherit;font-weight:600">Update X4 ↗</a><a href="#calendar" id=calTop>Plan by hand</a><span id=connection>Offline editor</span></header>
 <form id=googleView>
-<label for=calendarEmail>Check availability</label>
+<label for=calendarEmail>Google Calendar · View only</label>
 <div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="Your Google Calendar email" autocomplete=email autocapitalize=off spellcheck=false>
 <button class=primary>Show calendar</button><button id=hideGoogle type=button hidden>Close</button></div>
-<small>Uses Google’s existing browser session. Only Google controls which events are visible.</small>
+<small>Use your Google session for reference. Nocket cannot copy or change events in this view.</small>
 </form>
 <div id=googlePanel hidden>
 <div id=calendarFrame></div>
 <small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
-<p>This view is for checking availability. To copy events, <a href="#calendar" id=toImport>import a calendar export below</a>.</p>
+<p><a href="#calendar" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
 </div>
 <form id=pair>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
@@ -48,39 +48,25 @@
 <div class=line id=track><button id=prev aria-label="Previous page">‹</button><span id=counter></span><button id=next aria-label="Next page">›</button></div></aside></div>
 <section id=backup hidden><h1>Back up notes</h1><p>Save legacy notes, Nocket writing, planner files, journal history, favourites, notebook assignments, IDs, recovery files and My Clippings.txt. Back up the entire card separately for other content. Files on the X4 stay in place.</p><div class=line><button class=primary id=all>Prepare ZIP</button><button id=refresh>Refresh</button><a hidden id=zip>Save ZIP</a></div><div id=items></div></section>
 <section id=calendar hidden>
-<h1>Calendar</h1>
-<p>Review events before sending them to your X4.</p>
-<div id=gBox><strong>Google Calendar</strong>
-<p>14 days behind · today · 60 days ahead · Melbourne time</p>
-<a id=gOpen hidden target=_blank rel="noopener noreferrer">Choose calendars in Google ↗</a>
-<details id=gSettings><summary>Connect a private Google Apps Script</summary>
-<p><a href="/calendar/setup.html" target=_blank rel=noopener>One-time setup ↗</a> · Your link stays in this browser.</p>
-<label for=gUrl>Private web app URL</label><input type=url id=gUrl placeholder="https://script.google.com/macros/s/…/exec">
-<div class=line><button id=gSave>Save link</button><button id=gForget>Forget link</button></div></details>
-<p role=status id=gNotice></p></div>
-<div id=calSource>
-<label for=ics>Choose .ics files or a Google Calendar .zip</label>
-<input id=ics type=file multiple accept=".ics,.zip,text/calendar,application/zip">
-<details><summary>Where do I get a calendar file?</summary>
-<p><b>Google Calendar</b> · On a computer open <a href="https://calendar.google.com/calendar/u/0/r/settings/export" target=_blank rel="noopener noreferrer">Import &amp; export ↗</a>. Choose Export, then select the ZIP here. Refresh the export whenever your calendar changes.</p>
-<p><b>Mac</b> · In Calendar, select a calendar and choose File → Export → Export. Repeat for other calendars, then select the files together here.</p>
-<p><b>Android</b> · Choose a saved .ics file from Files. If your calendar app offers Export or Share as .ics, save it first. A new export is needed after events change.</p></details>
-</div>
-<div class=line id=calDates><label>From<input type=date id=calFrom required></label><label>Through<input type=date id=calTo required></label>
-<button id=previewCal>Preview events</button></div>
-<small id=zone></small>
-<div id=calResults hidden>
-<div class=line><strong id=calCount></strong><button id=selectAll>Select all</button><button id=selectNone>Clear selection</button></div>
-<div id=eventList></div>
-</div>
-<details id=manual><summary>Edit schedule or type appointments</summary>
-<p>One line per event. Use 24-hour time. Changing the selection above rebuilds this text.</p>
-<textarea aria-label="Appointments" id=rows placeholder="2026-12-18 10:00-11:30 Meeting&#10;2026-12-19 All day Retreat"></textarea></details>
-<label class=calCheck><input id=busyOnly type=checkbox>Send times only and show “Busy” on the X4</label>
-<button id=pushCal class=primary>Sync calendar to X4</button>
-<p id=calStatus role=status></p>
-<p><small>Each sync replaces the imported view. Include all calendars you want to keep visible. Earlier snapshots stay on the card, and local appointments stay separate. The X4 does not write back to your calendar.</small></p>
-<p><small>Processed locally with <a href="https://github.com/kewisch/ical.js/tree/v2.2.1">ical.js 2.2.1</a> · <a href="./ical-LICENSE.txt">MPL 2.0</a></small></p></section>
+<h1>Plan by hand</h1>
+<p>Look back two weeks. What’s worth remembering? Look ahead four weeks. What deserves your time?</p>
+<div class=line><strong id=spanDates></strong><button id=resumePlan>Load last plan from X4</button></div>
+<small>Load your previous browser plan before adding to it. Entries written directly on the X4 stay separate.</small>
+<form id=manual>
+<div class=line id=calDates><label>Date<input required type=date id=dayPlan></label>
+<label class=calCheck><input type=checkbox id=allDayPlan>All day</label>
+<label id=startLabel>From<input required type=time id=fromPlan></label>
+<label id=endLabel>Until<input required type=time id=toTime></label></div>
+<label for=whatPlan>Entry</label>
+<div class=line><input id=whatPlan required maxlength=46 placeholder="What do you want to make time for?" style="flex:1 1 240px;min-width:0;margin:0"><button>Add to plan</button></div>
+</form>
+<p role=status id=calStatus></p>
+<label for=rows>Your plan</label>
+<small>Edit or remove lines here. Use one line per entry and 24-hour times.</small>
+<textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
+<label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
+<button id=pushCal class=primary>Send plan to X4</button>
+<p><small>Sending replaces the browser plan on your reader. Earlier copies remain on the card. Drafts stay in this tab until you leave.</small></p></section>
 <section id=database hidden><h1>Manual sync</h1><p>Save your X4 writing, tasks, journal and planner in this browser. Anyone using this browser profile can open it. Browser data can be cleared, so keep a ZIP backup too.</p>
 <div class=line><button id=saveLocal class=primary>Copy X4 to browser</button><button id=readLocal>Open local copy</button><button id=forgetLocal>Forget local copy</button></div>
 <p id=savedAt></p><label for=localfiles>Saved text files</label><select id=localfiles style="width:100%;padding:10px;font:inherit;margin:10px 0"></select>
@@ -312,159 +298,79 @@ $('all').onclick=()=>run(async()=>{
 
 const planDir='/Nocket/Plan',pad=n=>String(n).padStart(2,'0');
 const ymd=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
-const hhmm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
-function calendarRows(ICAL,text,now=new Date(),start=dateAt(-14,now),end=dateAt(61,now)){
- if(!/^BEGIN:VCALENDAR/im.test(text))throw Error('Choose an iCalendar export.');
- const cal=new ICAL.Component(ICAL.parse(text)),rows=new Set(),local=Intl.DateTimeFormat().resolvedOptions().timeZone;
- for(const zone of cal.getAllSubcomponents('vtimezone'))ICAL.TimezoneService.register(zone);
-
- const parts=cal.getAllSubcomponents('vevent'),except=parts.filter(p=>p.hasProperty('recurrence-id'));
- let budget=60000;
- for(const p of parts){
-  if(p.hasProperty('recurrence-id')||p.getFirstPropertyValue('status')==='CANCELLED')continue;
-  const event=new ICAL.Event(p,{exceptions:except.filter(e=>e.getFirstPropertyValue('uid')===p.getFirstPropertyValue('uid'))});
-  for(const k of ['dtstart','dtend']){
-    const tz=p.getFirstProperty(k)?.getParameter('tzid');
-    if(tz&&tz!==local&&tz!=='UTC'&&!ICAL.TimezoneService.has(tz))throw Error('Missing time zone rules for '+tz+'. Export with time zones or UTC.');
-  }
-  const it=event.iterator();
-  for(let at;(at=it.next());){
-    if(--budget<0)throw Error('Calendar too large. Export a shorter date range.');
-    if(at.toJSDate()>=end)break;
-    const detail=event.getOccurrenceDetails(at),item=detail.item;
-    if(item.component.getFirstPropertyValue('status')==='CANCELLED')continue;
-    const a=detail.startDate.toJSDate(),b=detail.endDate.toJSDate();
-    if(b<=a)b.setMinutes(a.getMinutes()+1);
-    if(b<=start||a>=end)continue;
-    let name=String(item.summary||'Busy').replace(/\s+/g,' ').trim()||'Busy';
-    name=Array.from(name).slice(0,46).join('');
-    for(let d=new Date(Math.max(+start,+new Date(a.getFullYear(),a.getMonth(),a.getDate())));d<b&&d<end;d.setDate(d.getDate()+1)){
-      let next=new Date(d);next.setDate(d.getDate()+1);
-      let slot=detail.startDate.isDate?'All day':(a<=d?'00:00':hhmm(a))+'-'+(b>=next?'24:00':hhmm(b));
-      if(slot!=='All day'&&slot.slice(0,5)>=slot.slice(6)){
-       const minute=Number(slot.slice(0,2))*60+Number(slot.slice(3,5))+1;
-       slot=slot.slice(0,6)+pad(Math.floor(minute/60))+':'+pad(minute%60);
-      }
-      rows.add(ymd(d)+'\t'+slot+' '+name);
-      if(rows.size>950)throw Error('Too many appointments. Select a smaller calendar.');
-    }
-  }
- }
- return [...rows].sort();
-}
 let v10=false;
 async function requireNocket(){
  if(!ready||!v10)throw Error('Connect to Nocket 0.10 or newer with File Transfer.');
  if(new TextDecoder().decode(await pull('/Nocket/System/v1.ready'))!=='Nocket 1\n')throw Error('Complete Nocket setup on the reader first.');
 }
 const dateAt=(n,now=new Date())=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+n);
-$('calFrom').value=ymd(dateAt(-14));
-$('calTo').value=ymd(dateAt(60));
-$('zone').textContent='Times in '+Intl.DateTimeFormat().resolvedOptions().timeZone+'. Match this to your X4.';
+const dateInput=$('dayPlan');
+function refreshWindow(){
+ const now=new Date(),first=dateAt(-14,now),last=dateAt(28,now);
+ dateInput.min=ymd(first);dateInput.max=ymd(last);
+ const fmt=d=>d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+ $('spanDates').textContent=fmt(first)+' – '+fmt(last);
+}
+refreshWindow();
+dateInput.value=ymd(new Date());
+$('rows').placeholder=dateInput.value+' 10:00-11:00 Walk with a friend\n'+dateInput.value+' All day Retreat';
 function statusCal(text,bad=false){
  $('calStatus').textContent=text;
  $('calStatus').className=bad?'bad':'';
 }
-let sourceRows=[],modified=false,stale=false;
-function updateRows(){
- const chosen=sourceRows.filter(e=>e.box.checked);
- $('rows').value=chosen.map(e=>e.row).join('\n');
- $('calCount').textContent=chosen.length+' of '+sourceRows.length+' selected';
- modified=false;
-}
-function allowRebuild(){return !modified||confirm('Replace your typed schedule with the selected events?')}
-function showEvents(incoming){
- const rows=[...new Set(incoming)].sort((a,b)=>a.slice(0,10).localeCompare(b.slice(0,10))||Number(!a.includes('\tAll day '))-Number(!b.includes('\tAll day '))||a.localeCompare(b));
- if(rows.length>950)throw Error('More than 950 events. Choose a shorter range.');
- const list=$('eventList');list.replaceChildren();sourceRows=[];
- let last='';
- for(const row of rows){
-  const day=row.slice(0,10),slot=row.slice(11,row.startsWith('All day',11)?18:22);
-  if(day!==last){
-   const h=document.createElement('h3');h.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-   list.append(h);last=day;
-  }
-  const label=document.createElement('label'),box=document.createElement('input'),time=document.createElement('time'),name=document.createElement('span');
-  label.className='calCheck';box.type='checkbox';box.checked=true;time.textContent=slot;
-  name.textContent=row.slice(12+slot.length);
-  box.onchange=()=>{if(!allowRebuild()){box.checked=!box.checked;return}updateRows()};
-  label.append(box,time,name);list.append(label);sourceRows.push({row,box});
- }
- $('calResults').hidden=!rows.length;
- stale=false;updateRows();
- statusCal(rows.length?'Review the selection before syncing.':'No events in this range. The X4 is unchanged.');
-}
-for(const id of ['selectAll','selectNone'])$(id).onclick=()=>{
- if(!allowRebuild())return;
- sourceRows.forEach(e=>e.box.checked=id==='selectAll');updateRows();
+$('allDayPlan').onchange=()=>{
+ const all=$('allDayPlan').checked;
+ $('startLabel').hidden=$('endLabel').hidden=all;
+ $('fromPlan').required=$('toTime').required=!all;
 };
-$('rows').oninput=()=>{modified=true;stale=false;statusCal('The edited text will be sent.')};
-for(const id of ['ics','calFrom','calTo'])$(id).onchange=()=>{
- stale=true;$('calResults').hidden=true;statusCal('Preview the new selection before syncing.');
+const inWindow=d=>d>=dateInput.min&&d<=dateInput.max;
+$('manual').onsubmit=e=>{
+ e.preventDefault();if(busy)return;
+ refreshWindow();
+ const d=dateInput.value,a=$('fromPlan').value,b=$('toTime').value,title=$('whatPlan').value.trim().replace(/\s+/g,' ');
+ if(!inWindow(d)||!title)return statusCal('Choose a date in the planning window and enter a title.',true);
+ if(!$('allDayPlan').checked&&(!a||!b||a>=b))return statusCal('Choose an end time later on the same day.',true);
+ const row=d+' '+($('allDayPlan').checked?'All day':a+'-'+b)+' '+title;
+ const entries=$('rows').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ if(entries.includes(row))return statusCal('That entry is already in your plan.');
+ $('rows').value=[...entries,row].sort().join('\n');
+ $('whatPlan').value='';statusCal('Added to your draft.');
 };
-async function unpackCalendar(file,budget){
- if(!/\.zip$/i.test(file.name||'')){
-  budget.left-=file.size;
-  if(budget.left<0)throw Error('Choose fewer files.');
-  return [await file.text()];
- }
- if(!window.JSZip)await new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.onload=resolve;script.onerror=()=>reject(Error('ZIP reader unavailable. Choose the extracted .ics files.'));
-  script.src='./jszip.min.js';document.head.append(script);
- });
- const archive=await window.JSZip.loadAsync(await file.arrayBuffer());
- const items=Object.values(archive.files).filter(f=>!f.dir&&/\.ics$/i.test(f.name)&&!f.name.startsWith('__MACOSX/'));
- if(!items.length||items.length>128)throw Error('Choose a calendar ZIP containing 1 to 128 .ics files.');
- const out=[];
- for(const item of items){
-  const bytes=await new Promise((resolve,reject)=>{
-   const parts=[],stream=item.internalStream('uint8array');
-   stream.on('data',part=>{
-    budget.left-=part.length;
-    if(budget.left<0){stream.pause();reject(Error('Unpacked calendars exceed 16 MB. Choose individual .ics files.'));return}
-    parts.push(part);
-   });
-   stream.on('error',reject);stream.on('end',()=>resolve(new Blob(parts)));stream.resume();
-  });
-  out.push(await bytes.text());
- }
- return out;
+async function lastPlan(){
+ return (await list(planDir)).map(f=>f.name).filter(n=>/^Calendar-\d{13}\.tsv$/.test(n)).sort().pop();
 }
-async function previewFiles(){
- const files=Array.from($('ics').files);
- if(!files.length||files.reduce((n,f)=>n+f.size,0)>16000000)throw Error('Choose .ics or .zip files up to 16 MB in total.');
- if(!allowRebuild())return;
- stale=true;
- const start=new Date($('calFrom').value+'T00:00:00'),end=dateAt(1,new Date($('calTo').value+'T00:00:00'));
- if(!(start<end)||end-start>367*86400000)throw Error('Choose a valid range up to one year.');
- const ICAL=(await import('./ical.min.js')).default;
- let rows=[],budget={left:16000000};
- for(const file of files)for(const text of await unpackCalendar(file,budget)){
-  ICAL.TimezoneService.reset();
-  rows.push(...calendarRows(ICAL,text,new Date(),start,end));
- }
- showEvents(rows);
-}
-$('previewCal').onclick=()=>run(previewFiles);
+$('resumePlan').onclick=()=>run(async()=>{
+ await requireNocket();refreshWindow();
+ const name=await lastPlan();
+ if(!name)return statusCal('No previous browser plan found.');
+ const lines=new TextDecoder().decode(await pull(planDir+'/'+name)).split(/\r?\n/).filter(Boolean);
+ const keep=lines.filter(l=>inWindow(l.slice(0,10))).map(l=>l.replace('\t',' '));
+ if(!keep.length)return statusCal('No entries in this window. Your draft is unchanged.');
+ if($('rows').value.trim()&&!confirm('Replace this draft with the entries from your reader?'))return;
+ $('rows').value=keep.join('\n');statusCal('Loaded '+keep.length+' entries in this window. '+(lines.length-keep.length)+' outside it.');
+});
+$('rows').oninput=()=>statusCal('');
 $('pushCal').onclick=()=>run(async()=>{
- if(stale)throw Error('Preview the changed files or dates first.');
+ refreshWindow();
+ if($('whatPlan').value.trim())throw Error('Add the unfinished entry to your plan first.');
  await requireNocket();
  const lines=$('rows').value.trim().split(/\r?\n/).filter(l=>l.trim()).map(l=>{
  const m=l.trim().match(/^(\d{4}-\d\d-\d\d)\s+(All day|(?:[01]\d|2[0-3]):[0-5]\d-(?:(?:[01]\d|2[0-3]):[0-5]\d|24:00))\s+(.+)$/);
  if(!m||ymd(new Date(m[1]+'T12:00:00'))!==m[1]||m[2]!=='All day'&&m[2].slice(0,5)>=m[2].slice(6)||enc.encode(l).length>215)throw Error('Check this appointment and its time range — '+l.slice(0,65));
  return m[1]+'\t'+m[2]+' '+($('busyOnly').checked?'Busy':m[3].replace(/\s+/g,' '));
  });
- if(!lines.length&&!(typeof googleEmpty!=='undefined'&&googleEmpty&&confirm('This Google preview is empty. Clear the imported schedule on the reader?')))throw Error('Add an appointment first.');
+ if(!lines.length)throw Error('Add an entry first.');
+ if(lines.length>950)throw Error('Use fewer than 951 entries.');
+ if(lines.some(l=>!inWindow(l.slice(0,10))))throw Error('Keep entries within the dates shown above.');
  const data=enc.encode([...new Set(lines)].sort().join('\n')+'\n');
  if(data.length>131072)throw Error('Calendar exceeds 128 KiB.');
- const existing=(await list(planDir)).map(f=>f.name).filter(n=>/^Calendar-\d{13}\.tsv$/.test(n)).sort().pop();
+ const existing=await lastPlan();
  if(existing){
  const prev=await pull(planDir+'/'+existing);
  if(prev.length===data.length&&prev.every((x,i)=>x===data[i])){statusCal('Calendar already matches.');return}
  }
  const detail=$('busyOnly').checked?'times only':'times and titles';
- if(!confirm('Send '+new Set(lines).size+' calendar rows ('+detail+') to '+root+'? This replaces the imported view. Earlier snapshots stay on the card. Local entries stay separate.')){statusCal('Sync cancelled.');return}
+ if(!confirm('Send '+new Set(lines).size+' calendar rows ('+detail+') to '+root+'? This replaces the entire browser plan, including dates outside this window. Earlier snapshots stay on the card. Local entries stay separate.')){statusCal('Sync cancelled.');return}
  const name='Calendar-'+Math.max(Date.now(),existing?Number(existing.slice(9,22))+1:0)+'.tsv';
  const tmp=name+'.'+crypto.randomUUID().slice(0,8)+'.part';
  await upload(planDir,tmp,data);
@@ -571,8 +477,9 @@ $('googleView').onsubmit=e=>{
  e.preventDefault();if(busy)return;
  const email=$('calendarEmail').value.trim();
  if(!email||!$('calendarEmail').checkValidity())return;
+ refreshWindow();
  const options=new URLSearchParams({src:email,ctz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Melbourne',
- wkst:'2',mode:window.innerWidth<660?'AGENDA':'WEEK',showPrint:'0',showCalendars:'0',showTitle:'0',bgcolor:'#ffffff',color:'#006754'});
+ dates:dateInput.min.replaceAll('-','')+'/'+ymd(dateAt(29)).replaceAll('-',''),wkst:'2',mode:'AGENDA',showPrint:'0',showCalendars:'0',showTitle:'0',bgcolor:'#ffffff',color:'#006754'});
  const frame=document.createElement('iframe');
  frame.title='Google Calendar availability';
  frame.referrerPolicy='no-referrer';
@@ -580,41 +487,7 @@ $('googleView').onsubmit=e=>{
  $('calendarFrame').replaceChildren(frame);
  $('googlePanel').hidden=false;$('hideGoogle').hidden=false;
 };
-$('toImport').onclick=()=>{if(!busy)tab(6)};
+$('toPlan').onclick=()=>{if(!busy)tab(6)};
 $('calTop').onclick=()=>{if(!busy)tab(6)};
 tab(location.hash==='#calendar'?6:0);reset();
-</script><script>
-let googleEmpty=false;
-(()=>{
- const valid=u=>typeof u==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,250}\/exec$/.test(u);
- const note=m=>$('gNotice').textContent=m;
- function link(u){
-  const ok=valid(u);
-  $('gUrl').value=ok?u:'';
-  $('gOpen').hidden=!ok;$('gOpen').href=ok?u:'#calendar';
-  $('gSettings').open=!ok;$('gForget').hidden=!ok;
-  try{if(ok)localStorage.setItem('nocket.gas',u);else localStorage.removeItem('nocket.gas')}catch{}
- }
- try{link(localStorage.getItem('nocket.gas'))}catch{link('')}
- $('gSave').onclick=()=>{const u=$('gUrl').value.trim();if(!valid(u))return note('Use the web app URL ending in /exec.');link(u);note('Open Google above to choose calendars.')};
- $('gForget').onclick=()=>{link('');note('Link forgotten on this browser.')};
- const match=location.hash.match(/^#receive=([a-f0-9-]{36})$/);
- if(!match)return;
- tab(6);note('Waiting for Google Calendar… If nothing arrives, return to Google and copy the schedule.');
- function receive(e){
-  if(!window.opener||e.source!==window.opener||!/^https:\/\/(?:script\.google\.com|(?:[a-z0-9-]+-)?script\.googleusercontent\.com)$/.test(e.origin)||e.data?.key!==match[1])return;
-  const d=e.data.schedule,date=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
-  if(!d||!date(d.from)||!date(d.through)||!Array.isArray(d.rows)||d.rows.length>950||!d.rows.every(r=>typeof r==='string'&&r.length<=215&&/^\d{4}-\d\d-\d\d\t(All day|\d\d:\d\d-\d\d:\d\d) [^\r\n\t]+$/.test(r)&&r.slice(0,10)>=d.from&&r.slice(0,10)<=d.through))return note('Invalid schedule. No changes made.');
-  window.removeEventListener('message',receive);
-  if(!allowRebuild())return;
-  if(valid(d.url))link(d.url);
-  $('calFrom').value=d.from;$('calTo').value=d.through;
-  showEvents(d.rows);googleEmpty=!d.rows.length;
-  $('calSource').hidden=true;$('calDates').hidden=true;$('zone').hidden=true;
-  note('Google Calendar · '+d.from+' through '+d.through+' · Melbourne time. '+(googleEmpty?'No events. Sync only to clear the imported view.':'Review below, then connect to the X4.'));
-  history.replaceState(null,'','#calendar');
-  e.source.postMessage('received:'+match[1],e.origin);
- }
- window.addEventListener('message',receive);
-})();
 </script></html>
