@@ -91,15 +91,154 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 @media(max-width:480px){#weekNav button{padding:8px}#weekRange{font-size:17px}#weekGrid{gap:3px}#weekGrid button{font-size:10px}#weekGrid b{font-size:19px}#ritual .line button{font-size:14px}}
 @page{size:A4 landscape;margin:0}
 @media print{body{margin:0;padding:0;background:white}body>*{display:none!important}body.paperReady #printSheet{display:block!important;width:297mm;height:210mm;overflow:hidden}#printSheet svg{width:297mm;height:210mm;display:block}}
+@media screen{
+:root{--ink:#262926;--red:#ad402b;--paper:#f9f8f3;--line:#dcdcd3;--dim:#666960;--serif:Georgia,"Times New Roman",serif}
+body{color:var(--ink);background:var(--paper);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+main{max-width:1160px;padding:0 5% 28px;margin:auto}
+header{display:flex;flex-wrap:nowrap;gap:24px;align-items:center;border-bottom:1px solid var(--line);height:90px;padding:0;position:relative;z-index:4}
+.brand{font:normal 32px/1 var(--serif);display:flex;align-items:center;gap:12px;letter-spacing:-1.5px}
+button,a,summary{font-weight:500;transition:background-color .15s,color .15s}
+a{color:var(--red)}
+button{font-size:14px;background:#edede6;border-radius:6px;color:var(--ink);padding:10px 15px}
+button:hover{background:#e5e4dc;filter:none}
+.primary,button[aria-pressed=true]{color:white;background:var(--ink)}
+.primary:hover{background:#46493f}
+button:disabled{cursor:default}
+input,textarea,select{background:#fffefa;color:var(--ink);border:1px solid var(--line);border-radius:5px;font-size:16px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--red)}
+section,#backup,#database,#books{background:none;border:0;border-radius:0;padding:0;min-width:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.2}
+h1{font-size:44px;letter-spacing:-1.5px}h2{font-size:29px;letter-spacing:-.85px;margin:0}h3{font-size:23px;margin:0}
+p,small{color:var(--dim)}small{font-size:13px}
+#tabs,#tools{display:flex;align-items:stretch;margin:0;gap:clamp(12px,2.4vw,35px)}
+#tabs{height:100%}
+#tabs button,#tools button{background:transparent;color:var(--dim);font-size:14px;border-radius:0;position:relative;padding:0}
+#tabs button:hover,#tools button:hover,#tabs button[aria-pressed=true],#tools button[aria-pressed=true]{color:var(--ink)}
+#tabs button[aria-pressed=true]:after,#tools button[aria-pressed=true]:after{content:'';position:absolute;height:2px;background:var(--red);bottom:-1px;left:0;right:0}
+#tools{margin:30px 0;height:38px}
+#pair,#pair[open]{padding:0;margin:0;background:none}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+#pair summary,#pair[open] summary{display:flex;align-items:center;color:var(--ink);gap:7px;font-size:13px;border:1px solid #c8c9bf;margin:0;padding:9px 13px;border-radius:6px;white-space:nowrap}
+#pair summary:hover{background:#eeede7}
+#pair summary svg{width:17px;height:17px}
+#pairForm{position:absolute;right:0;top:calc(100% - 8px);width:min(420px,100%);background:#fffefa;border:1px solid var(--line);border-radius:8px;padding:22px;box-shadow:0 12px 32px #2221}
+#connection{margin:0 0 12px;display:block;color:var(--ink)}
+#due{margin-top:18px}
+#season{position:relative;isolation:isolate;padding:56px 0 45px;overflow:hidden}
+#sumi{position:absolute;top:2%;right:-1%;width:71%;height:98%;max-width:none;max-height:none;z-index:-1;border:none;border-radius:0;box-shadow:none;background:transparent;mask-image:linear-gradient(90deg,transparent 0%,black 32%,black 97%,transparent 100%),linear-gradient(0deg,transparent 0%,black 19%);mask-composite:intersect}
+#eyebrow{font-size:11px;font-weight:650;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+#monthTitle{font-size:clamp(44px,5vw,64px);line-height:1.08;letter-spacing:-.045em;margin:10px 0 21px}
+#weekNav{display:flex;gap:12px;align-items:center;margin:0}
+#weekRange{margin:0;letter-spacing:0;font:500 15px system-ui}
+#weekNav button{width:33px;height:33px;padding:0;line-height:1;border:1px solid #d7d6cb;color:var(--ink);background:transparent;font:22px/1 Georgia;border-radius:50%}
+#weekNav #weekNow{border:0;width:auto;font:500 13px system-ui;color:var(--dim);padding:0 6px;border-radius:4px}
+#weekNav button:hover{background:#eae9e1}
+#weekGrid{margin:0;gap:0;border-block:1px solid #cfcfc4;padding:21px 0}
+#weekGrid button,#weekGrid button[aria-pressed=true]{padding:0;letter-spacing:.13em;text-transform:uppercase;font-size:11px;border:none;border-radius:0;background:none;color:var(--dim)}
+#weekGrid button+button{border-left:1px solid var(--line)}
+#weekGrid b{display:grid;place-items:center;border-radius:50%;width:46px;height:46px;font:28px/1 var(--serif);color:var(--ink);letter-spacing:-1px;margin:6px auto 11px;padding-bottom:2px}
+#weekGrid button.today b{text-decoration:none;color:var(--red)}
+#weekGrid button:hover b{background:#e7e6de}
+#weekGrid button[aria-pressed=true] b{background:var(--red);color:white}
+#weekGrid button[aria-pressed=true]{color:var(--red)}
+#weekGrid i,.legend i{display:flex;max-width:60px;width:56%;height:4px;margin:auto;background:#e4e3da;border-radius:2px}
+#weekGrid .on{background:#646f62}
+#desk{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:8%;margin-top:48px}
+.journal,.side{min-width:0}
+.sectionTitle,.side>h2{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:18px}
+#calendar #addEntry{width:auto;flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:14px;height:40px;padding:0 15px}
+#addEntry span{font-size:18px}
+#agendaList{border-top:1px solid var(--line)}
+.ledger{display:grid;grid-template-columns:86px 1fr 20px;align-items:center;gap:10px;width:100%;background:transparent;text-align:left;border-bottom:1px solid var(--line);border-radius:0;min-height:54px;padding:10px 5px 10px 0;line-height:1.7}
+.ledger:hover,#ritual summary:hover{background:#efeee7}
+.ledger span:first-child{font-size:13px;color:var(--dim);display:flex;align-items:center;flex-direction:row-reverse;gap:12px;justify-content:end}
+.ledger span:first-child b{font:20px/1 var(--serif);width:26px;text-align:center;color:var(--ink)}
+.ledger span:nth-child(2){white-space:pre-line;overflow-wrap:anywhere}
+.ledger span:last-child{font:19px/1 system-ui;color:#88897f}
+.ledger.today span:first-child,.ledger.today span:first-child b,.ledger:hover span:last-child{color:var(--red)}
+.ledger.outside{opacity:.46;cursor:default}
+.legend{margin:15px 0 23px;font-size:12px;color:var(--dim)}
+.legend i{width:20px;display:inline-block;vertical-align:middle;margin-right:6px;background:#6b746a}
+#ritual details{border-radius:0;border-top:1px solid var(--line);margin:0;padding:0}
+#ritual summary,#backup summary,#database summary{font:500 15px/1.4 system-ui;display:flex;align-items:center;gap:14px;color:var(--ink);min-height:56px;padding:10px 0}
+#ritual summary svg{flex-shrink:0;color:#62685d}
+#ritual summary:after,#backup summary:after,#database summary:after{content:'';margin-left:auto;margin-right:6px;width:7px;height:7px;transform:rotate(45deg);border:solid #818273;border-width:0 1.3px 1.3px 0}
+#ritual details[open]>summary:after,#backup details[open]>summary:after,#database details[open]>summary:after{transform:rotate(225deg)}
+#ritual details[open]{padding-bottom:16px}
+#ritual details[open] summary{margin-bottom:4px;color:var(--red)}
+#ritual .line label{flex-basis:100%}
+#ritual input,#ritual textarea{font-size:16px}
+#ritual small{font-size:13px;color:var(--dim)}
+#ritual .calCheck input{margin:0}
+#ritualStatus:empty,#calStatus:empty{display:none}
+#ritualStatus:not(:empty),#calStatus:not(:empty),#report:not(:empty){background:#e9ebe2;color:var(--ink);border-radius:6px;padding:12px 16px}
+#ritualStatus.bad,#calStatus.bad,#report.bad{color:#872617;background:#f8eae5}
+.exchange{border-top:1px solid var(--line);padding-top:27px;margin-top:4px}
+.exchange h3{margin-bottom:16px}
+.exchange button,#googleView button{font-size:13px;padding:11px 13px}
+.exchange .line button{flex:auto}
+.exchange #pushCal{width:100%}
+#entryBox{padding:18px 0;border-top:1px solid var(--line)}
+#entryBox .sectionTitle{margin-bottom:0}
+#hideEntry{font-size:20px;background:transparent}
+#manual{background:#efeee7;margin:14px 0 0;padding:18px;border-radius:6px}
+#calDates,#calDates:has(#allDayPlan:checked){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#calDates>label:first-child{grid-column:1/-1;grid-row:1;padding-right:94px}
+#calDates .calCheck{grid-column:2;grid-row:1;justify-self:end}
+#calDates input:not([type=checkbox]){padding-inline:6px}
+#entryRow{grid-template-columns:minmax(0,1fr)}
+#entryRow button{background:var(--ink);color:white}
+#tools:empty{display:none}
+#books,#backup,#database{max-width:730px;margin:58px auto 0}
+#books h1,#backup h1,#database h1,#compose h1{margin-bottom:20px}
+#books p,#backup p,#database p{max-width:65ch;line-height:1.7}
+#backup .line,#database .line{margin:24px 0}
+#database details,#backup details{background:none;border-block:1px solid var(--line);padding:0;border-radius:0}
+#compose{margin:40px 0;gap:9%}#screen{max-width:260px;box-shadow:none}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px 0;border-top:1px solid var(--line);margin-top:70px;font-size:12px;color:var(--dim)}
+footer a{color:var(--ink)}#welcome{font-size:13px;color:var(--dim);margin:0;border-top:none}
+@media(max-width:950px){main{padding-inline:4%}#desk{grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);gap:5%}#sumi{width:65%;height:83%;top:12%}}
+@media(max-width:780px){
+header{height:auto;display:grid;grid-template-columns:1fr auto;gap:0;padding-top:18px}
+#tabs{grid-column:1/-1;grid-row:2;display:flex;gap:0;justify-content:space-between;height:49px;margin-top:8px}
+#pair{grid-column:2;grid-row:1}#pairForm{top:64px;z-index:5}
+#desk{display:block;margin-top:30px}.side{margin-top:36px}
+#season{padding:38px 0 32px}
+#sumi{top:18%;width:60%;height:78%}
+#manual{padding:14px}
+#compose{gap:26px}
+}
+@media(max-width:560px){
+main{padding:0 18px 24px}.brand{font-size:27px;gap:8px}.brand svg{width:24px}
+#monthTitle{font-size:clamp(29px,8.6vw,42px);margin:10px 0 22px}
+#sumi{height:70%;width:80%;right:-23%;top:4%;mask-image:linear-gradient(90deg,transparent 5%,black 48%),linear-gradient(0deg,transparent 0%,black 33%);mask-composite:intersect}
+#weekRange{font-size:14px}#weekNav{gap:8px}#weekNav button{background:var(--paper)}
+#weekGrid{padding:14px 0}#weekGrid b{font-size:22px;letter-spacing:-.5px;width:34px;height:34px;margin:5px auto 8px}
+#weekGrid button{letter-spacing:.06em;font-size:10px}
+h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
+#addEntry{padding:0 11px;font-size:13px}
+#books,#backup,#database,#compose{margin-top:30px}
+#tabs button{font-size:13px}
+#manual{padding:12px}
+.ledger{min-height:49px;grid-template-columns:71px 1fr 16px;gap:5px}
+.legend{font-size:11px}footer{margin-top:40px}
+}
+@media(max-width:354px){
+#calDates,#calDates:has(#allDayPlan:checked){grid-template-columns:minmax(0,1fr)}
+#calDates>label:first-child{padding-right:0}
+#calDates .calCheck{grid-column:1;grid-row:2;justify-self:start;height:38px}
+#weekNav{gap:5px}#weekGrid b{width:30px;height:30px}
+}
+}
 </style>
-<main><header><strong>Nocket</strong><span id=connection>Offline editor</span><a href="./install/">Install &amp; update ↗</a></header>
-<aside id=welcome hidden><div><b>First time with Nocket?</b><br>The current trial upgrades Nocket 0.11 or 0.12 on an original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
-<details id=pair><summary id=pairLabel>Connect your X4 over Wi-Fi</summary><form id=pairForm>
+<main><header><div class=brand><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><rect width="30" height="32" rx="3" fill="#b84329"/><path d="M6 24V8L23 24V8M11 23V18M18 9V14" fill="none" stroke="#fffaf1" stroke-width="2.5" stroke-linejoin="round"/></svg>Nocket</div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
 <div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
 <button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
 <small id=hint>Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
-<nav id=tabs aria-label="Companion"></nav><div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
+</header><div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
 <section id=books hidden><h1>Books</h1>
 <p>Choose DRM-free EPUBs on your phone or computer. Keep File Transfer open and this screen awake until verification finishes.</p>
 <label for=bookFiles>EPUB files</label><input id=bookFiles type=file multiple accept=".epub,application/epub+zip">
@@ -132,47 +271,16 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <button id=restore>Check restore</button><p id=restoreInfo role=status></p></details>
 <button id=goSync>Return to Sync</button></section>
 <section id=calendar hidden>
-<h1>Plan by hand</h1>
-<p>Look back two weeks. What’s worth remembering? Look ahead four weeks. What deserves your time?</p>
 <div id=ritual>
-<div class=line id=weekNav><button id=weekPrev aria-label="Previous week">‹</button><strong id=weekRange></strong><button id=weekNext aria-label="Next week">›</button><button id=weekNow>This week</button></div>
-<div id=weekGrid></div>
-<small>Choose a date to write an entry. Shading shows 10–1, 1–4 and 4–7.</small>
-<div id=agendaList></div>
-<div class=line><button id=loadWeek>Load from X4</button><button id=fromCache>Use Sync copy</button></div>
-<small id=weekSource>Bring in your last schedule, reflections, active tasks and rhythms. Drafts stay in this tab.</small>
-<details id=review><summary>Look back · Reflections and rhythms</summary>
-<div id=haikuList></div><div id=habitsGrid></div>
-<label for=grateful>What am I grateful for?</label><textarea id=grateful rows=2 maxlength=500></textarea>
-<label for=release>What can I let go of?</label><textarea id=release rows=2 maxlength=500></textarea></details>
-<details id=intentions><summary>Look ahead · Choose three priorities</summary>
-<div class=line><label><span id=yearCaption>Word of the year</span><input id=wordYear maxlength=28></label><label>Phrase of the week<input id=phraseWeek maxlength=80></label></div>
-<button id=setHeadings>Save word and phrase to X4</button><small>Load from X4 first. Blank fields leave the reader unchanged.</small>
-<div id=taskList></div>
-<label for=priority1>Three things worth making time for</label>
-<input id=priority1 aria-label="First priority" maxlength=80 placeholder="1"><input id=priority2 aria-label="Second priority" maxlength=80 placeholder="2"><input id=priority3 aria-label="Third priority" maxlength=80 placeholder="3">
-<button id=saveWeek>Send weekly review as a note</button>
-<small>Includes both reflections and your priorities. Leaves task status unchanged.</small></details>
-<details id=paperPanel><summary>Print a Pocket Mod</summary>
-<p>Selected week and the following week · A4 landscape · 100% scale · margins and headers off.</p>
-<label class=calCheck><input type=checkbox id=privatePaper>Replace appointment titles with “Busy”</label>
-<div id=paperPreview></div><p id=printWarnings></p><button id=printPocket>Print or save PDF</button>
-<small>The review and journal stay off paper. Your word, phrase, priorities and rhythms appear on the sheet.</small></details>
-<p role=status id=ritualStatus></p>
-</div>
-<details id=reference><summary>View Google Calendar</summary><form id=googleView>
-<label for=calendarEmail>Google Calendar · View only</label>
-<div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="Your Google Calendar email" autocomplete=email autocapitalize=off spellcheck=false>
-<button class=primary>Show calendar</button><button id=hideGoogle type=button hidden>Close</button></div>
-<small>Use your Google session for reference. Nocket cannot copy or change events in this view.</small>
-</form>
-<div id=googlePanel hidden>
-<div id=calendarFrame></div>
-<small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
-<p><a href="#manual" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
-</div>
-</details><h2 id=entryTitle>Add an entry</h2><small id=spanDates></small>
-<small>Only the browser schedule below is replaced when you send. X4 entries stay separate.</small>
+<div id=season><canvas id=sumi width=1800 height=520 aria-hidden=true></canvas>
+<div id=eyebrow>Weekly planner</div>
+<h1 id=monthTitle></h1>
+<div id=weekNav><button id=weekPrev aria-label="Previous week">‹</button><strong id=weekRange></strong><button id=weekNext aria-label="Next week">›</button><button id=weekNow>This week</button></div></div>
+<div id=weekGrid aria-label="Select a day"></div>
+<div id=desk><div class=journal>
+<div class=sectionTitle><h2>Weekly plan</h2><button id=addEntry class=primary><span>＋</span> Add entry</button></div>
+<div id=entryBox hidden><div class=sectionTitle><h3 id=entryTitle>New entry</h3><button id=hideEntry aria-label="Close entry">×</button></div><small id=spanDates></small>
+
 <button id=resumePlan hidden>Load schedule</button><form id=manual>
 <div id=calDates><label>Date<input required type=date id=dayPlan></label>
 <label class=calCheck><input type=checkbox id=allDayPlan>All day</label>
@@ -181,13 +289,48 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <label for=whatPlan>Entry</label>
 <div id=entryRow><input id=whatPlan required maxlength=46 placeholder="What’s planned?"><button>Add to plan</button></div>
 </form>
-<p role=status id=calStatus></p>
-<label for=rows>Browser schedule</label>
+</div>
+<p role=status id=calStatus></p><div id=agendaList></div>
+<div class=legend><i></i> Time blocks &nbsp; 10 am – 1 pm &nbsp; / &nbsp; 1 – 4 pm &nbsp; / &nbsp; 4 – 7 pm</div>
+<details id=editPlan><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H20M4 12H20M4 18H20M9 4V8M15 10V14M9 16V20"/></svg>Edit schedule</summary><label for=rows>Browser schedule</label>
 <small>Edit or remove lines here. Use one line per entry and 24-hour times.</small>
 <textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
 <label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
+</details></div>
+<div class=side><h2>Weekly practice</h2><details id=review><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Reflect &amp; review</summary>
+<div id=haikuList></div><div id=habitsGrid></div>
+<label for=grateful>What am I grateful for?</label><textarea id=grateful rows=2 maxlength=500></textarea>
+<label for=release>What can I let go of?</label><textarea id=release rows=2 maxlength=500></textarea></details>
+<details id=intentions><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V10M12 15C6 15 3 12 3 7C8 7 12 10 12 15ZM12 11C12 5 16 2 21 2C21 8 17 11 12 11Z"/></svg>Set intentions</summary>
+<div class=line><label><span id=yearCaption>Word of the year</span><input id=wordYear maxlength=28></label><label>Phrase of the week<input id=phraseWeek maxlength=80></label></div>
+<button id=setHeadings>Save word and phrase to X4</button><small>Load from X4 first. Blank fields leave the reader unchanged.</small>
+<div id=taskList></div>
+<label for=priority1>Three things worth making time for</label>
+<input id=priority1 aria-label="First priority" maxlength=80 placeholder="1"><input id=priority2 aria-label="Second priority" maxlength=80 placeholder="2"><input id=priority3 aria-label="Third priority" maxlength=80 placeholder="3">
+<button id=saveWeek>Send weekly review as a note</button>
+<small>Includes both reflections and your priorities. Leaves task status unchanged.</small></details>
+<details id=reference><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20V21H4ZM4 9H20M8 2V6M16 2V6M8 13H10M14 13H16M8 17H10"/></svg>Google Calendar</summary><form id=googleView>
+<label for=calendarEmail>Google Calendar · View only</label>
+<div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="Your Google Calendar email" autocomplete=email autocapitalize=off spellcheck=false>
+<button class=primary>Show calendar</button><button id=hideGoogle type=button hidden>Close</button></div>
+<small>Use your Google session for reference. Nocket cannot copy or change events in this view.</small>
+</form>
+<div id=googlePanel hidden>
+<div id=calendarFrame></div>
+<small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
+<p><a href="#entryBox" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
+</div>
+</details><details id=paperPanel><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6ZM17 11H18"/></svg>Print Pocket Mod</summary>
+<p>Selected week and the following week · A4 landscape · 100% scale · margins and headers off.</p>
+<label class=calCheck><input type=checkbox id=privatePaper>Replace appointment titles with “Busy”</label>
+<div id=paperPreview></div><p id=printWarnings></p><button id=printPocket>Print or save PDF</button>
+<small>The review and journal stay off paper. Your word, phrase, priorities and rhythms appear on the sheet.</small></details>
+<p role=status id=ritualStatus></p>
+<div class=exchange><h3>On your X4</h3><div class=line><button id=loadWeek>Load from X4</button><button id=fromCache>Use Sync copy</button></div>
+<small id=weekSource>Load your schedule, journal and rhythms.</small>
 <button id=pushCal class=primary>Send plan to X4</button>
-<p><small>Sending replaces the browser plan on your reader. Earlier copies remain on the card. Drafts stay in this tab until you leave.</small></p></section>
+<p><small>Sending replaces the browser plan only. Reader entries stay separate.</small></p></div></div></div></div>
+</section>
 <section id=database hidden><h1>Sync</h1>
 <p>Take a temporary copy of recent writing, active tasks, rhythms and the plan from two weeks ago through four weeks ahead. The X4 keeps the originals.</p>
 <small>Up to 40 recent or undated notes and 1 MiB of text per browser. Expires after 14 days and is cleared when Nocket next runs. Anyone using this browser profile can read it. Drafts stay in this tab.</small>
@@ -199,7 +342,8 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <p>Revisions go to the Inbox as new notes. The original stays intact. This browser and other devices keep separate copies.</p>
 <button id=saveCopy>Send as new note</button></section>
 <p id=report role=status></p>
-<footer>Nocket Companion 0.15.1 · Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main><div id=printSheet></div>
+<footer><span>Nocket &nbsp; / &nbsp; 0.15.2</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>First time with Nocket?</b><br>The current trial upgrades Nocket 0.11 or 0.12 on an original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+</main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
@@ -590,7 +734,7 @@ $('manual').onsubmit=e=>{
  const entries=$('rows').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
  if(entries.includes(row))return statusCal('That entry is already in your plan.');
  $('rows').value=[...entries,row].sort().join('\n');
- $('whatPlan').value='';statusCal('Added to your draft.');if(typeof showWeek==='function')showWeek();
+ $('whatPlan').value='';statusCal('Added to your draft.');if(typeof showWeek==='function'){showWeek();$('entryBox').hidden=true;$('addEntry').focus()}
 };
 let loadedPlan=null;
 async function lastPlan(){
@@ -880,6 +1024,11 @@ function piece(tag,s){const e=document.createElement(tag);e.textContent=s;return
 function showWeek(){
  if(!focusWeek)return;
  const {days,rhythms,tasks}=weeklyModel(),today=ymd(new Date());
+ const monthDate=new Date(wk(3)+'T12:00:00');
+ const thurs=new Date(Date.UTC(monthDate.getFullYear(),monthDate.getMonth(),monthDate.getDate()));
+ const weekNo=1+Math.floor((thurs-Date.UTC(thurs.getUTCFullYear(),0,1))/604800000);
+ $('eyebrow').textContent='Week '+pad(weekNo);
+ $('monthTitle').textContent=fmtDay(wk(3),{month:'long',year:'numeric'});
  $('weekRange').textContent=fmtDay(wk(0))+' – '+fmtDay(wk(6));
  $('weekPrev').hidden=wk(0)<=dateInput.min;$('weekNext').hidden=wk(6)>=dateInput.max;
  for(const id of ['weekGrid','agendaList','haikuList','habitsGrid'])$(id).replaceChildren();
@@ -892,15 +1041,17 @@ function showWeek(){
  if(!inWindow(k))button.style.opacity='.4';
  for(const filled of slots){const part=piece('em','');if(filled)part.className='on';bar.append(part)}
  button.append(piece('b',Number(k.slice(8))),bar);
- button.onclick=()=>{if(busy||!inWindow(k))return;chooseWeek(k);$('whatPlan').focus()};
+ button.onclick=()=>openEntry(k);
  $('weekGrid').append(button);
- for(const [id,data] of [['agendaList',events.join('\n')],['haikuList',poem]]){
- if(!data)continue;
- const row=piece('p','');row.append(piece('b',dow+' '+Number(k.slice(8))),piece('span',data));$(id).append(row);
- if(id==='agendaList')lines++;else poems++;
- }
+ const row=piece('button','');row.className='ledger'+(k===today?' today':'');
+ row.setAttribute('aria-label',fmtDay(k)+' '+events.join(' ')+' Add entry');
+ const date=piece('span',dow);date.append(piece('b',Number(k.slice(8))));
+ row.append(date,piece('span',events.join('\n')),piece('span',inWindow(k)?'+':''));
+ row.onclick=()=>openEntry(k);
+ if(!inWindow(k)){row.className+=' outside';row.setAttribute('aria-disabled','true')}
+ $('agendaList').append(row);
+ if(poem){const poemRow=piece('p','');poemRow.append(piece('b',dow+' '+Number(k.slice(8))),piece('span',poem));$('haikuList').append(poemRow);poems++}
  });
- if(!lines)$('agendaList').append(piece('small','No entries in this draft for the selected week.'));
  if(!poems)$('haikuList').append(piece('small','No reflections loaded for this week.'));
  if(rhythms.length){
  const row=piece('div','');row.append(piece('b','Rhythms'),...Array.from('MTWTFSS',n=>piece('span',n)));$('habitsGrid').append(row);
@@ -1019,7 +1170,18 @@ async function reviewNote(){
  if(!confirm('Save '+name+' as a new note on the reader?'))return;
  await upload(dir,name,bytes);weekStatus('Verified in Journal → Note library · '+name);
 }
+function openEntry(k){
+ if(busy||!inWindow(k))return;
+ chooseWeek(k);$('entryBox').hidden=false;
+ $('whatPlan').focus({preventScroll:true});$('entryBox').scrollIntoView({block:'nearest'});
+}
 function startWeek(){
+ $('addEntry').onclick=()=>openEntry(dateInput.value||wk(0));
+ $('hideEntry').onclick=()=>{$('entryBox').hidden=true;$('addEntry').focus()};
+ $('pair').ontoggle=()=>{if($('pair').open)$('pair').scrollIntoView({block:'nearest'})};
+ $('pair').addEventListener?.('keydown',e=>{if(e.key==='Escape')$('pair').open=false});
+ if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{if(!busy&&$('pair').open&&!$('pair').contains(e.target)&&(!e.target.closest('button')||e.target.closest('#tabs')))$('pair').open=false});
+
  const action=fn=>()=>run(async()=>{weekStatus('Working…');try{await fn();if($('ritualStatus').textContent==='Working…')weekStatus('')}catch(e){weekStatus(e.message,true)}});
  $('loadWeek').onclick=action(()=>loadRitual(false));$('fromCache').onclick=action(()=>loadRitual(true));
  $('setHeadings').onclick=action(saveHeadings);$('saveWeek').onclick=action(reviewNote);
@@ -1107,6 +1269,50 @@ function tasks(){return repeat(+d.count,i=>{let y=2.3+(i+1)*98/d.count;return bo
 return svg(297,210,[4,3,2,1,5,6,7,0].map((p,i)=>'<g transform="translate('+((i%4+(i<4?1:0))*74.25)+' 105) rotate('+(i<4?180:0)+')">'+previews[p]+'</g>').join(''));
 }
 
+// A small ink landscape. Render once at a fixed resolution so the grain stays stable.
+function landscape(){
+ const canvas=$('sumi');if(!canvas?.getContext||!canvas.width)return;
+ const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+ const aspect=canvas.clientWidth/canvas.clientHeight;
+ if(!aspect||!isFinite(aspect))return;
+ c.setTransform(W/900,0,0,H/260,0,0);c.clearRect(0,0,900,260);
+ let seed=341;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const noise=Array.from({length:4096},()=>rnd()-.5);
+ function n(x){const a=Math.floor(x),t=x-a;return noise[a&4095]*(1-t)+noise[(a+1)&4095]*t}
+ function brush(x){return n(x/37)*12+n(x/12)*6+n(x/5)*3+n(x/2)*2+n(x)*1.6}
+ c.fillStyle='#cb5136';c.beginPath();c.ellipse(547,95,44,44*aspect*260/900,0,0,Math.PI*2);c.fill();
+ function hill(points,alpha,fog,trees){
+ const grad=c.createLinearGradient(0,90,0,fog);
+ grad.addColorStop(0,'rgba(46,60,56,'+alpha+')');grad.addColorStop(.63,'rgba(48,63,58,'+alpha*.81+')');grad.addColorStop(1,'rgba(95,108,101,0)');
+ c.fillStyle=grad;c.beginPath();let i=1,off=rnd()*1500;const tops=[];
+ for(let x=points[0][0];x<points.at(-1)[0];x+=.5){
+ while(points[i][0]<x)i++;
+ const [u,v]=points[i-1],[a,b]=points[i],t=(x-u)/(a-u),y=v+(b-v)*t+brush(x+off)+rnd()*1.8;
+ c.lineTo(x,y);if(trees&&rnd()<.24)tops.push([x,y]);
+ }
+ c.lineTo(points.at(-1)[0],255);c.lineTo(points[0][0],255);c.fill();
+ for(const [x,y] of tops){
+ const h=(rnd()**3*trees+2)*(.55+.6*Math.abs(n(x/40)));
+ c.fillStyle='rgba(32,44,40,'+(rnd()*.42+.22)*Math.max(0,Math.min(1,(230-y)/42))+')';
+ c.fillRect(x,y-h,.55,h+2);
+ for(let j=0;j<12;j++){let w=h*(.025+j*.017)*(.15+rnd()),top=y-h+j*h*.078;c.beginPath();c.moveTo(x,top-1);c.lineTo(x-w,top+h*.14);c.lineTo(x+w*.88,top+h*.12);c.fill()}
+ }
+ }
+ hill([[0,194],[160,158],[213,164],[325,113],[370,133],[416,112],[475,145],[570,148],[690,91],[801,142],[900,154]],.16,185,0);
+ hill([[0,210],[225,167],[296,174],[405,143],[495,161],[640,122],[721,148],[840,102],[900,111]],.25,206,0);
+ hill([[0,234],[180,158],[261,174],[326,166],[430,198],[524,214],[640,238]],.34,223,0);
+ hill([[290,235],[470,185],[506,177],[580,164],[662,142],[713,111],[774,98],[835,73],[910,59]],.48,238,0);
+ hill([[476,238],[550,206],[609,201],[678,174],[732,165],[790,134],[860,117],[915,91]],.85,267,29);
+ hill([[0,184],[147,181],[228,205],[292,211],[354,225],[460,239]],.7,250,13);
+ for(let i=0;i<270;i++){c.fillStyle='rgba(43,57,51,'+rnd()*.15+')';c.fillRect(105+rnd()*750,213+rnd()*43,2+rnd()*60,rnd()*1.2)}
+ for(const [x,y,s] of [[354,86,1],[380,75,.75],[396,85,.6]]){
+ c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#333a35';c.beginPath();c.moveTo(-10,-4);c.quadraticCurveTo(-4,-4,0,0);c.quadraticCurveTo(4,-6,11,-5);c.quadraticCurveTo(4,-4,0,2);c.closePath();c.fill();c.restore()
+ }
+ const img=c.getImageData(0,0,W,H),d=img.data;
+ for(let j=3;j<d.length;j+=4){if(!d[j])continue;let f=(rnd()-.5)*30;for(let i=j-3;i<j;i++)d[i]+=f;d[j]*=.78+rnd()*.34}
+ c.putImageData(img,0,0);
+}
+
 function reader(value){
  let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
  if(h==='crosspoint.local')return 'http://'+h;
@@ -1116,7 +1322,7 @@ function reader(value){
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
 function reset(){
- clearBooks();resetBackup();weekRoot='';$('pairLabel').textContent='Connect your X4 over Wi-Fi';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ clearBooks();resetBackup();weekRoot='';$('pairLabel').textContent='Connect X4';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
  if(addr)$('direct').href=addr+'/files';else $('direct').removeAttribute('href');
@@ -1134,7 +1340,7 @@ $('pairForm').onsubmit=e=>{
  if(info.firmwareFamily!=='crosspoint')throw Error('Wrong reader');
  nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
  $('hint').textContent='Leave File Transfer open until transfers finish.';
- $('pairLabel').textContent='Connected · '+root.slice(7);$('pair').open=false;dismiss();
+ $('pairLabel').textContent='Connected';$('pair').open=false;dismiss();
  try{localStorage.setItem('beam-reader',root.slice(7))}catch{}
  }catch(err){
  root='';$('connection').textContent='Offline editor';$('hint').textContent='Check the address, then try X4 file manager. If asked, allow the browser to open the local HTTP page. Drafts stay in this tab.';return
@@ -1164,7 +1370,7 @@ $('googleView').onsubmit=e=>{
  $('calendarFrame').replaceChildren(frame);
  $('googlePanel').hidden=false;$('hideGoogle').hidden=false;
 };
-$('toPlan').onclick=()=>{$('reference').open=false;$('whatPlan').focus()};
+$('toPlan').onclick=()=>{$('reference').open=false;openEntry(dateInput.value)};
 function dismiss(){$('welcome').hidden=true;try{localStorage.setItem('nocket.intro','done')}catch{}}
 $('dismiss').onclick=dismiss;
 try{$('welcome').hidden=!!(localStorage.getItem('nocket.intro')||localStorage.getItem('beam-reader'))}catch{}
@@ -1173,6 +1379,6 @@ if(typeof window.addEventListener==='function'){
  window.addEventListener('pageshow',expireCache);window.addEventListener('focus',expireCache);
  setInterval(expireCache,60000);
 }
-if(typeof window.addEventListener==='function')startWeek();
+if(typeof window.addEventListener==='function'){startWeek();if(typeof ResizeObserver==='function')new ResizeObserver(landscape).observe($('sumi'));else landscape()}
 tab(({'#books':8,'#sync':7,'#write':0,'#wallet':3,'#backup':5})[location.hash]??6);reset();
 </script></html>
