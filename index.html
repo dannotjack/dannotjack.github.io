@@ -4,7 +4,33 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#192d2a;font:16px/1.45 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #d4dad3}strong{font-size:23px;letter-spacing:-1px}strong b{color:#00755f}#connection{font-size:14px;color:#006652}nav{margin:24px 0;gap:5px}button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;font-weight:600}button{border:0;background:#e5e9e2;padding:10px 15px;border-radius:9px}nav button{background:none}button[aria-pressed=true],.primary{background:#006754;color:white}button:disabled{opacity:.5;cursor:wait}section{background:white;border:1px solid #dde1d9;border-radius:18px;padding:24px;min-width:0}#compose{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}h1{font:normal 34px Georgia;margin:0 0 10px;letter-spacing:-1px}p,small{color:#51635f;margin:8px 0 16px}input,textarea{background:#f9faf7;border:1px solid #ccd4cb;border-radius:9px;padding:12px;width:100%;margin:8px 0 14px}textarea{resize:vertical;min-height:235px;line-height:1.55}label{font-size:14px;font-weight:600}aside{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}canvas{width:min(100%,296px);height:auto;display:block;border:10px solid #202c2b;border-radius:14px;box-shadow:0 12px 24px #28383118;background:white}#report{position:sticky;bottom:6px;border-radius:10px;background:#deeee6;padding:14px;overflow-wrap:anywhere;white-space:pre-line}#report.bad{background:#fbe3db;color:#7a2913}#report:empty,[hidden]{display:none!important}.item{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}#track{margin-top:12px;font-size:14px}a{color:#006754}footer{font-size:13px;margin-top:20px;color:#566}input[type=file]{font-size:14px}button:hover{filter:brightness(.94)}@media(max-width:700px){main{padding:14px}#compose{grid-template-columns:1fr}section{padding:16px}nav{margin:12px 0}nav button{padding:9px}aside{margin-top:10px}h1{font-size:29px}textarea{min-height:155px}header{padding-bottom:12px}}
 
 #pair{background:#e3eee7;margin-top:20px;padding:16px 20px;border-radius:14px}#pair p{margin:0 0 10px;font-size:14px}#ip{width:210px;margin:0;background:white;flex:1;min-width:135px}#pair a{font-size:14px}#connection{font-weight:600}#pair small{margin:9px 0 0;display:block}#report{z-index:2}button:disabled{cursor:default}header strong:after{content:'  /  not jack';font:14px system-ui;letter-spacing:0;color:#62756c}nav{margin:15px 0}canvas{width:min(100%,258px)}@media(max-width:700px){#pair{padding:13px}#pair a{display:block;width:100%}header strong:after{display:none}main{padding:12px}} 
-#calDates{margin:18px 0 0;align-items:center}#calDates label{flex:1 1 135px;min-width:0}#calDates .calCheck{flex:0 0 auto}#manual{margin:18px 0;padding:15px;background:#f1f4ec;border-radius:12px}#spanDates{margin-right:auto}#calDates input{min-width:0;max-width:100%}
+#manual{margin:16px 0;padding:16px;background:#f1f4ec;border-radius:12px}
+#calDates{display:grid;grid-template-columns:minmax(160px,1.25fr) auto repeat(2,minmax(0,1fr));align-items:end;gap:14px;margin-bottom:14px}
+#calDates label{min-width:0}
+#calDates .calCheck{padding:0 2px;height:48px;white-space:nowrap;gap:8px}
+#calDates input:not([type=checkbox]),#entryRow input,#entryRow button{display:block;margin:0;min-width:0;height:48px;font-size:16px}
+#calDates input:not([type=checkbox]){margin-top:6px;width:100%;padding:8px 10px;font-variant-numeric:tabular-nums}
+#entryRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:6px}
+#entryRow button{white-space:nowrap}
+#spanDates,#spanDates+small,#calendar label[for=rows]{display:block;margin:0 0 4px}
+#entryTitle{margin-bottom:6px}
+#calDates:has(#allDayPlan:checked){grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:749px){
+ #calDates{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #calDates>label:first-child{grid-column:1/-1;grid-row:1;padding-right:94px}
+ #calDates .calCheck{grid-column:2;grid-row:1;justify-self:end}
+ #calDates:has(#allDayPlan:checked){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ #manual{padding:12px}#calDates{gap:10px}
+ #calDates input:not([type=checkbox]){padding-inline:6px}
+ #entryRow{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:354px){
+ #calDates,#calDates:has(#allDayPlan:checked){grid-template-columns:minmax(0,1fr)}
+ #calDates>label:first-child{padding-right:0}
+ #calDates .calCheck{grid-column:1;grid-row:2;justify-self:start;height:36px}
+}
 #calendar summary{cursor:pointer;color:#006754;font-weight:600}#calendar details{margin:13px 0}
 #calResults{margin:22px 0}#calCount{font:22px Georgia;margin-right:auto}
 #eventList{max-height:45vh;overflow:auto;margin-top:12px;border-block:1px solid #cdd6cc}
@@ -14,7 +40,7 @@
 .calCheck time{font-variant-numeric:tabular-nums;min-width:91px;color:#54645d}
 #calStatus:not(:empty){padding:12px;background:#e3eee7}
 #calStatus.bad{color:#7a2913;background:#fbe3db}
-@media(max-width:560px){#calendar .primary{width:100%}#calDates button{width:100%}#eventList label{align-items:flex-start}}
+@media(max-width:560px){#calendar .primary{width:100%}#eventList label{align-items:flex-start}}
 #googleView{margin:18px 0 10px}#googleView .line{margin:6px 0}
 #calendarEmail{margin:0;flex:1 1 220px;min-width:0}
 #calendarFrame iframe{border:0;width:100%;height:clamp(365px,56vh,610px);border-radius:10px;background:white;margin:10px 0}
@@ -148,12 +174,12 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 </details><h2 id=entryTitle>Add an entry</h2><small id=spanDates></small>
 <small>Only the browser schedule below is replaced when you send. X4 entries stay separate.</small>
 <button id=resumePlan hidden>Load schedule</button><form id=manual>
-<div class=line id=calDates><label>Date<input required type=date id=dayPlan></label>
+<div id=calDates><label>Date<input required type=date id=dayPlan></label>
 <label class=calCheck><input type=checkbox id=allDayPlan>All day</label>
 <label id=startLabel>From<input required type=time id=fromPlan></label>
 <label id=endLabel>Until<input required type=time id=toTime></label></div>
 <label for=whatPlan>Entry</label>
-<div class=line><input id=whatPlan required maxlength=46 placeholder="What do you want to make time for?" style="flex:1 1 240px;min-width:0;margin:0"><button>Add to plan</button></div>
+<div id=entryRow><input id=whatPlan required maxlength=46 placeholder="What’s planned?"><button>Add to plan</button></div>
 </form>
 <p role=status id=calStatus></p>
 <label for=rows>Browser schedule</label>
@@ -173,7 +199,7 @@ header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
 <p>Revisions go to the Inbox as new notes. The original stays intact. This browser and other devices keep separate copies.</p>
 <button id=saveCopy>Send as new note</button></section>
 <p id=report role=status></p>
-<footer>Nocket Companion 0.15 · Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main><div id=printSheet></div>
+<footer>Nocket Companion 0.15.1 · Keep File Transfer open on a trusted network. Drafts stay in this tab until you send them. Files move directly between this browser and the reader.</footer></main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
