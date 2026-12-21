@@ -457,11 +457,11 @@ header{height:auto}
 <a id=checkReader target=_blank rel="noopener noreferrer">Check X4 status ↗</a><small id=hint role=status>Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
 </header><div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
 <section id=shelf hidden>
-<div class=shelfHead><div><h1>Journal</h1><p>Daily reflections, weekly notes and the days between.</p></div>
+<div class=shelfHead><div><h1>Journal</h1><p>Daily writing, haikus and weekly reflections.</p></div>
 <div class=line><button class=primary id=jDevice>Browse X4</button><button id=jSync>Use Sync copy</button><button id=jFolder>Open backup</button><input id=jFolderFiles hidden type=file multiple webkitdirectory></div></div>
 <div id=jStatus role=status>Choose your reader, a recent Sync copy or an extracted backup folder. The folder stays on this device.</div>
 <div id=jWorkspace hidden>
-<div class=readingTools><label>Show<select id=jKind><option value="">All entries</option><option>Daily haikus</option><option>Weekly notes</option><option>Note library</option><option>Task history</option><option>Rhythm history</option></select></label>
+<div class=readingTools><label>Show<select id=jKind><option value="">All entries</option><option>Daily journal</option><option>Daily haikus</option><option>Weekly notes</option><option>Note library</option><option>Task history</option><option>Rhythm history</option></select></label>
 <label>Year<select id=jYear></select></label><label>Month<select id=jMonth></select></label>
 <label>Find<input type=search id=jSearch placeholder="Title or date"></label></div>
 <div class=archiveActions><button id=jIndexAll>Search full text</button><button id=jExport>Export Markdown</button><button id=jClear>Close library</button></div>
@@ -598,7 +598,7 @@ header{height:auto}
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.21.0</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+<footer><span>Nooket &nbsp; / &nbsp; 0.23.0</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
 </main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
@@ -2049,7 +2049,15 @@ function closeLibrary(message='Library closed.'){
  for(const id of ['jSearch','jKind','jYear','jMonth','jFolderFiles'])$(id).value='';
  $('jIndexAll').hidden=false;$('jSearch').placeholder='Title or date';$('jStatus').textContent=message;
 }
+const dailyParts=[['Focus','What matters today?'],['Gratitude','What am I grateful for?'],['Writing','Free writing'],['Light','What gave me life?'],['Lesson','What did I learn?']];
 function libraryItem(f){
+ const part=f.p.match(/^\/Nocket\/Journal\/(Focus|Gratitude|Writing|Light|Lesson)-(\d{4}-\d\d-\d\d)\.md$/);
+ if(part){
+ const key=part[2];
+ const sections=dailyParts.map(([prefix,label])=>({label,file:archiveRows.get('/Nocket/Journal/'+prefix+'-'+key+'.md')})).filter(x=>x.file&&(x.file.size??x.file.data?.length)>0);
+ if(sections[0]?.file!==f)return;
+ return {f,key,kind:'Daily journal',sections,title:fmtDay(key,{day:'numeric',month:'short',year:'numeric'})};
+ }
  const day=f.p.match(/^\/Nocket\/Journal\/(\d{4}-\d\d-\d\d)\.md$/),week=f.p.match(weeklyNotePath);
  const tasks=f.p.match(/^\/Nocket\/System\/Day-(\d{4}-\d\d-\d\d)\.day1$/);
  const ticks=f.p.match(/^\/Nocket\/System\/(Habits|RhythmTicks)-(\d{4}-\d\d-\d\d)\.txt$/);
@@ -2082,6 +2090,14 @@ async function journalBytes(f){
 }
 async function journalText(x){
  if(x.text!=null)return x.text;
+ if(x.sections){
+ const parts=[];
+ for(const {label,file} of x.sections){
+ const body=new TextDecoder().decode(await journalBytes(file)).trim();
+ if(body)parts.push(label+'\n'+body);
+ }
+ return parts.join('\n\n');
+ }
  if(x.kind==='Rhythm history'){
  const values=[];
  for(const prefix of ['Habits','RhythmTicks']){
