@@ -598,7 +598,7 @@ header{height:auto}
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.23.0</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+<footer><span>Nooket &nbsp; / &nbsp; 0.23.1</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
 </main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
@@ -2049,9 +2049,9 @@ function closeLibrary(message='Library closed.'){
  for(const id of ['jSearch','jKind','jYear','jMonth','jFolderFiles'])$(id).value='';
  $('jIndexAll').hidden=false;$('jSearch').placeholder='Title or date';$('jStatus').textContent=message;
 }
-const dailyParts=[['Focus','What matters today?'],['Gratitude','What am I grateful for?'],['Writing','Free writing'],['Light','What gave me life?'],['Lesson','What did I learn?']];
+const dailyParts=[['Focus','Prepare'],['Gratitude','Gratitude'],['Writing','Free writing'],['Light','Light'],['Lesson','Lesson'],['Reflect','Reflect']];
 function libraryItem(f){
- const part=f.p.match(/^\/Nocket\/Journal\/(Focus|Gratitude|Writing|Light|Lesson)-(\d{4}-\d\d-\d\d)\.md$/);
+ const part=f.p.match(/^\/Nocket\/Journal\/(Focus|Gratitude|Writing|Light|Lesson|Reflect)-(\d{4}-\d\d-\d\d)\.md$/);
  if(part){
  const key=part[2];
  const sections=dailyParts.map(([prefix,label])=>({label,file:archiveRows.get('/Nocket/Journal/'+prefix+'-'+key+'.md')})).filter(x=>x.file&&(x.file.size??x.file.data?.length)>0);
