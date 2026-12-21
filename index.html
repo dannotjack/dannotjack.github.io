@@ -454,7 +454,7 @@ header{height:auto}
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
 <div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
 <button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
-<a id=checkReader target=_blank rel="noopener noreferrer">Check X4 status ↗</a><small id=hint role=status>Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
+<a id=checkReader target=_blank rel="noopener noreferrer">Check X4 status ↗</a><small id=hint role=status>Connect sets Today from this browser on supported X4s. Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
 </header><div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
 <section id=shelf hidden>
 <div class=shelfHead><div><h1>Journal</h1><p>Daily writing, haikus and weekly reflections.</p></div>
@@ -598,7 +598,7 @@ header{height:auto}
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.23.1</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+<footer><span>Nooket &nbsp; / &nbsp; 0.23.2</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
 </main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
@@ -1131,7 +1131,39 @@ async function expireCache(){
  if(!shown)$('savedAt').textContent=saved?'Open the copy saved '+new Date(saved.when).toLocaleString()+(saved.temporary?' · Expires '+new Date(saved.when+ttl).toLocaleDateString():' · Earlier permanent browser copy'):'No temporary copy saved here.';
  }catch{$('savedAt').textContent='Browser storage unavailable. You can still download a backup.'}
 }
+let clockReady=false;
+function clockForm(now){
+ const current=Math.floor(now.getTime()/1000),offset=t=>-new Date(t*1000).getTimezoneOffset(),zone=offset(current);
+ // Send adjacent UTC offset changes so the X4 can cross a daylight-saving boundary offline.
+ function change(direction){
+  let same=current;
+  for(let i=0;i<370;i++){
+   let other=same+direction*86400;
+   if(offset(other)===zone){same=other;continue}
+   while(Math.abs(other-same)>1){
+    const middle=Math.floor((same+other)/2);
+    if(offset(middle)===zone)same=middle;else other=middle;
+   }
+   return [Math.max(same,other),offset(other)];
+  }
+  return [0,zone]
+ }
+ return new URLSearchParams({clock:[current,zone,...change(-1),...change(1)].join(',')})
+}
+async function syncClock(){
+ if(!clockReady)return '';
+ const now=new Date();
+ try{
+  const date=(await (await request('/api/nooket/date',{method:'POST',body:clockForm(now),signal:AbortSignal.timeout(10000)})).text()).trim();
+  if(date!==ymd(now))throw Error('Date mismatch');
+  return 'Today · '+date
+ }catch{
+  return 'Date unverified. Reconnect with File Transfer open.'
+ }
+}
+
 async function syncRecent(){
+ const clockStatus=await syncClock();
  const inventory=await scanX4('sync'),today=new Date(),from=ymd(dateAt(-14,today)),to=ymd(dateAt(28,today));
  const rows=[],notes=[],core=[],dates={},previous=await activeCopy();
  let bytes=0,skipped=0,latest=null;
@@ -1191,7 +1223,7 @@ async function syncRecent(){
  $('reviewSync').textContent=summary;
  if(!confirm(summary+'\n\n'+(previous&&!previous.temporary?'This replaces your earlier permanent browser copy. Keep a ZIP first.\n':'')+'Save for 14 days in this browser? Your reader stays unchanged.'))return;
  if(JSON.stringify(inventory)!==JSON.stringify(await scanX4('sync')))throw Error('Reader file list changed during Sync. Previous copy retained.');
- await archive('put',{when:Date.now(),temporary:true,rows,origin:root,revision});discardTemp();if(snapshot!==null)closeLibrary();await openLocal();report('Sync complete. Revisions are sent separately.');
+ await archive('put',{when:Date.now(),temporary:true,rows,origin:root,revision});discardTemp();if(snapshot!==null)closeLibrary();await openLocal();report('Sync complete. Revisions are sent separately.'+(clockStatus?' '+clockStatus:''));
 }
 
 let workingBase='';
@@ -2247,7 +2279,7 @@ function reader(value){
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
 function reset(){flowReady=false;plannerReady=false;if(deviceAt)closeLibrary();
- clearBooks();resetBackup();weekRoot='';if(focusWeek){pendingDays.clear();showPriorities();showRhythms(weeklyModel().rhythms)}$('pairLabel').textContent='Connect X4';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ clearBooks();resetBackup();weekRoot='';if(focusWeek){pendingDays.clear();showPriorities();showRhythms(weeklyModel().rhythms)}$('pairLabel').textContent='Connect X4';clockReady=false;ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
  $('checkReader').hidden=!addr;
@@ -2266,8 +2298,11 @@ $('pairForm').onsubmit=e=>{
  const info=await(await request('/api/status',{signal:AbortSignal.timeout(22000)})).json();
  if(info?.firmwareFamily!=='crosspoint'||info.device!=='X4')throw Error('Wrong reader');
  nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));plannerReady=/nocket-(?:0\.(?:1[3-9]|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));flowReady=/nocket-(?:0\.(?:2[1-9]|[3-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
+ clockReady=nocket&&info.nooketClock===1;
+ const dateStatus=await syncClock();
+ if(dateStatus)$('connection').textContent+=' · '+dateStatus;
  $('hint').textContent='Leave File Transfer open until transfers finish.';
- $('pairLabel').textContent='Connected';$('pair').open=false;dismiss();
+ $('pairLabel').textContent=dateStatus.startsWith('Date unverified')?'Check date':'Connected';$('pair').open=dateStatus.startsWith('Date unverified');dismiss();
  try{localStorage.setItem('beam-reader',root.slice(7))}catch{}
  }catch(err){
  reset();
