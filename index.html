@@ -336,7 +336,7 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
 <div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
 <button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
-<small id=hint>Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
+<a id=checkReader target=_blank rel="noopener noreferrer">Check X4 status ↗</a><small id=hint role=status>Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
 </header><div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
 <section id=shelf hidden>
 <div class=shelfHead><div><h1>Journal</h1><p>Daily reflections, weekly notes and the days between.</p></div>
@@ -398,16 +398,18 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <label class=calCheck><input type=checkbox id=allDayPlan>All day</label>
 <label id=startLabel>From<input required type=time id=fromPlan></label>
 <label id=endLabel>Until<input required type=time id=toTime></label></div>
-<label for=whatPlan>Entry</label>
+<small id=nightHint role=status hidden></small><label for=whatPlan>Entry</label>
 <div id=entryRow><input id=whatPlan required maxlength=46 placeholder="What’s planned?"><button>Add to plan</button></div>
 </form>
 </div>
 <p role=status id=calStatus></p><div id=agendaList></div>
 <div class=legend><i></i> Time blocks &nbsp; 10 am – 1 pm &nbsp; / &nbsp; 1 – 4 pm &nbsp; / &nbsp; 4 – 7 pm</div>
 <details id=editPlan><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H20M4 12H20M4 18H20M9 4V8M15 10V14M9 16V20"/></svg>Edit schedule</summary><label for=rows>Browser schedule</label>
-<small>Edit or remove lines here. Use one line per entry and 24-hour times.</small>
+<small>Use 24-hour times. An earlier end time means the next day. Overnight entries are sent as two dated lines.</small>
 <textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
 <label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
+<button id=savePlanFile type=button>Save for file manager</button>
+<small>Upload the saved file unchanged to /Nocket/Plan/ in X4 file manager. The newest file replaces the displayed browser schedule without checking for other edits. Reader entries stay separate.</small>
 </details></div>
 <div class=side><h2>Weekly practice</h2><details id=review><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Daily haikus <span id=poemCount></span></summary>
 <small id=journalSource></small>
@@ -469,7 +471,7 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nocket &nbsp; / &nbsp; 0.19.0</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>First time with Nocket?</b><br>Companion 0.19 works with Nocket firmware 0.13 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+<footer><span>Nocket &nbsp; / &nbsp; 0.19.1</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>First time with Nocket?</b><br>Companion 0.19 works with Nocket firmware 0.13 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
 </main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
@@ -547,7 +549,7 @@ $('send').disabled=busy||!ready||!valid;$('all').disabled=busy;for(const el of d
 async function run(fn){if(busy)return;busy=true;sync();try{await fn()}catch(e){(mode===6?statusCal:report)(e.message||String(e),true)}finally{busy=false;sync()}}
 async function request(url,opts={}){
  if(!root){$('pair').open=true;throw Error('Connect to your X4 first.')}
- let r=await fetch(root+url,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),...opts});if(!r.ok)throw Error((await r.text()).slice(0,180)||'X4 error '+r.status);return r
+ let r=await fetch(root+url,{targetAddressSpace:'local',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),...opts});if(!r.ok)throw Error((await r.text()).slice(0,180)||'X4 error '+r.status);return r
 }
 const list=async path=>await (await request('/api/files?path='+encodeURIComponent(path))).json();
 const pull=async path=>new Uint8Array(await (await request('/download?path='+encodeURIComponent(path))).arrayBuffer());
@@ -858,20 +860,43 @@ function statusCal(text,bad=false){
 $('allDayPlan').onchange=()=>{
  const all=$('allDayPlan').checked;
  $('startLabel').hidden=$('endLabel').hidden=all;
- $('fromPlan').required=$('toTime').required=!all;
+ $('fromPlan').required=$('toTime').required=!all;nightHint();
 };
+function tomorrow(d){
+ return ymd(dateAt(1,new Date(d+'T12:00:00')));
+}
+function splitNight(line){
+ const m=line.trim().match(/^(\d{4}-\d\d-\d\d)\s+((?:[01]\d|2[0-3]):[0-5]\d)-((?:[01]\d|2[0-3]):[0-5]\d)\s+(.+)$/);
+ if(!m||m[2]<=m[3])return [line];
+ const [,d,a,b,title]=m;
+ const rows=[d+' '+a+'-24:00 '+title];
+ if(b!=='00:00')rows.push(tomorrow(d)+' 00:00-'+b+' '+title);
+ return rows;
+}
+function nightHint(){
+ const d=dateInput.value,a=$('fromPlan').value,b=$('toTime').value,el=$('nightHint');
+ el.hidden=$('allDayPlan').checked||!d||!a||!b||a<b;
+ if(el.hidden)return;
+ const next=new Date(tomorrow(d)+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+ el.textContent=a===b?'Choose different start and end times.':b==='00:00'?'Ends at midnight as '+next+' begins.':tomorrow(d)>dateInput.max?'The next day is outside the planning window.':'Ends '+next+' at '+b+'. Appears on both days.';
+}
+$('fromPlan').oninput=$('toTime').oninput=dateInput.oninput=nightHint;
 const inWindow=d=>d>=dateInput.min&&d<=dateInput.max;
 $('manual').onsubmit=e=>{
  e.preventDefault();if(busy)return;
  refreshWindow();
  const d=dateInput.value,a=$('fromPlan').value,b=$('toTime').value,title=$('whatPlan').value.trim().replace(/\s+/g,' ');
  if(!inWindow(d)||!title)return statusCal('Choose a date in the planning window and enter a title.',true);
- if(!$('allDayPlan').checked&&(!a||!b||a>=b))return statusCal('Choose an end time later on the same day.',true);
+ if(!$('allDayPlan').checked&&(!a||!b||a===b))return statusCal('Choose different start and end times.',true);
  const row=d+' '+($('allDayPlan').checked?'All day':a+'-'+b)+' '+title;
  const entries=$('rows').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
- if(entries.includes(row))return statusCal('That entry is already in your plan.');
- $('rows').value=[...entries,row].sort().join('\n');
- $('whatPlan').value='';statusCal('Added to your draft.');if(typeof showWeek==='function'){showWeek();$('entryBox').hidden=true;$('addEntry').focus()}
+ const parts=splitNight(row);
+ if(parts.some(s=>!inWindow(s.slice(0,10))))return statusCal('The next day is outside the planning window. Nothing was added.',true);
+ const existing=new Set(entries.flatMap(splitNight));
+ const additions=parts.filter(s=>!existing.has(s));
+ if(!additions.length)return statusCal('That entry is already in your plan.');
+ $('rows').value=[...entries,...additions].sort().join('\n');
+ $('whatPlan').value='';statusCal(parts.length===2?'Overnight entry added. Edit both dated lines under Edit schedule.':'Added to your draft.');if(typeof showWeek==='function'){showWeek();$('entryBox').hidden=true;$('addEntry').focus()}
 };
 let loadedPlan=null;
 async function lastPlan(){
@@ -889,11 +914,11 @@ $('resumePlan').onclick=()=>run(async()=>{
  loadedPlan={root,name,original};$('rows').value=keep.join('\n');if(typeof showWeek==='function'){loadedSchedule=$('rows').value;showWeek()}statusCal('Loaded '+keep.length+' entries in this window. '+(lines.length-keep.length)+' outside it.');
 });
 $('rows').oninput=()=>{statusCal('');if(typeof showWeek==='function')showWeek()};
-$('pushCal').onclick=()=>run(async()=>{
+function calendarPayload(){
  refreshWindow();
  if($('whatPlan').value.trim())throw Error('Add the unfinished entry to your plan first.');
- await requireNocket();
- const lines=$('rows').value.trim().split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+
+ const lines=$('rows').value.trim().split(/\r?\n/).filter(l=>l.trim()).flatMap(splitNight).map(l=>{
  const m=l.trim().match(/^(\d{4}-\d\d-\d\d)\s+(All day|(?:[01]\d|2[0-3]):[0-5]\d-(?:(?:[01]\d|2[0-3]):[0-5]\d|24:00))\s+(.+)$/);
  if(!m||ymd(new Date(m[1]+'T12:00:00'))!==m[1]||m[2]!=='All day'&&m[2].slice(0,5)>=m[2].slice(6)||enc.encode(l).length>215)throw Error('Check this appointment and its time range — '+l.slice(0,65));
  return m[1]+'\t'+m[2]+' '+($('busyOnly').checked?'Busy':m[3].replace(/\s+/g,' '));
@@ -903,6 +928,20 @@ $('pushCal').onclick=()=>run(async()=>{
  if(lines.some(l=>!inWindow(l.slice(0,10))))throw Error('Keep entries within the dates shown above.');
  const data=enc.encode([...new Set(lines)].sort().join('\n')+'\n');
  if(data.length>131072)throw Error('Calendar exceeds 128 KiB.');
+ return {data,lines};
+}
+$('savePlanFile').onclick=()=>{
+ try{
+ const {data}=calendarPayload(),link=document.createElement('a');
+ const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
+ link.download='Calendar-'+Date.now()+'.tsv';link.href=url;
+ setTimeout(()=>URL.revokeObjectURL(url),30000);link.click();
+ statusCal('Download requested. Upload '+link.download+' to /Nocket/Plan/ in X4 file manager.');
+ }catch(e){statusCal(e.message,true)}
+};
+$('pushCal').onclick=()=>run(async()=>{
+ const {data,lines}=calendarPayload();
+ await requireNocket();
  const existing=await lastPlan();
  const prev=existing?await pull(planDir+'/'+existing):null;
  if(existing){
@@ -1169,7 +1208,7 @@ function chooseWeek(date){
 }
 function weeklyModel(){
  const schedule=new Map(),rhythms=[],tasks=[];
- for(const line of $('rows').value.split(/\r?\n/)){
+ for(const line of $('rows').value.split(/\r?\n/).flatMap(splitNight)){
  const m=line.trim().match(/^(\d{4}-\d\d-\d\d)\s+(.+)$/);if(!m)continue;
  if(!schedule.has(m[1]))schedule.set(m[1],[]);
  schedule.get(m[1]).push(m[2]);
@@ -1550,7 +1589,7 @@ function showRhythms(rhythms){
 
 function openEntry(k){
  if(busy||!inWindow(k))return;
- chooseWeek(k);$('entryBox').hidden=false;
+ chooseWeek(k);nightHint();$('entryBox').hidden=false;
  $('whatPlan').focus({preventScroll:true});$('entryBox').scrollIntoView({block:'nearest'});
 }
 function startWeek(){
@@ -1572,7 +1611,7 @@ function startWeek(){
  $('loadWeek').onclick=action(()=>loadRitual(false));$('fromCache').onclick=action(()=>loadRitual(true));
  $('setHeadings').onclick=action(saveHeadings,'headingStatus');$('saveWeek').onclick=action(reviewNote,'intentionStatus');
  $('weekNext').onclick=()=>chooseWeek(wk(7));$('weekPrev').onclick=()=>chooseWeek(wk(-7));$('weekNow').onclick=()=>chooseWeek(ymd(new Date()));
- dateInput.onchange=()=>{if(inWindow(dateInput.value))chooseWeek(dateInput.value)};
+ dateInput.onchange=()=>{nightHint();if(inWindow(dateInput.value))chooseWeek(dateInput.value)};
  
  for(const id of ['privatePaper','wordYear',...prompts])$(id).oninput=()=>{if($('fold').open)drawPaper()};
  $('printPocket').onclick=()=>{
@@ -1840,7 +1879,7 @@ $('jClear').onclick=()=>closeLibrary();
 $('jBack').onclick=()=>{if(opened){opened.focus();opened.scrollIntoView({block:'center'})}};
 
 function reader(value){
- let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
+ let h=value.trim().toLowerCase().replace(/^http:\/\//,'').replace(/(?:\:80)?\/(?:files(?:\?[^#]*)?|api\/status)?$/,'');
  if(h==='crosspoint.local')return 'http://'+h;
  let parts=h.split('.');
  if(parts.length!==4||!parts.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)&&Number(x)<256))return '';
@@ -1851,6 +1890,8 @@ function reset(){plannerReady=false;if(deviceAt)closeLibrary();
  clearBooks();resetBackup();weekRoot='';if(focusWeek){pendingDays.clear();showPriorities();showRhythms(weeklyModel().rhythms)}$('pairLabel').textContent='Connect X4';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
+ $('checkReader').hidden=!addr;
+ if(addr)$('checkReader').href=addr+'/api/status';else $('checkReader').removeAttribute('href');
  if(addr)$('direct').href=addr+'/files';else $('direct').removeAttribute('href');
  $('direct').style.opacity=addr?1:.45;report();sync()
 }
@@ -1862,14 +1903,17 @@ $('pairForm').onsubmit=e=>{
  run(async()=>{
  $('connection').textContent='Connecting…';$('hint').textContent='Checking the reader on your Wi-Fi…';
  try{
- const info=await(await request('/api/status',{signal:AbortSignal.timeout(12000)})).json();
- if(info.firmwareFamily!=='crosspoint')throw Error('Wrong reader');
+ const info=await(await request('/api/status',{signal:AbortSignal.timeout(22000)})).json();
+ if(info?.firmwareFamily!=='crosspoint'||info.device!=='X4')throw Error('Wrong reader');
  nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));plannerReady=/nocket-(?:0\.(?:1[3-9]|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
  $('hint').textContent='Leave File Transfer open until transfers finish.';
  $('pairLabel').textContent='Connected';$('pair').open=false;dismiss();
  try{localStorage.setItem('beam-reader',root.slice(7))}catch{}
  }catch(err){
- root='';$('connection').textContent='Offline editor';$('hint').textContent='Check the address, then try X4 file manager. If asked, allow the browser to open the local HTTP page. Drafts stay in this tab.';return
+ reset();
+ $('hint').textContent=err.message==='Wrong reader'||err.name==='SyntaxError'?'This address did not return CrossPoint X4 status. Check the address on File Transfer.':
+ err.name==='TimeoutError'?'No reply in 22 seconds. Check Wi-Fi and open Check X4 status.':
+ 'Try Check X4 status. If it shows device details, the browser may be blocking direct access. Safari can open the file manager separately. For sync, use Chrome on Mac or Android and allow local network access. For a plan only, use Edit schedule → Save for file manager.';return
  }
  if(mode===5)report('Choose Review files or Prepare backup.')
  })
