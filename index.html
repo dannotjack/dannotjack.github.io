@@ -370,6 +370,85 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 .side:has(#intentions[open]) #focusPreview{display:none}
 #ritual #newDays label{min-height:48px}
 }
+@media screen{
+body{background:#ede6d9}
+main{max-width:1380px;padding-inline:4%}
+header{height:72px}
+#season{padding:20px 0 10px}
+#monthTitle{font-size:36px}
+.loadbar{margin:5px 0 18px}
+#spread,#utilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+#spread{background:linear-gradient(90deg,#fffaf1 calc(50% - 6px),#dfd4c2 calc(50% - 5px),#e8dece 50%,#efe7d8 calc(50% + 5px),#fffaf1 calc(50% + 6px));border:1px solid var(--line);box-shadow:0 4px 12px #59472d08}
+#spread>section,#utilities>div{margin:0;padding:24px 30px;min-width:0}
+#spread h2{font:normal 30px/1.15 var(--serif);letter-spacing:-.8px;margin:0 0 14px}
+#ritual #focusPreview p{font-size:23px}
+#ritual #spread summary{min-height:40px;padding-block:10px;font-size:14px}
+#spread .prior>label,#memo,#habitsGrid div:first-child{font:600 11px/1.5 system-ui;letter-spacing:.105em;color:var(--red);text-transform:uppercase}
+#ritual #spread .prior>input,#ritual #spread .review textarea,#ritual #memo textarea{border:none;border-bottom:1px solid var(--line);border-radius:0;background:transparent;margin:0;padding:7px 2px;min-height:34px;font:18px/1.4 var(--serif);width:100%}
+#spread .review label{font:italic 16px var(--serif);margin:9px 0 0;color:var(--dim)}
+#spread .review textarea{resize:vertical}
+#spread .review textarea:focus{height:94px}
+#strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:0 30px;border-block:1px solid var(--line);padding-block:12px;gap:0}
+#strip #weekGrid{display:contents}
+#strip .dateCell{position:relative;min-width:0;padding:0 8px 8px}
+#strip .dateCell:nth-child(4){margin-right:12px}
+#strip .dateCell:nth-child(5){margin-left:12px}
+#strip #weekGrid button{display:block;border:0;width:100%;background:none;text-align:left}
+#strip #weekGrid b{margin:3px 0 9px;font-size:24px;width:36px;height:36px}
+#strip #weekGrid i{margin:0 0 8px;width:100%;max-width:none}
+#strip #weekGrid .dotKey{height:26px;text-align:center;font-size:15px;color:#c9bfaf;line-height:20px;letter-spacing:0}
+#strip #weekGrid .dotKey[aria-pressed=true]{color:var(--ink);font-size:12px}
+#strip #weekGrid .entries{display:block;min-height:78px;letter-spacing:0;text-transform:none;color:var(--ink);background:repeating-linear-gradient(transparent 0 25px,#e6ddcf 25px 26px);font:16px/26px var(--serif);overflow-wrap:anywhere}
+.entries span{display:block;white-space:pre-line}
+#strip .dateCell:has(.today){background:#f5ebdb}
+#strip #weekGrid button:hover,#strip #weekGrid .dotKey:not([aria-disabled]):hover{background:#f0e6d5}
+#ritual #memo{padding:25px 0 0 7px;margin:0;display:block}
+#ritual #memo textarea{font-size:16px;height:126px;resize:vertical}
+#spread .sheetEntry{grid-column:1/-1;padding:0 30px}
+.sheetEntry .sectionTitle{margin:0;padding:10px 0;justify-content:end}
+.sheetEntry .sectionTitle h2{display:none}
+#ritual #calendar #addEntry,#calendar #ritual #addEntry{font-size:13px;background:transparent;color:var(--red);height:32px;padding:0 8px}
+#ritual #habitsGrid div{grid-template-columns:minmax(65px,1fr) repeat(7,minmax(25px,9%));align-items:center;padding:3px 0}
+#ritual #spread .track button.habitName,#ritual #spread .track button.tickKey{margin:0;padding:0;background:transparent;font:16px/32px var(--serif);color:var(--ink);min-width:0;overflow-wrap:anywhere;text-align:left}
+#ritual #spread .track button.tickKey{color:#627050;text-align:center;font:18px/36px system-ui}
+#ritual #spread .track button.tickKey:hover,#ritual #spread .track button.habitName:hover{background:#eee6d9}
+#spread button[aria-disabled=true]{cursor:default;opacity:.6}
+#ritual #spread #markResult{color:var(--red)}
+#utilities small,#spread small{display:block;line-height:1.5;margin:9px 0}
+#ritual #utilities .exchange{border:0;margin:0}
+#ritual #spread .track{padding-top:0}
+#ritual #spread .review{padding-top:0}
+#ritual #spread #newDays label{margin:0 0 14px}
+@media(max-width:900px){
+#spread>section,#utilities>div{padding:20px 16px}
+#strip{margin:0 16px}
+}
+@media(max-width:780px){
+header{height:auto}
+#spread,#utilities{display:block;background:#fffaf1}
+#utilities{background:transparent}
+#strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 0}
+#strip .dateCell:nth-child(n){margin:0;padding:0 4px 4px}
+#strip #weekGrid .entries{font-size:14px;line-height:22px;min-height:44px;background:repeating-linear-gradient(transparent 0 21px,#e6ddcf 21px 22px)}
+#ritual #memo textarea{height:96px;font-size:14px}
+#ritual #habitsGrid div{grid-template-columns:minmax(60px,1fr) repeat(7,minmax(22px,9.5%))}
+#ritual #spread .track button.habitName{font-size:14px;line-height:20px}
+#strip #weekGrid .dotKey{height:34px}
+#spread .sheetEntry{padding:0 16px}
+#monthTitle{font-size:30px}
+#spread>section{padding:18px 12px}
+#strip{margin:0 10px}
+}
+}
+@media screen{
+#ritual #spread .track #habitsGrid button.habitName,#ritual #spread .track #habitsGrid button.tickKey{background:transparent;min-height:36px}
+#ritual #spread .track #habitsGrid button:hover{background:#eee6d9}
+#ritual #spread .track #habitsGrid button.tickKey[aria-pressed=true]{color:#51603f}
+#ritual #spread .track #habitsGrid div:first-child b{font-size:0}
+#ritual #spread #weekGrid .dotKey{display:flex;align-items:center;justify-content:flex-start;padding-left:14px}
+#ritual .sheetEntry #entryBox{background:#fffaf1}
+#ritual #entryBox:not([hidden]){padding:16px;border:1px solid var(--line)}
+}
 </style>
 <main><header><div class=brand><svg xmlns="http://www.w3.org/2000/svg" width="38" height="36" viewBox="0 0 42 38" aria-hidden="true"><g stroke="#42463b" stroke-width="1.55" stroke-linejoin="round"><path fill="#fefdf3" d="M2 35L7 10l10-7-5 25zM25 35l5-25 10-7-5 25z"/><path fill="#ccc8b8" d="M2 35L7 10l7 9zM40 3l-5 25-7-9z"/><path fill="#fffdf4" d="M7 10l10-7 18 25-10 7z"/><path fill="#e8e5d9" d="M7 10l28 18-10 7z"/></g></svg>Nooket</div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
@@ -427,9 +506,18 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <div id=eyebrow>Weekly planner</div>
 <h1 id=monthTitle></h1>
 <div id=weekNav><button id=weekPrev aria-label="Previous week">‹</button><strong id=weekRange></strong><button id=weekNext aria-label="Next week">›</button><button id=weekNow>This week</button></div></div>
-<div id=weekGrid aria-label="Select a day"></div>
-<div class=loadbar><span id=weekSource>Load your schedule, journal and rhythms.</span><div><button id=loadWeek>Load from X4</button><button id=fromCache>Use Sync copy</button></div></div><p role=status id=ritualStatus></p><div id=desk><div class=journal>
-<div class=sectionTitle><h2>Weekly plan</h2><button id=addEntry class=primary><span>＋</span> Add entry</button></div>
+<div class=loadbar><span id=weekSource>Load your schedule, journal and habits.</span><div><button id=loadWeek>Load from X4</button><button id=fromCache>Use Sync copy</button></div></div><p role=status id=ritualStatus></p>
+<div id=spread>
+<section class=prepare><h2>Prepare</h2><div id=focusPreview></div><details id=intentions><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V10M12 15C6 15 3 12 3 7C8 7 12 10 12 15ZM12 11C12 5 16 2 21 2C21 8 17 11 12 11Z"/></svg>Weekly intentions</summary>
+<div class=line><label><span id=yearCaption>Word of the year</span><input id=wordYear maxlength=28></label><label>Phrase of the week<input id=phraseWeek maxlength=80></label></div>
+<button id=setHeadings>Save word and phrase to X4</button><small>Load from X4 before editing. These appear on Today. Blank fields keep the current wording.</small><div id=headingStatus role=status></div>
+<label for=being1>Who do I want to be?</label><input id=being1 aria-label="Intention 1" maxlength=80 placeholder="Present with family"><input id=being2 aria-label="Intention 2" maxlength=80 placeholder="Patient with interruptions"><input id=being3 aria-label="Intention 3" maxlength=80 placeholder="Open to listening"></details></section>
+<section class=prior><label for=priority1>Three priorities for <span id=intentionDates></span></label>
+<input list=taskOptions id=priority1 aria-label="First priority" maxlength=80 placeholder="1"><input list=taskOptions id=priority2 aria-label="Second priority" maxlength=80 placeholder="2"><input list=taskOptions id=priority3 aria-label="Third priority" maxlength=80 placeholder="3">
+<details><summary>Tasks and pins</summary><div id=taskList></div><datalist id=taskOptions></datalist><button id=usePins>Use current pins</button>
+<small id=pinHelp></small><button id=pinWeek>Review pins for Today</button><div role=status id=pinStatus></div><small>Saving a weekly note and printing are separate from pinning tasks.</small></details></section>
+<div id=strip><div id=weekGrid aria-label="Select a day"></div><label id=memo>Notes<textarea maxlength=280 id=weekMemo aria-label="Weekly notes"></textarea></label></div>
+<div class=sheetEntry><div class=sectionTitle><h2>Weekly plan</h2><button id=addEntry class=primary><span>＋</span> Add entry</button></div>
 <div id=entryBox hidden><div class=sectionTitle><h3 id=entryTitle>New entry</h3><button id=hideEntry aria-label="Close entry">×</button></div><small id=spanDates></small>
 
 <button id=resumePlan hidden>Load schedule</button><form id=manual>
@@ -441,16 +529,8 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <div id=entryRow><input id=whatPlan required maxlength=46 placeholder="What’s planned?"><button>Add to plan</button></div>
 </form>
 </div>
-<p role=status id=calStatus></p><div id=agendaList></div>
-<div class=legend><i></i> Time blocks &nbsp; 10 am – 1 pm &nbsp; / &nbsp; 1 – 4 pm &nbsp; / &nbsp; 4 – 7 pm</div>
-<details id=editPlan><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H20M4 12H20M4 18H20M9 4V8M15 10V14M9 16V20"/></svg>Edit schedule</summary><label for=rows>Browser schedule</label>
-<small>Use 24-hour times. An earlier end time means the next day. Overnight entries are sent as two dated lines.</small>
-<textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
-<label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
-<button id=savePlanFile type=button>Save for file manager</button>
-<small>Upload the saved file unchanged to /Nocket/Plan/ in X4 file manager. The newest file replaces the displayed browser schedule without checking for other edits. Reader entries stay separate.</small>
-</details><div class=exchange><button id=pushCal class=primary>Send appointments to X4</button>
-<p><small>Save weekly notes, headings and rhythms separately.</small></p></div><section class=track><h2>Rhythms</h2><div id=habitsGrid></div><details id=repeatPanel><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H20L16 3M21 17H4L8 21"/></svg>Create or edit rhythms</summary><div id=newRhythm>
+<p role=status id=calStatus></p><div id=agendaList hidden></div></div>
+<section class=track><h2>Habits</h2><div id=habitsGrid></div><small id=habitTip></small><p id=markResult role=status></p><details id=repeatPanel><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H20L16 3M21 17H4L8 21"/></svg>Weekly rhythms · recurring tasks</summary><div id=newRhythm>
 <label for=rhythmTitle>New rhythm</label>
 <input id=rhythmTitle maxlength=60 placeholder="Evening walk" autocomplete=off>
 <div class=rhythmEdit id=newDays>
@@ -462,27 +542,24 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <label>Sat<input id=dayRepeat5 type=checkbox checked></label>
 <label>Sun<input id=dayRepeat6 type=checkbox checked></label>
 </div><button id=addRhythm type=button>Create on X4</button></div>
-<small id=rhythmHelp></small><p id=rhythmResult role=status></p><div id=rhythmRows></div></details></section></div>
-<div class=side><h2>Prepare</h2><div id=focusPreview></div><details id=intentions><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V10M12 15C6 15 3 12 3 7C8 7 12 10 12 15ZM12 11C12 5 16 2 21 2C21 8 17 11 12 11Z"/></svg>Weekly intentions</summary>
-<div class=line><label><span id=yearCaption>Word of the year</span><input id=wordYear maxlength=28></label><label>Phrase of the week<input id=phraseWeek maxlength=80></label></div>
-<button id=setHeadings>Save word and phrase to X4</button><small>Load from X4 before editing. These appear on Today. Blank fields keep the current wording.</small><div id=headingStatus role=status></div>
-<label for=being1>Who do I want to be?</label><input id=being1 aria-label="Intention 1" maxlength=80 placeholder="Present with family"><input id=being2 aria-label="Intention 2" maxlength=80 placeholder="Patient with interruptions"><input id=being3 aria-label="Intention 3" maxlength=80 placeholder="Open to listening"><div id=taskList></div><datalist id=taskOptions></datalist><button id=usePins>Use current pins</button>
-<label for=priority1>Three priorities for <span id=intentionDates></span></label>
-<input list=taskOptions id=priority1 aria-label="First priority" maxlength=80 placeholder="1"><input list=taskOptions id=priority2 aria-label="Second priority" maxlength=80 placeholder="2"><input list=taskOptions id=priority3 aria-label="Third priority" maxlength=80 placeholder="3">
-<small id=pinHelp></small><button id=pinWeek>Review pins for Today</button><div role=status id=pinStatus></div><small>Saving a weekly note and printing are separate from pinning tasks.</small><button id=saveWeek>Save weekly note to X4</button><small>Saves intentions, priorities and reflection together in Journal → Note library. Load from X4 to reopen the latest version. Unsent drafts stay in this tab.</small><div id=intentionStatus role=status></div></details>
-<h2 class=lookback>Reflect</h2><details id=review><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Daily haikus <span id=poemCount></span></summary>
+<small id=rhythmHelp></small><p id=rhythmResult role=status></p><div id=rhythmRows></div></details></section>
+<section class=review><h2>Reflect</h2><span hidden id=reflectionDates></span><label for=grateful>What am I grateful for?</label><textarea id=grateful rows=1 maxlength=500></textarea>
+<label for=learned>What did I learn about myself?</label><textarea id=learned rows=1 maxlength=500></textarea><label for=release>What can I let go of?</label><textarea id=release rows=1 maxlength=500></textarea><details id=review><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Daily haikus <span id=poemCount></span></summary>
 <small id=journalSource></small>
 <div id=haikuList></div>
 <small>Write on your X4 in Today → Reflection. Each date here shows its full journal entry.</small>
 <div class="line journalLoad"><button id=readX>Load from X4</button><button id=readCopy>Use Sync copy</button></div>
 <small>Loads the schedule, journal and weekly fields together.</small><div id=readStatus role=status></div></details>
-<details id=reflection><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></svg>Weekly reflection</summary>
-<small>Look back over your daily haikus and rhythms for <span id=reflectionDates></span>.</small>
-
-<label for=grateful>What am I grateful for?</label><textarea id=grateful rows=2 maxlength=500></textarea>
-<label for=learned>What did I learn about myself?</label><textarea id=learned rows=2 maxlength=500></textarea><label for=release>What can I let go of?</label><textarea id=release rows=2 maxlength=500></textarea><button id=saveReflection>Save weekly note to X4</button><small>Saves intentions, priorities and reflection together in Journal → Note library. Load from X4 to reopen the latest version. Unsent drafts stay in this tab.</small><div id=reflectionStatus role=status></div></details>
-<details id=history hidden><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12"/></svg>Saved weekly notes <span id=noteCount></span></summary><small>Read-only copies for this week. The newest version number appears first.</small><div id=noteHistory></div></details>
-<details id=reference><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20V21H4ZM4 9H20M8 2V6M16 2V6M8 13H10M14 13H16M8 17H10"/></svg>Google Calendar</summary><form id=googleView>
+<button id=saveReflection hidden>Save</button><div id=reflectionStatus></div></section>
+</div><div id=utilities><div><button id=saveWeek>Save weekly note to X4</button><small>Saves intentions, priorities, notes and reflection together in Journal → Note library. Load from X4 to reopen the latest version. Unsent drafts stay in this tab.</small><div id=intentionStatus role=status></div><details id=history hidden><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12"/></svg>Saved weekly notes <span id=noteCount></span></summary><small>Read-only copies for this week. The newest version number appears first.</small><div id=noteHistory></div></details>
+</div><div><details id=editPlan><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H20M4 12H20M4 18H20M9 4V8M15 10V14M9 16V20"/></svg>Edit schedule</summary><label for=rows>Browser schedule</label>
+<small>Use 24-hour times. An earlier end time means the next day. Overnight entries are sent as two dated lines.</small>
+<textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
+<label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
+<button id=savePlanFile type=button>Save for file manager</button>
+<small>Upload the saved file unchanged to /Nocket/Plan/ in X4 file manager. The newest file replaces the displayed browser schedule without checking for other edits. Reader entries stay separate.</small>
+</details><div class=exchange><button id=pushCal class=primary>Send appointments to X4</button>
+<p><small>Save weekly notes, headings and rhythms separately.</small></p></div><details id=reference><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20V21H4ZM4 9H20M8 2V6M16 2V6M8 13H10M14 13H16M8 17H10"/></svg>Google Calendar</summary><form id=googleView>
 <label for=calendarEmail>Google Calendar · View only</label>
 <div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="Your Google Calendar email" autocomplete=email autocapitalize=off spellcheck=false>
 <button class=primary>Show calendar</button><button id=hideGoogle type=button hidden>Close</button></div>
@@ -494,8 +571,8 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <p><a href="#entryBox" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
 </div>
 </details><button id=editFold aria-haspopup=dialog><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6ZM17 11H18"/></svg>Edit &amp; print Pocket Mod<span aria-hidden=true>↗</span></button>
-
-</div></div></div>
+</div>
+</div></div>
 </section>
 <section id=database hidden><h1>Sync</h1>
 <p>Take a temporary copy of recent writing, active tasks, rhythms and the plan from two weeks ago through four weeks ahead. The X4 keeps the originals.</p>
@@ -521,7 +598,7 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.20.0</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Companion 0.20 works with Nocket firmware 0.13 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+<footer><span>Nooket &nbsp; / &nbsp; 0.21.0</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
 </main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
@@ -1082,8 +1159,8 @@ async function syncRecent(){
  const date=path.match(/(\d{4}-\d\d-\d\d)\.(md|txt)$/i)?.[1];
  const weekly=/\/(Week|Habits|RhythmTicks)-/.test(path);
  if(date&&(date<(weekly?ymd(dateAt(-20,today)):from)||date>to))continue;
- if(/^\/Nocket\/Plan\/Tasks\/(Star|Task)-\d+\.txt$/i.test(path)||/^\/Nocket\/(Plan\/Rhythm-|System\/RhythmDays-)/.test(path)||
- (date&&/^\/Nocket\/(Journal\/|Plan\/(Day|Week)-|System\/(Habits|RhythmTicks)-)/.test(path))||
+ if(/^\/Nocket\/Plan\/Tasks\/(Star|Task)-\d+\.txt$/i.test(path)||/^\/Nocket\/(Plan\/(?:Rhythm|Practice)-|System\/(?:RhythmDays|Cycle)-)/.test(path)||
+ (date&&/^\/Nocket\/(Journal\/|Plan\/(Day|Week)-|System\/(Habits|RhythmTicks|Check)-)/.test(path))||
  ['-14','0','28'].some(n=>path==='/Nocket/Plan/Year-'+dateAt(+n,today).getFullYear()+'.txt'))core.push(f);
  }
  const latestNotes=new Map();
@@ -1220,7 +1297,7 @@ $('putBooks').onclick=()=>run(async()=>{
 });
 
 let weekRoot='',weekData=new Map(),focusWeek='',weekDrafts=new Map(),yearDrafts=new Map(),dataExpiry=0,weekYear='',loadedSchedule='';
-const prompts=['phraseWeek','grateful','release','priority1','priority2','priority3','being1','being2','being3','learned'];
+const prompts=['phraseWeek','grateful','release','priority1','priority2','priority3','being1','being2','being3','learned','weekMemo'];
 const dayKey=(base,n)=>ymd(dateAt(n,new Date(base+'T12:00:00')));
 const mondayKey=k=>dayKey(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
 const wk=n=>dayKey(focusWeek,n);
@@ -1234,7 +1311,7 @@ function weekStatus(s,bad=false){
  }
 }
 const weeklyNotePath=/^\/Nocket\/Notes\/Week of (\d{4}-\d\d-\d\d)(?: \((\d+)\))?\.md$/;
-const weeklyLabels=[['Word of the year','wordYear'],['Phrase of the week','phraseWeek'],['Intention 1','being1'],['Intention 2','being2'],['Intention 3','being3'],['1','priority1'],['2','priority2'],['3','priority3'],['Grateful for','grateful'],['Learned','learned'],['Letting go','release']];
+const weeklyLabels=[['Word of the year','wordYear'],['Phrase of the week','phraseWeek'],['Intention 1','being1'],['Intention 2','being2'],['Intention 3','being3'],['1','priority1'],['2','priority2'],['3','priority3'],['Grateful for','grateful'],['Notes','weekMemo'],['Learned','learned'],['Letting go','release']];
 function latestWeek(k){
  let last=null;
  for(const [path,text] of weekData){
@@ -1263,12 +1340,9 @@ function focusPreview(){
  const panel=$('focusPreview');panel.replaceChildren();
  const read=id=>$(id).value.trim();
  const phrase=read('phraseWeek');
- if(phrase)panel.append(piece('p',phrase));
- for(const [key,label] of [['being','Intentions'],['priority','Priorities']]){
- const values=[1,2,3].map(n=>read(key+n)).filter(Boolean);
- if(values.length)panel.append(piece('b',label),piece('div',values.join('\n')));
- }
- if(!panel.children?.length&&!phrase&&!['being','priority'].some(k=>[1,2,3].some(i=>read(k+i))))panel.append(piece('p','How do I want to show up this week?'));
+ panel.append(piece('p',phrase||'How do I want to show up this week?'));
+ const intentions=[1,2,3].map(i=>read('being'+i)).filter(Boolean);
+ if(intentions.length)panel.append(piece('div',intentions.join(' · ')));
 }
 function showSaved(){
  const list=$('noteHistory');list.replaceChildren();
@@ -1298,6 +1372,94 @@ function chooseWeek(date){
  $('wordYear').value=yearDrafts.get(pathWord())??field(pathWord());
  weekStatus('');showWeek();
 }
+const practicePath=n=>planDir+'/Practice-'+n+'.txt',checkPath=d=>'/Nocket/System/Check-'+d+'.txt';
+const practiceList=()=>[1,2,3,4,5].map(i=>field(practicePath(i)).split('\n')[0]);
+function checkMask(d){
+ const val=field(checkPath(d));
+ return !weekData.has(checkPath(d))?0:/^\d{1,2}$/.test(val)&&+val<=63?+val:-1;
+}
+function trackLive(){return !!(flowReady&&weekRoot&&weekRoot===root&&ready)}
+async function compareField(p){
+ const dir=p.substring(0,p.lastIndexOf('/')),name=p.split('/').pop();
+ const found=(await list(dir)).find(f=>f.name.toLowerCase()===name.toLowerCase());
+ const old=found?await pull(p):null;
+ if((old?new TextDecoder().decode(old):undefined)!==weekData.get(p))throw Error('The X4 has changed. Load from X4 again.');
+ return old;
+}
+async function storeField(p,value){
+ const old=await compareField(p),dir=p.substring(0,p.lastIndexOf('/')),name=p.split('/').pop(),bytes=enc.encode(value);
+ if(!old)await stageNew(dir,name,bytes);
+ else{
+ await upload('/Nocket/Trash',name+'-'+crypto.randomUUID()+'.txt',old);
+ await compareField(p);
+ const body=new FormData();body.append('file',new Blob([bytes]),name);
+ await request('/upload?path='+encodeURIComponent(dir)+'&overwrite=1',{method:'POST',body});
+ if(new TextDecoder().decode(await pull(p))!==value)throw Error('Could not verify. Check the copy in Trash.');
+ }
+ weekData.set(p,value);
+}
+function tracking(fn){
+ return run(async()=>{
+ const msg=$('markResult');msg.textContent='';
+ try{
+ if(!trackLive())throw Error('Connect and load from X4 with Nooket 0.21 or later.');
+ await plannerGuard();await fn();showWeek();
+ }catch(e){msg.textContent=e.message;msg.scrollIntoView?.({block:'nearest'})}
+ });
+}
+function markDay(d,bit){
+ return tracking(async()=>{
+ const old=checkMask(d);
+ if(!inWindow(d)||d>ymd(new Date())||old<0)throw Error('Check the date and daily record.');
+ if(bit<5)await compareField(practicePath(bit+1));
+ await storeField(checkPath(d),String(old^(1<<bit)));
+ });
+}
+function markButton(k,bit,title){
+ const val=checkMask(k),active=val>=0&&!!(val&(1<<bit)),dot=bit===5;
+ const b=piece('button',dot?(active?'●':'·'):(active?'●':'○'));b.type='button';
+ b.className=dot?'dotKey':'tickKey';b.setAttribute('aria-label',title+' '+fmtDay(k));b.setAttribute('aria-pressed',String(active));
+ const can=trackLive()&&inWindow(k)&&k<=ymd(new Date())&&val>=0;
+ if(can)b.onclick=()=>markDay(k,bit);
+ else b.setAttribute('aria-disabled','true');
+ return b;
+}
+function showPractices(days){
+ const grid=$('habitsGrid'),row=piece('div','');
+ row.append(piece('b','Daily habits'),...Array.from('MTWTFSS',s=>piece('span',s)));grid.append(row);
+ practiceList().forEach((label,n)=>{
+ const line=piece('div',''),b=piece('button',label||'+ Habit');b.className='habitName';
+ b.onclick=()=>tracking(async()=>{
+ const value=window.prompt('Daily habit '+(n+1)+' · Renaming keeps previous ticks.',label);
+ if(value===null||value.trim()===label)return;
+ const name=value.trim();
+ if(!name||enc.encode(name).length>80||/[\x00-\x1f]/.test(name))throw Error('Enter a short habit name.');
+ if(practiceList().some(x=>taskKey(x)===taskKey(name)))throw Error('This habit already exists.');
+ await storeField(practicePath(n+1),name+'\n');
+ });
+ line.append(b);for(const d of days.slice(0,7))line.append(label?markButton(d.k,n,label):piece('span','–'));
+ grid.append(line);
+ });
+ $('habitTip').textContent=trackLive()?'Select a name to edit it. Marks save directly to your X4.':'Load from X4 with firmware 0.21 to edit daily habits.';
+}
+function taskSummary(tasks){
+ const order=[[],[],[]];
+ for(const t of tasks)order[t.pin?0:2].push((t.pin?'★ ':'○ ')+t.title);
+ const now=new Date(),day=ymd(now),dow=(now.getDay()+6)%7;
+ const marks=Number(field('/Nocket/System/Habits-'+day+'.txt'))|(Number(field('/Nocket/System/RhythmTicks-'+day+'.txt'))<<3);
+ for(const r of weeklyModel().rhythms){
+ const raw=field('/Nocket/System/Cycle-'+r.slot+'.txt');
+ if(!raw&&!flowReady)continue;
+ const [,,since,pin]=raw.split(' ').map(Number);
+ if(marks&r.bit)continue;
+ const due=r.mask&(1<<dow);
+ if(!since&&!due)continue;
+ order[pin?0:due?1:2].push((pin?'★ ':due?'↻ ':'○ ')+r.name);
+ }
+ const rows=order.flat();
+ return rows.length?'Today · '+fmtDay(day)+'\n'+rows.join('\n'):'';
+}
+
 function weeklyModel(){
  const schedule=new Map(),rhythms=[],tasks=[];
  for(const line of $('rows').value.split(/\r?\n/).flatMap(splitNight)){
@@ -1345,7 +1507,11 @@ function showWeek(){
  for(const filled of slots){const part=piece('em','');if(filled)part.className='on';bar.append(part)}
  button.append(piece('b',Number(k.slice(8))),bar);
  button.onclick=()=>openEntry(k);
- $('weekGrid').append(button);
+ const cell=piece('div','');cell.className='dateCell';
+ cell.append(markButton(k,5,'Dot'),button);
+ const notes=piece('span','');notes.className='entries';
+ for(const e of events)notes.append(piece('span',e));
+ button.append(notes);$('weekGrid').append(cell);
  const row=piece('button','');row.className='ledger'+(k===today?' today':'');
  row.setAttribute('aria-label',fmtDay(k)+' '+events.join(' ')+' Add entry');
  const date=piece('span',dow);date.append(piece('b',Number(k.slice(8))));
@@ -1362,15 +1528,7 @@ function showWeek(){
  if(practiceSource.startsWith('Sync copy')&&focusWeek<dateInput.min)$('journalSource').textContent+=' · Sync starts '+fmtDay(dateInput.min);
  if(!poems)$('haikuList').append(piece('small',!practiceSource?'Load your X4 or a Sync copy to see this week’s entries.': 'No daily entries in this copy for the selected week.'));
  showSaved();
- if(rhythms.length){
- const row=piece('div','');row.append(piece('b','Rhythms'),...Array.from('MTWTFSS',n=>piece('span',n)));$('habitsGrid').append(row);
- for(const r of rhythms){
- const line=piece('div','');line.append(piece('b',r.name));
- days.slice(0,7).forEach((d,i)=>line.append(piece('span',d.marks&r.bit?'●':r.mask&(1<<i)?'○':'–')));
- $('habitsGrid').append(line);
- }
- $('habitsGrid').append(piece('small','● Done   ○ Scheduled   – Off · Uses your current rhythm schedule.'));
- }
+ showPractices(days);
  focusPreview();showPriorities();showRhythms(rhythms);
  if($('fold').open){drawPaper();renderFoldFields()}else $('paperPreview').replaceChildren();
 }
@@ -1432,7 +1590,7 @@ $('fold').onclose=()=>{
 
 function drawPaper(){
  const {days,rhythms}=weeklyModel(),warnings=[],hidden=$('privatePaper').checked;
- const d={month:focusWeek.slice(0,7),repeatDays:'No',start:focusWeek,printYear:focusWeek.slice(0,4),word:$('wordYear').value,phrase:$('phraseWeek').value,symbol:'Wheat',count:20,style:'Weekdays',boxes:'Yes',notes:'Dots',habits:rhythms.map(r=>r.name).join('\n'),tasks:[1,2,3].map(i=>$('priority'+i).value).join('\n')};
+ const d={month:focusWeek.slice(0,7),repeatDays:'No',start:focusWeek,printYear:focusWeek.slice(0,4),word:$('wordYear').value,phrase:$('phraseWeek').value,symbol:'Wheat',count:20,style:'Weekdays',boxes:'Yes',notes:'Dots',habits:practiceList().filter(Boolean).join('\n'),tasks:[1,2,3].map(i=>$('priority'+i).value).join('\n')};
  const repeats=[];
  days.forEach(({k,events},i)=>{
  
@@ -1467,7 +1625,7 @@ function drawPaper(){
  $('printWarnings').textContent=(warnings.length?'Extra lines won’t fit on '+warnings.join(', ')+'. ':'')+(wk(13)>dateInput.max?'The second week extends beyond your planning window. ':'')+'Check the sheet before printing.';
  return svg;
 }
-const relevant=p=>/^\/Nocket\/(?:Journal\/\d{4}-\d\d-\d\d\.md|Plan\/(?:(?:Day|Week|Year|Rhythm)-[\d-]+|Tasks\/(?:Star|Task)-\d+)\.txt|System\/(?:RhythmDays|Habits|RhythmTicks)-[\d-]+\.txt)$/.test(p);
+const relevant=p=>/^\/Nocket\/(?:Journal\/\d{4}-\d\d-\d\d\.md|Plan\/(?:(?:Day|Week|Year|Rhythm|Practice)-[\d-]+|Tasks\/(?:Star|Task)-\d+)\.txt|System\/(?:RhythmDays|Habits|RhythmTicks|Cycle|Check)-[\d-]+\.txt)$/.test(p);
 function discardLoaded(){
  practiceSource='';weekRoot='';weekData.clear();weekDrafts.clear();yearDrafts.clear();focusWeek='';dataExpiry=0;
 }
@@ -1553,7 +1711,7 @@ async function saveHeadings(){
 async function reviewNote(){
  await requireNocket();
  const parts=weeklyLabels;
- if(!parts.slice(2).some(([,id])=>$(id).value.trim()))throw Error('Write an intention, priority or reflection first.');
+ if(!parts.slice(2).some(([,id])=>$(id).value.trim()))throw Error('Write an intention, priority, note or reflection first.');
  const text=['# Week of '+focusWeek,...parts.filter(([,id])=>$(id).value.trim()).map(([label,id])=>label+' — '+$(id).value.trim().replace(/\n/g,'\n    '))].join('\n\n');
  const bytes=enc.encode(text);if(bytes.length>4096)throw Error('Shorten the review to fit a 4096-byte note.');
  const dir='/Nocket/Notes',entries=await list(dir);
@@ -1566,7 +1724,10 @@ async function reviewNote(){
  if(!confirm('Save '+name+' as a new note on '+root+'?'))return;
  await upload(dir,name,bytes);weekData.set(dir+'/'+name,text);showSaved();weekStatus('Verified in Journal → Note library · '+name);
 }
-let plannerReady=false;
+let plannerReady=false,flowReady=false;
+function pinnedCycles(){
+ return [...weekData].filter(([p,v])=>/\/System\/Cycle-\d+\.txt$/.test(p)&&+v.trim().split(/\s+/)[3]>0).length;
+}
 const taskDir='/Nocket/Plan/Tasks',taskPattern=/^\/Nocket\/Plan\/Tasks\/(Star|Task|Done)-(\d{6})\.txt$/;
 const taskKey=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
 function openTasks(){
@@ -1580,8 +1741,8 @@ function openTasks(){
 function showPriorities(){
  const now=focusWeek===mondayKey(ymd(new Date())),tasks=openTasks();
  $('pinWeek').hidden=!now||!weekRoot||weekRoot!==root||!plannerReady;
- $('pinHelp').textContent=now?$('pinWeek').hidden?'Use Load from X4 with firmware 0.13 or later to review pins. You can draft priorities offline.':'Use any open task or enter a new one. Review pins updates Today only after confirmation. Pins carry forward until completed or unpinned.':'These are weekly intentions. You can pin them on Today when this week arrives.';
- $('taskList').textContent=tasks.length?'On the X4 now\n'+tasks.map(t=>(t.pin?'★ ':'○ ')+t.title).join('\n'):'';
+ $('pinHelp').textContent=now?$('pinWeek').hidden?'Load from X4 to review pins. You can draft priorities offline.':'Choose an open task or enter a new one. Pin rhythms on the reader. Review pins updates Today only after confirmation. Pins carry forward until completed or unpinned.':'These are weekly intentions. You can pin them on Today when this week arrives.';
+ $('taskList').textContent=taskSummary(tasks);
  $('taskOptions').replaceChildren();
  for(const t of tasks){const o=piece('option',t.title);o.value=t.title;$('taskOptions').append(o)}
  $('usePins').hidden=!now||!tasks.some(x=>x.pin);
@@ -1610,6 +1771,12 @@ async function pinWeek(){
  const labels=[1,2,3].map(i=>$('priority'+i).value.trim()).filter(Boolean);
  if(!labels.length)throw Error('Choose at least one priority. Unpin individual tasks on the X4.');
  if(new Set(labels.map(taskKey)).size!==labels.length)throw Error('Choose different priorities.');
+ if(flowReady){
+ const rows=await list('/Nocket/System');
+ for(const r of rows.filter(r=>/^Cycle-\d+\.txt$/.test(r.name)))await compareField('/Nocket/System/'+r.name);
+ if(labels.length+pinnedCycles()>3)throw Error('A rhythm is pinned on X4. Leave room within the three priorities.');
+ if(labels.some(v=>weeklyModel().rhythms.some(r=>taskKey(r.name)===taskKey(v))))throw Error('Pin a rhythm directly from the X4 task list.');
+ }
  const tasks=openTasks(),folder=await list(taskDir);
  const all=folder.filter(f=>/^(Star|Task|Done)-\d{6}\.txt$/.test(f.name));
  if(new Set(all.map(f=>f.name.slice(5,11))).size!==all.length)throw Error('Duplicate task numbers on X4. Check your backup first.');
@@ -1685,7 +1852,7 @@ async function createRhythm(){
  while(i<=21&&(names.has('rhythm-'+i+'.txt')||days.has('rhythmdays-'+i+'.txt')))i++;
  if(i>21)throw Error('No free rhythm slots. Review the 21 slots on your X4.');
  const selected=repeatKeys.filter((_,n)=>mask&(1<<n));
- const crowded=selected.filter(day=>weeklyModel().rhythms.filter(r=>r.mask&(1<<repeatKeys.indexOf(day))).length>=3);
+ const crowded=flowReady?[]:selected.filter(day=>weeklyModel().rhythms.filter(r=>r.mask&(1<<repeatKeys.indexOf(day))).length>=3);
  const message=crowded.length?'\nToday shows three rhythms. Open the library for extras on '+crowded.join(', ')+'.':'';
  if(!confirm('Create “'+title+'” on the X4 every '+selected.join(', ')+'?'+message))return;
  const file='Rhythm-'+i+'.txt',schedule='RhythmDays-'+i+'.txt';
@@ -1753,7 +1920,7 @@ function showRhythms(rhythms){
  }$('rhythmRows').append(row);
  }
  const live=!!(weekRoot&&weekRoot===root&&plannerReady);
- $('rhythmHelp').textContent=live?rhythms.length+' / 21 rhythms. Clear all days to pause. Today shows the first three due.':'Connect and load from X4 to save rhythms. You can prepare a new one here first.';
+ $('rhythmHelp').textContent=live?rhythms.length+' / 21 rhythms. Clear all days to pause. Missed rhythms stay in Tasks on 0.21.':'Connect and load from X4 to save rhythms. You can prepare a new one here first.';
  $('addRhythm').textContent=live?'Create on X4':'Load X4 to continue';
  $('addRhythm').onclick=()=>live?rhythmWork(createRhythm):rhythmWork(async()=>{
  if(!ready){$('pair').open=true;$('pair').scrollIntoView?.({block:'nearest'});return 'Connect your X4 first, then load your rhythms here.'}
@@ -2063,7 +2230,7 @@ function reader(value){
  let [a,b]=parts.map(Number);
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
-function reset(){plannerReady=false;if(deviceAt)closeLibrary();
+function reset(){flowReady=false;plannerReady=false;if(deviceAt)closeLibrary();
  clearBooks();resetBackup();weekRoot='';if(focusWeek){pendingDays.clear();showPriorities();showRhythms(weeklyModel().rhythms)}$('pairLabel').textContent='Connect X4';ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
@@ -2082,7 +2249,7 @@ $('pairForm').onsubmit=e=>{
  try{
  const info=await(await request('/api/status',{signal:AbortSignal.timeout(22000)})).json();
  if(info?.firmwareFamily!=='crosspoint'||info.device!=='X4')throw Error('Wrong reader');
- nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));plannerReady=/nocket-(?:0\.(?:1[3-9]|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
+ nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));plannerReady=/nocket-(?:0\.(?:1[3-9]|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));flowReady=/nocket-(?:0\.(?:2[1-9]|[3-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
  $('hint').textContent='Leave File Transfer open until transfers finish.';
  $('pairLabel').textContent='Connected';$('pair').open=false;dismiss();
  try{localStorage.setItem('beam-reader',root.slice(7))}catch{}
