@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nooket · A little nook in your pocket</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cpath%20fill%3D%22%233c4439%22%20d%3D%22M10%2096V44a40%2040%200%200%201%2080%200v52H72V44a22%2022%200%200%200-44%200v52Z%22%2F%3E%0A%3Ccircle%20fill%3D%22%23b65a39%22%20cx%3D%2250%22%20cy%3D%2256%22%20r%3D%2211%22%2F%3E%3C%2Fsvg%3E">
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nooket · A little nook in your pocket</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20280%20327%22%3E%0A%3Cpath%20fill%3D%22%233d3d2b%22%20d%3D%22M0%20320V139C0%2062%2062%200%20140%200S280%2062%20280%20139V280Q280%20300%20262%20308L240%20317Q237%20318%20237%20315V139C237%2081%20195%2034%20140%2034S42%2081%2042%20139V320Q42%20327%2035%20327H7Q0%20327%200%20320Z%22%2F%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#192d2a;font:16px/1.45 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #d4dad3}strong{font-size:23px;letter-spacing:-1px}strong b{color:#00755f}#connection{font-size:14px;color:#006652}nav{margin:24px 0;gap:5px}button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;font-weight:600}button{border:0;background:#e5e9e2;padding:10px 15px;border-radius:9px}nav button{background:none}button[aria-pressed=true],.primary{background:#006754;color:white}button:disabled{opacity:.5;cursor:wait}section{background:white;border:1px solid #dde1d9;border-radius:18px;padding:24px;min-width:0}#compose{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}h1{font:normal 34px Georgia;margin:0 0 10px;letter-spacing:-1px}p,small{color:#51635f;margin:8px 0 16px}input,textarea{background:#f9faf7;border:1px solid #ccd4cb;border-radius:9px;padding:12px;width:100%;margin:8px 0 14px}textarea{resize:vertical;min-height:235px;line-height:1.55}label{font-size:14px;font-weight:600}aside{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}canvas{width:min(100%,296px);height:auto;display:block;border:10px solid #202c2b;border-radius:14px;box-shadow:0 12px 24px #28383118;background:white}#report{position:sticky;bottom:6px;border-radius:10px;background:#deeee6;padding:14px;overflow-wrap:anywhere;white-space:pre-line}#report.bad{background:#fbe3db;color:#7a2913}#report:empty,[hidden]{display:none!important}.item{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}#track{margin-top:12px;font-size:14px}a{color:#006754}footer{font-size:13px;margin-top:20px;color:#566}input[type=file]{font-size:14px}button:hover{filter:brightness(.94)}@media(max-width:700px){main{padding:14px}#compose{grid-template-columns:1fr}section{padding:16px}nav{margin:12px 0}nav button{padding:9px}aside{margin-top:10px}h1{font-size:29px}textarea{min-height:155px}header{padding-bottom:12px}}
 
@@ -507,7 +507,7 @@ header{height:auto}
 @media screen{
  #welcome:not([hidden])~main{display:none}
  #welcome:not([hidden]){display:flex;min-height:100vh;min-height:100svh;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;background:#faf9f6;color:#242421;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
- #welcome .archMark{width:clamp(68px,8vw,96px);height:auto}
+ #welcome .archMark{width:clamp(56px,6.5vw,78px);height:auto}
  #welcome .wordmark{font-size:19px;font-weight:550;letter-spacing:-.045em;margin:14px 0 clamp(32px,6vh,58px)}
  #nookTitle{font:600 clamp(40px,6vw,80px)/1.06 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.065em;margin:0;color:inherit;text-wrap:balance;outline:none}
  #welcome p{font:400 clamp(17px,1.65vw,22px)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.025em;margin:18px 0 34px;color:#646460;text-wrap:balance;max-width:31ch}
@@ -522,9 +522,8 @@ header{height:auto}
 }
 </style>
 <section id=welcome hidden aria-labelledby=nookTitle>
-<svg class="archMark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<path fill="#3c4439" d="M10 96V44a40 40 0 0 1 80 0v52H72V44a22 22 0 0 0-44 0v52Z"/>
-<circle fill="#b65a39" cx="50" cy="56" r="11"/></svg>
+<svg class="archMark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 327">
+<path fill="#3d3d2b" d="M0 320V139C0 62 62 0 140 0S280 62 280 139V280Q280 300 262 308L240 317Q237 318 237 315V139C237 81 195 34 140 34S42 81 42 139V320Q42 327 35 327H7Q0 327 0 320Z"/></svg>
 <div class=wordmark>Nooket</div>
 <h1 id=nookTitle tabindex=-1>A nook in <span>your pocket.</span></h1>
 <p>Slow down. Read, plan and reflect on paper or e-ink.</p>
@@ -541,9 +540,8 @@ if(location.hash==='#welcome'||!location.hash){
  }
 }
 </script>
-<main><header><div class=brand><svg width="32" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<path fill="#3c4439" d="M10 96V44a40 40 0 0 1 80 0v52H72V44a22 22 0 0 0-44 0v52Z"/>
-<circle fill="#b65a39" cx="50" cy="56" r="11"/></svg>Nooket<button id=helpOpen aria-label="Nooket guide" aria-haspopup=dialog>?</button></div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
+<main><header><div class=brand><svg width="28" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 327">
+<path fill="#3d3d2b" d="M0 320V139C0 62 62 0 140 0S280 62 280 139V280Q280 300 262 308L240 317Q237 318 237 315V139C237 81 195 34 140 34S42 81 42 139V320Q42 327 35 327H7Q0 327 0 320Z"/></svg>Nooket<button id=helpOpen aria-label="Nooket guide" aria-haspopup=dialog>?</button></div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
 <div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
 <button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
@@ -706,7 +704,7 @@ if(location.hash==='#welcome'||!location.hash){
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.24.4 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
+<footer><span>Nooket &nbsp; / &nbsp; 0.24.5 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
