@@ -461,17 +461,79 @@ header{height:auto}
 #books .danger,#fileChoice .danger{color:#903d30;background:#f7e9de}
 #books .bad{color:#903d30}
 @media(max-width:520px){.fileRow span{flex-basis:110px}.fileRow button{padding:8px 12px}.fileRow small{margin:2px 0}}
+#welcome:not([hidden]){display:flex;align-items:center;gap:8px 16px;padding:10px 16px;margin:16px 0 0;border:0;border-left:3px solid #99502f;font-size:14px;color:var(--ink)}
+#welcome b{margin-right:6px}
+#welcome button{background:none;padding:0;min-width:42px;font-size:23px}
+#ritual #season{padding:32px 0 18px}
+.planTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+#ritual #reference{margin:0;padding:0;border:0;min-width:0}
+#ritual #reference summary{font:500 15px system-ui;display:flex;gap:10px;align-items:center;width:fit-content;min-height:44px;padding:0 10px 0 0;color:var(--ink)}
+#ritual #reference summary:after{margin-left:5px}
+#ritual #reference[open]{flex:1 1 100%;background:#fffaf1;border:1px solid var(--line);padding:12px 20px}
+#googleView input{flex:1 1 220px;min-width:0}
+#googleView .line{display:flex;flex-wrap:wrap;gap:10px}
+#weekSource:not(:empty){margin:0 0 18px;color:var(--dim);font-size:14px}
+.planTools .loadbar{margin:0}
+#ritual .loadbar button,#tabs button,#books button,#welcome button,#pair summary{min-height:44px}
+#books h2{margin-top:38px}
+#books p{margin-block:10px 18px}
+#ritual #utilities>div{padding:24px 12px}
+#ritual #utilities .exchange{padding:12px 0}
+#ritual #utilities .exchange p{margin:0}
+#ritual #utilities #editPlan{margin-top:0}
+#ritual #utilities button:not(#editFold){min-height:44px}
+#ritual #spread .track small:empty{display:none}
+:focus-visible{outline:2px solid #8a4329;outline-offset:3px}
+@media(max-width:650px){
+#ritual #season{padding:24px 0 12px}
+.planTools .loadbar{width:100%}
+.planTools .loadbar>div{display:flex;width:100%}
+.planTools .loadbar button{flex:1}
+#ritual #reference[open]{padding:10px 14px}
+#ritual #utilities>div{padding:14px 0}
+#welcome:not([hidden]){position:relative;display:block;padding:12px 42px 12px 14px}
+#welcome b{display:block}
+#welcome a{display:inline-block;margin-top:6px}
+#welcome button{position:absolute;top:0;right:0}
+#tabs{overflow-x:auto;gap:12px}
+#tabs button{flex-shrink:0}
+}
+#helpOpen{display:grid;place-items:center;width:36px;height:44px;padding:0;background:none;font:500 15px system-ui;color:#674f3b}
+#helpOpen:focus-visible,#helpOpen:hover{background:#fffaf1}
+#quickGuide{width:min(92vw,480px);max-height:85dvh;border:1px solid var(--line);padding:24px;border-radius:10px;background:#fffaf1;color:var(--ink)}
+#quickGuide::backdrop{background:#241b1166}
+#quickGuide form{float:right}
+#quickGuide button{min-width:42px;min-height:42px;background:none;font-size:22px;padding:0}
+#quickGuide summary{padding:14px 0;font-weight:550}
+#quickGuide summary:before{content:'+';display:inline-block;width:24px}
+#quickGuide [open] summary:before{content:'−'}
+#quickGuide details{border-top:1px solid var(--line);padding:0;margin:0}
+#quickGuide p,#quickGuide a{font-size:15px;line-height:1.6}
+#quickGuide a{display:inline-block;margin-bottom:16px}
+@media(max-width:360px){.brand{gap:3px}#pair summary{padding-inline:8px}}
 </style>
-<main><header><div class=brand><svg xmlns="http://www.w3.org/2000/svg" width="38" height="36" viewBox="0 0 42 38" aria-hidden="true"><g stroke="#42463b" stroke-width="1.55" stroke-linejoin="round"><path fill="#fefdf3" d="M2 35L7 10l10-7-5 25zM25 35l5-25 10-7-5 25z"/><path fill="#ccc8b8" d="M2 35L7 10l7 9zM40 3l-5 25-7-9z"/><path fill="#fffdf4" d="M7 10l10-7 18 25-10 7z"/><path fill="#e8e5d9" d="M7 10l28 18-10 7z"/></g></svg>Nooket</div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
+<main><header><div class=brand><svg xmlns="http://www.w3.org/2000/svg" width="38" height="36" viewBox="0 0 42 38" aria-hidden="true"><g stroke="#42463b" stroke-width="1.55" stroke-linejoin="round"><path fill="#fefdf3" d="M2 35L7 10l10-7-5 25zM25 35l5-25 10-7-5 25z"/><path fill="#ccc8b8" d="M2 35L7 10l7 9zM40 3l-5 25-7-9z"/><path fill="#fffdf4" d="M7 10l10-7 18 25-10 7z"/><path fill="#e8e5d9" d="M7 10l28 18-10 7z"/></g></svg>Nooket<button id=helpOpen aria-label="Nooket guide" aria-haspopup=dialog>?</button></div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
 <div class=line><input id=ip aria-label="Reader address" placeholder="Reader IP or crosspoint.local" required autocomplete=off autocapitalize=off spellcheck=false>
 <button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
-<a id=checkReader target=_blank rel="noopener noreferrer">Check X4 status ↗</a><small id=hint role=status>Connect sets Today from this browser on supported X4s. Allow local network access if prompted. If your browser blocks the connection, use X4 file manager.</small></form></details>
-</header><div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
+<a id=checkReader target=_blank rel="noopener noreferrer">Check X4 status ↗</a><small id=hint role=status>Allow local network access. Connecting sets the date on supported readers.</small></form></details>
+</header>
+<dialog id=quickGuide aria-labelledby=guideTitle>
+<form method=dialog><button aria-label="Close guide" autofocus>×</button></form>
+<h2 id=guideTitle>Start with Nooket</h2>
+<p>Plan a week here or pair an original Xteink X4. No Nooket account is needed.</p>
+<details open><summary>Connect your reader</summary>
+<p>On the X4, open File Transfer → Join Network. Join the same trusted Wi-Fi on your phone or computer. Choose Connect X4 and enter the address shown on the reader.</p>
+<a href="./install/" target=_blank rel="noopener">Check firmware and update instructions ↗</a></details>
+<details><summary>Plan your week</summary><p>Choose Load from X4 before editing an existing week. Open Google Calendar for reference and add the events you want by hand. Send appointments and save your weekly note separately. Unsent drafts stay in this tab.</p></details>
+<details><summary>Read, write and manage files</summary><p>Find daily writing in Journal. Send a quick note from Write or a QR code from Wallet. In Books, choose Browse files to save a copy or delete a file from the X4.</p></details>
+<details><summary>Sync or back up?</summary><p>Sync keeps a temporary copy in this browser for up to 14 days. Anyone using this browser profile can read it. For a lasting copy, choose Backup on your computer and save the ZIP.</p></details>
+</dialog><aside id=welcome hidden><div><b>New to Nooket?</b> Plan here or connect your Xteink X4.</div><a href="./install/">Check firmware ↗</a><button id=dismiss type=button aria-label="Dismiss welcome">×</button></aside>
+<div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
 <section id=shelf hidden>
 <div class=shelfHead><div><h1>Journal</h1><p>Daily writing, haikus and weekly reflections.</p></div>
 <div class=line><button class=primary id=jDevice>Browse X4</button><button id=jSync>Use Sync copy</button><button id=jFolder>Open backup</button><input id=jFolderFiles hidden type=file multiple webkitdirectory></div></div>
-<div id=jStatus role=status>Choose your reader, a recent Sync copy or an extracted backup folder. The folder stays on this device.</div>
+<div id=jStatus role=status>Choose where to read from. Backup folders stay on this device.</div>
 <div id=jWorkspace hidden>
 <div class=readingTools><label>Show<select id=jKind><option value="">All entries</option><option>Daily journal</option><option>Daily haikus</option><option>Weekly notes</option><option>Note library</option><option>Task history</option><option>Rhythm history</option></select></label>
 <label>Year<select id=jYear></select></label><label>Month<select id=jMonth></select></label>
@@ -483,12 +545,12 @@ header{height:auto}
 </div></section>
 <section id=books hidden><h1>Books &amp; files</h1>
 <dialog id=fileChoice aria-labelledby=choiceTitle aria-describedby=choiceDetail><h2 id=choiceTitle></h2><p id=choiceDetail></p><div id=choiceActions></div></dialog>
-<p>Choose DRM-free EPUBs on your phone or computer. Keep File Transfer open and this screen awake until verification finishes.</p>
+<p>Send DRM-free EPUBs. Keep File Transfer open and your screen awake.</p>
 <label for=bookFiles>EPUB files</label><input id=bookFiles type=file multiple accept=".epub,application/epub+zip">
 <div class=line><button class=primary id=putBooks>Send to X4</button></div>
-<p>Books go into /Books. If a name matches, choose Keep both, Skip or Replace.</p>
-<div class=line><button id=getBooks>List books on X4</button><button id=browseFiles>Browse files</button></div>
-<p>Browse books, notes, images and other media. System files, daily journals and planner data stay hidden.</p><p id=fileStatus role=status></p>
+<p>If a name matches, you can keep both, skip or replace.</p>
+<h2>On your X4</h2><div class=line><button id=getBooks>List books</button><button id=browseFiles>Browse files</button></div>
+<p><small>Get a copy or delete a file. Journals, plans and system files stay hidden.</small></p><p id=fileStatus role=status></p>
 <div id=bookShelf></div></section>
 <div id=compose><section>
 <h1 id=head></h1><p id=desc></p>
@@ -499,7 +561,7 @@ header{height:auto}
 </section><aside><canvas id=screen width=480 height=800></canvas>
 <div class=line id=track><button id=prev aria-label="Previous page">‹</button><span id=counter></span><button id=next aria-label="Next page">›</button></div></aside></div>
 <section id=backup hidden><h1>Backup</h1>
-<p>Keep a dated master ZIP on your computer. Includes visible Nooket writing, journals, tasks, history, notebooks, favourites, planning files, cards, legacy notes and clippings.</p>
+<p>Save a dated ZIP on your computer.</p><details><summary>What’s included?</summary><p>Visible Nooket writing, journals, tasks, history, notebooks, favourites, planning files, cards, legacy notes and clippings.</p></details>
 <p id=backupTime></p>
 <label class=calCheck><input type=checkbox id=withBooks>EPUBs in /Books and the card root</label>
 <label class=calCheck><input type=checkbox id=withWallet>Wallet and QR images, including the pinned pass reference</label>
@@ -521,7 +583,18 @@ header{height:auto}
 <div id=eyebrow>Weekly planner</div>
 <h1 id=monthTitle></h1>
 <div id=weekNav><button id=weekPrev aria-label="Previous week">‹</button><strong id=weekRange></strong><button id=weekNext aria-label="Next week">›</button><button id=weekNow>This week</button></div></div>
-<div class=loadbar><span id=weekSource>Load your schedule, journal and habits.</span><div><button id=loadWeek>Load from X4</button><button id=fromCache>Use Sync copy</button></div></div><p role=status id=ritualStatus></p>
+<div class=planTools><details id=reference><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20V21H4ZM4 9H20M8 2V6M16 2V6M8 13H10M14 13H16M8 17H10"/></svg>Google Calendar</summary><form id=googleView>
+<label for=calendarEmail>Calendar email</label>
+<div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="you@example.com" autocomplete=email autocapitalize=off spellcheck=false>
+<button class=primary>Show calendar</button><button id=hideGoogle type=button hidden>Close</button></div>
+<small>View only. Show calendar sends this address to Google. Add events to Nooket by hand.</small>
+</form>
+<div id=googlePanel hidden>
+<div id=calendarFrame></div>
+<small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
+<p><a href="#entryBox" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
+</div>
+</details><div class=loadbar><div><button id=loadWeek>Load from X4</button><button id=fromCache>Use Sync copy</button></div></div></div><div id=weekSource role=status></div><p role=status id=ritualStatus></p>
 <div id=spread>
 <section class=prepare><h2>Prepare</h2><div id=focusPreview></div><details id=intentions><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V10M12 15C6 15 3 12 3 7C8 7 12 10 12 15ZM12 11C12 5 16 2 21 2C21 8 17 11 12 11Z"/></svg>Weekly intentions</summary>
 <div class=line><label><span id=yearCaption>Word of the year</span><input id=wordYear maxlength=28></label><label>Phrase of the week<input id=phraseWeek maxlength=80></label></div>
@@ -566,7 +639,7 @@ header{height:auto}
 <div class="line journalLoad"><button id=readX>Load from X4</button><button id=readCopy>Use Sync copy</button></div>
 <small>Loads the schedule, journal and weekly fields together.</small><div id=readStatus role=status></div></details>
 <button id=saveReflection hidden>Save</button><div id=reflectionStatus></div></section>
-</div><div id=utilities><div><button id=saveWeek>Save weekly note to X4</button><small>Saves intentions, priorities, notes and reflection together in Journal → Note library. Load from X4 to reopen the latest version. Unsent drafts stay in this tab.</small><div id=intentionStatus role=status></div><details id=history hidden><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12"/></svg>Saved weekly notes <span id=noteCount></span></summary><small>Read-only copies for this week. The newest version number appears first.</small><div id=noteHistory></div></details>
+</div><div id=utilities><div><button id=saveWeek>Save weekly note to X4</button><small>Includes intentions, priorities, notes and reflection. Find it in Journal → Note library.</small><div id=intentionStatus role=status></div><details id=history hidden><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12"/></svg>Saved weekly notes <span id=noteCount></span></summary><small>Read-only copies for this week. The newest version number appears first.</small><div id=noteHistory></div></details>
 </div><div><details id=editPlan><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H20M4 12H20M4 18H20M9 4V8M15 10V14M9 16V20"/></svg>Edit schedule</summary><label for=rows>Browser schedule</label>
 <small>Use 24-hour times. An earlier end time means the next day. Overnight entries are sent as two dated lines.</small>
 <textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
@@ -574,27 +647,16 @@ header{height:auto}
 <button id=savePlanFile type=button>Save for file manager</button>
 <small>Upload the saved file unchanged to /Nocket/Plan/ in X4 file manager. The newest file replaces the displayed browser schedule without checking for other edits. Reader entries stay separate.</small>
 </details><div class=exchange><button id=pushCal class=primary>Send appointments to X4</button>
-<p><small>Save weekly notes, headings and rhythms separately.</small></p></div><details id=reference><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20V21H4ZM4 9H20M8 2V6M16 2V6M8 13H10M14 13H16M8 17H10"/></svg>Google Calendar</summary><form id=googleView>
-<label for=calendarEmail>Google Calendar · View only</label>
-<div class=line><input id=calendarEmail type=email maxlength=254 required placeholder="Your Google Calendar email" autocomplete=email autocapitalize=off spellcheck=false>
-<button class=primary>Show calendar</button><button id=hideGoogle type=button hidden>Close</button></div>
-<small>Use your Google session for reference. Nooket cannot copy or change events in this view.</small>
-</form>
-<div id=googlePanel hidden>
-<div id=calendarFrame></div>
-<small>Private calendar missing? <a href="https://calendar.google.com/calendar/u/0/r" target=_blank rel="noopener noreferrer">Open Google Calendar ↗</a> and check the account in this browser.</small>
-<p><a href="#entryBox" id=toPlan>Write an entry</a> · Choose what belongs in your plan.</p>
-</div>
-</details><button id=editFold aria-haspopup=dialog><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6ZM17 11H18"/></svg>Edit &amp; print Pocket Mod<span aria-hidden=true>↗</span></button>
+<p><small>Sends appointments only.</small></p></div><button id=editFold aria-haspopup=dialog><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6ZM17 11H18"/></svg>Edit &amp; print Pocket Mod<span aria-hidden=true>↗</span></button>
 </div>
 </div></div>
 </section>
 <section id=database hidden><h1>Sync</h1>
-<p>Take a temporary copy of recent writing, active tasks, rhythms and the plan from two weeks ago through four weeks ahead. The X4 keeps the originals.</p>
+<p>Keep a temporary copy on this device. Your originals stay on the X4.</p>
 <small>Up to 40 recent or undated notes and 1 MiB of text per browser. Expires after 14 days and is cleared when Nooket next runs. Anyone using this browser profile can read it. Drafts stay in this tab.</small>
 <div class=line><button id=saveLocal class=primary>Sync with X4</button><button id=readLocal>Open copy</button><button id=forgetLocal>Clear copy</button></div>
 <p id=reviewSync role=status></p>
-<details><summary>More options</summary><p>For a permanent copy, save a dated ZIP on your computer.</p><button id=otherBackup>Backup</button><p id=cacheInfo></p></details>
+<details><summary>What’s included and how to back up</summary><p>Sync covers recent writing, active tasks, rhythms and your plan from two weeks ago through four weeks ahead. For a permanent copy, save a dated ZIP on your computer.</p><button id=otherBackup>Backup</button><p id=cacheInfo></p></details>
 <p id=savedAt></p><label for=searchNotes>Find by folder or filename</label><input type=search id=searchNotes placeholder="Journal, Notes, Plan…" autocomplete=off><label for=localfiles>Saved text files · choose one to review</label><select id=localfiles style="width:100%;padding:10px;font:inherit;margin:10px 0"></select>
 <label for=copyText>Working copy</label><textarea id=copyText></textarea>
 <p>Revisions go to the Inbox as new notes. The original stays intact. This browser and other devices keep separate copies.</p>
@@ -613,8 +675,7 @@ header{height:auto}
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.23.3 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
-</main><div id=printSheet></div>
+<footer><span>Nooket &nbsp; / &nbsp; 0.24 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
@@ -1531,7 +1592,9 @@ function markButton(k,bit,title){
 function showPractices(days){
  const grid=$('habitsGrid'),row=piece('div','');
  row.append(piece('b','Daily habits'),...Array.from('MTWTFSS',s=>piece('span',s)));grid.append(row);
- practiceList().forEach((label,n)=>{
+ const habits=practiceList();
+ if(!trackLive()&&!habits.some(Boolean)){grid.replaceChildren();$('habitTip').textContent='Load from X4 to see your daily habits.';return}
+ habits.forEach((label,n)=>{
  const line=piece('div',''),b=piece('button',label||'+ Habit');b.className='habitName';
  b.onclick=()=>tracking(async()=>{
  const value=window.prompt('Daily habit '+(n+1)+' · Renaming keeps previous ticks.',label);
@@ -1544,7 +1607,7 @@ function showPractices(days){
  line.append(b);for(const d of days.slice(0,7))line.append(label?markButton(d.k,n,label):piece('span','–'));
  grid.append(line);
  });
- $('habitTip').textContent=trackLive()?'Select a name to edit it. Marks save directly to your X4.':'Load from X4 with firmware 0.21 to edit daily habits.';
+ $('habitTip').textContent=trackLive()?'Select a name to edit it. Marks save directly to your X4.':'Load from X4 to track daily habits (Nooket 0.21+).';
 }
 function taskSummary(tasks){
  const order=[[],[],[]];
@@ -2407,7 +2470,9 @@ $('googleView').onsubmit=e=>{
  $('calendarFrame').replaceChildren(frame);
  $('googlePanel').hidden=false;$('hideGoogle').hidden=false;
 };
-$('toPlan').onclick=()=>{$('reference').open=false;openEntry(dateInput.value)};
+$('toPlan').onclick=e=>{e.preventDefault();openEntry(dateInput.value);$('entryBox').scrollIntoView({block:'center'});$('whatPlan').focus()};
+$('reference').ontoggle=()=>{if(!$('reference').open)closeCalendar()};
+$('helpOpen').onclick=()=>$('quickGuide').showModal();
 function dismiss(){$('welcome').hidden=true;try{localStorage.setItem('nocket.intro','done')}catch{}}
 $('dismiss').onclick=dismiss;
 try{$('welcome').hidden=!!(localStorage.getItem('nocket.intro')||localStorage.getItem('beam-reader'))}catch{}
