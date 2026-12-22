@@ -46,9 +46,8 @@
 #calendarFrame iframe{border:0;width:100%;height:clamp(365px,56vh,610px);border-radius:10px;background:white;margin:10px 0}
 #googlePanel p{font-size:14px}#googleView small{display:block}
 header strong{font:32px Georgia;letter-spacing:-1.3px}header strong:after{content:'  /  Plan in your pocket';font:italic 15px Georgia}
-header a, #direct, #welcome a{font-size:14px;text-underline-offset:4px}
+header a, #direct{font-size:14px;text-underline-offset:4px}
 #connection{margin-left:auto}main{max-width:930px}
-#welcome{margin-top:16px;border-block:1px solid #ccd7cd;flex-direction:row;gap:14px;padding:15px 0;flex-wrap:wrap}#welcome div{flex:1 1 260px}
 #tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:18px 0 8px}
 #tabs button{padding:12px 0;font-size:16px}
 #tools{margin:0 0 12px;gap:3px}#tools button{font-size:14px;padding:7px 11px}
@@ -335,7 +334,7 @@ h2{font-size:25px}.sectionTitle,.side>h2{margin-bottom:12px}
 :root{--ink:#332f29;--red:#98462e;--paper:#f4eee3;--line:#d9cebc;--dim:#6d6051}
 #monthTitle{font-size:clamp(34px,4vw,48px)}
 #season{padding:28px 0 22px}
-#ritual input:not([type=checkbox]),#ritual textarea,#pairForm,#welcome{background:#fffaf1;border-color:var(--line)}
+#ritual input:not([type=checkbox]),#ritual textarea,#pairForm{background:#fffaf1;border-color:var(--line)}
 #weekGrid i,.legend i{background:#e2d8c6}
 #weekGrid .on{background:#616d50}
 #ritual summary:hover,.ledger:hover,#weekGrid button:hover{background:#eae1d2}
@@ -461,9 +460,6 @@ header{height:auto}
 #books .danger,#fileChoice .danger{color:#903d30;background:#f7e9de}
 #books .bad{color:#903d30}
 @media(max-width:520px){.fileRow span{flex-basis:110px}.fileRow button{padding:8px 12px}.fileRow small{margin:2px 0}}
-#welcome:not([hidden]){display:flex;align-items:center;gap:8px 16px;padding:10px 16px;margin:16px 0 0;border:0;border-left:3px solid #99502f;font-size:14px;color:var(--ink)}
-#welcome b{margin-right:6px}
-#welcome button{background:none;padding:0;min-width:42px;font-size:23px}
 #ritual #season{padding:32px 0 18px}
 .planTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px}
 #ritual #reference{margin:0;padding:0;border:0;min-width:0}
@@ -474,7 +470,7 @@ header{height:auto}
 #googleView .line{display:flex;flex-wrap:wrap;gap:10px}
 #weekSource:not(:empty){margin:0 0 18px;color:var(--dim);font-size:14px}
 .planTools .loadbar{margin:0}
-#ritual .loadbar button,#tabs button,#books button,#welcome button,#pair summary{min-height:44px}
+#ritual .loadbar button,#tabs button,#books button,#pair summary{min-height:44px}
 #books h2{margin-top:38px}
 #books p{margin-block:10px 18px}
 #ritual #utilities>div{padding:24px 12px}
@@ -491,10 +487,6 @@ header{height:auto}
 .planTools .loadbar button{flex:1}
 #ritual #reference[open]{padding:10px 14px}
 #ritual #utilities>div{padding:14px 0}
-#welcome:not([hidden]){position:relative;display:block;padding:12px 42px 12px 14px}
-#welcome b{display:block}
-#welcome a{display:inline-block;margin-top:6px}
-#welcome button{position:absolute;top:0;right:0}
 #tabs{overflow-x:auto;gap:12px}
 #tabs button{flex-shrink:0}
 }
@@ -511,6 +503,23 @@ header{height:auto}
 #quickGuide p,#quickGuide a{font-size:15px;line-height:1.6}
 #quickGuide a{display:inline-block;margin-bottom:16px}
 @media(max-width:360px){.brand{gap:3px}#pair summary{padding-inline:8px}}
+#welcome:not([hidden]){display:grid;grid-template-columns:1fr minmax(210px,32%);align-items:center;gap:4%;padding:clamp(24px,4vw,60px);margin:24px 0 6px;background:#fffaf1;border:1px solid var(--line)}
+#nookTitle{font:normal clamp(34px,4.3vw,60px)/1.1 Georgia,serif;letter-spacing:-.04em;text-wrap:balance}
+#nookTitle:focus{outline:none}
+#welcome p{max-width:57ch;line-height:1.6;margin:16px 0;color:#5a5146;font-size:16px;text-wrap:pretty}
+.nookArt{width:100%;max-width:340px;justify-self:center}
+.nookActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:24px}
+.nookActions button,.nookActions a{font-size:14px;min-height:44px;padding:12px 16px}
+.nookActions a{color:#884326;text-underline-offset:4px;padding-inline:6px}
+#quickGuide #showIntro{font-size:15px;text-decoration:underline;text-underline-offset:4px;color:#834027;margin-bottom:10px}
+@media(max-width:760px){
+#welcome:not([hidden]){display:block;margin-top:14px;padding:24px 20px}
+.nookArt{display:none}
+.nookActions{gap:6px;margin-top:18px}
+.nookActions button{padding-inline:12px}
+#welcome p{font-size:15px}
+}
+@media(max-width:420px){.nookActions button{width:100%}.nookActions a{margin:auto}}
 </style>
 <main><header><div class=brand><svg xmlns="http://www.w3.org/2000/svg" width="38" height="36" viewBox="0 0 42 38" aria-hidden="true"><g stroke="#42463b" stroke-width="1.55" stroke-linejoin="round"><path fill="#fefdf3" d="M2 35L7 10l10-7-5 25zM25 35l5-25 10-7-5 25z"/><path fill="#ccc8b8" d="M2 35L7 10l7 9zM40 3l-5 25-7-9z"/><path fill="#fffdf4" d="M7 10l10-7 18 25-10 7z"/><path fill="#e8e5d9" d="M7 10l28 18-10 7z"/></g></svg>Nooket<button id=helpOpen aria-label="Nooket guide" aria-haspopup=dialog>?</button></div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
@@ -521,14 +530,38 @@ header{height:auto}
 <dialog id=quickGuide aria-labelledby=guideTitle>
 <form method=dialog><button aria-label="Close guide" autofocus>×</button></form>
 <h2 id=guideTitle>Start with Nooket</h2>
-<p>Plan a week here or pair an original Xteink X4. No Nooket account is needed.</p>
+<button id=showIntro>About Nooket · A nook in your pocket</button>
 <details open><summary>Connect your reader</summary>
 <p>On the X4, open File Transfer → Join Network. Join the same trusted Wi-Fi on your phone or computer. Choose Connect X4 and enter the address shown on the reader.</p>
 <a href="./install/" target=_blank rel="noopener">Check firmware and update instructions ↗</a></details>
 <details><summary>Plan your week</summary><p>Choose Load from X4 before editing an existing week. Open Google Calendar for reference and add the events you want by hand. Send appointments and save your weekly note separately. Unsent drafts stay in this tab.</p></details>
 <details><summary>Read, write and manage files</summary><p>Find daily writing in Journal. Send a quick note from Write or a QR code from Wallet. In Books, choose Browse files to save a copy or delete a file from the X4.</p></details>
 <details><summary>Sync or back up?</summary><p>Sync keeps a temporary copy in this browser for up to 14 days. Anyone using this browser profile can read it. For a lasting copy, choose Backup on your computer and save the ZIP.</p></details>
-</dialog><aside id=welcome hidden><div><b>New to Nooket?</b> Plan here or connect your Xteink X4.</div><a href="./install/">Check firmware ↗</a><button id=dismiss type=button aria-label="Dismiss welcome">×</button></aside>
+</dialog><aside id=welcome hidden aria-labelledby=nookTitle>
+<div class=nookText>
+<h2 id=nookTitle tabindex=-1>A nook in your pocket.</h2>
+<p>A nook is a quiet corner where you can slow down. Read a few pages, plan your week or jot down a thought. At the end of the day, take three lines to reflect.</p>
+<p>Fold a sheet of paper into a Pocket Mod, or take Nooket with you on an e-ink reader. We currently support the original Xteink X4.</p>
+<div class=nookActions><button class=primary id=dismiss>Open planner</button><button id=nookPaper aria-haspopup=dialog>Print a Pocket Mod</button><a href="./install/" id=nookReader>X4 setup ↗</a></div>
+</div>
+<svg class=nookArt viewBox="0 0 320 228" aria-hidden="true" fill="none" stroke="#534e42" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="218" cy="79" r="65" fill="#ecd6bb" stroke="none"/>
+<path d="M19 200h280m-257 7h91m60 0h79" stroke="#bdb39f"/>
+<g transform="translate(162 34) rotate(7 57 81)">
+<rect width="114" height="162" rx="11" fill="#e5ddcb"/>
+<rect x="7" y="7" width="100" height="135" rx="5" fill="#fffaf1"/>
+<circle cx="76" cy="43" r="12" fill="#b65b39" stroke="none"/>
+<path d="M8 103Q31 86 48 96T106 84V137Q106 141 102 141H8Z" fill="#ddd9c6"/>
+<path d="M8 121Q29 119 62 104T106 108V137Q106 141 102 141H8Z" fill="#a6aa92"/>
+<path d="M8 126q20-13 51-2t47-4v17q0 4-4 4H8Z" fill="#727966"/>
+<path d="M19 21h29m-29 6h16M33 152h20m7 0h20"/>
+</g>
+<path d="M27 81l74 13 75-15v109l-75 12-74-13Z" fill="#dfd3bc"/>
+<path d="M30 75q40-2 71 14 27-16 72-15v108q-34-2-72 14-35-16-71-15Z" fill="#fffaf1"/>
+<path d="M101 89v107M41 92l32 5m-32 9 47 8m-47 4 47 8m-47 4 29 5m44-25 44-9m-44 21 44-9m-44 21 27-6" stroke="#a29984"/>
+<path d="M143 76v27l6-6 5 4V75Z" fill="#b65b39" stroke="#a45131"/>
+</svg>
+</aside>
 <div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
 <section id=shelf hidden>
 <div class=shelfHead><div><h1>Journal</h1><p>Daily writing, haikus and weekly reflections.</p></div>
@@ -675,7 +708,7 @@ header{height:auto}
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.24 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
+<footer><span>Nooket &nbsp; / &nbsp; 0.24.1 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
@@ -2473,9 +2506,26 @@ $('googleView').onsubmit=e=>{
 $('toPlan').onclick=e=>{e.preventDefault();openEntry(dateInput.value);$('entryBox').scrollIntoView({block:'center'});$('whatPlan').focus()};
 $('reference').ontoggle=()=>{if(!$('reference').open)closeCalendar()};
 $('helpOpen').onclick=()=>$('quickGuide').showModal();
-function dismiss(){$('welcome').hidden=true;try{localStorage.setItem('nocket.intro','done')}catch{}}
-$('dismiss').onclick=dismiss;
-try{$('welcome').hidden=!!(localStorage.getItem('nocket.intro')||localStorage.getItem('beam-reader'))}catch{}
+function dismiss(){$('welcome').hidden=true;if(location.hash==='#welcome')history.replaceState(null,'',location.pathname+location.search);try{localStorage.setItem('nocket.intro','done')}catch{}}
+function openNook(){
+ $('welcome').hidden=false;
+ $('nookTitle').focus({preventScroll:true});
+ $('welcome').scrollIntoView({block:'nearest'});
+}
+$('showIntro').onclick=()=>{$('quickGuide').close();openNook()};
+$('dismiss').onclick=()=>{dismiss();tab(6);$('weekNow').focus({preventScroll:true});window.scrollTo(0,0)};
+$('nookPaper').onclick=()=>{dismiss();tab(6);$('editFold').focus({preventScroll:true});openFold(0)};
+$('nookReader').onclick=dismiss;
+$('tabs').addEventListener('click',e=>{if(e.target.closest('button'))dismiss()});
+if(location.hash==='#welcome'||!location.hash){
+ let first=true;
+ try{first=!(localStorage.getItem('nocket.intro')||localStorage.getItem('beam-reader'))}catch{}
+ if(first||location.hash==='#welcome'){
+  $('welcome').hidden=false;
+  try{localStorage.setItem('nocket.intro','done')}catch{}
+ }
+}
+window.addEventListener('hashchange',()=>{if(location.hash==='#welcome')openNook()});
 backupLabel();void expireCache();
 if(typeof window.addEventListener==='function'){
  window.addEventListener('pageshow',expireCache);window.addEventListener('focus',expireCache);
