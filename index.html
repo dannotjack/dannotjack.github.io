@@ -449,6 +449,18 @@ header{height:auto}
 #ritual .sheetEntry #entryBox{background:#fffaf1}
 #ritual #entryBox:not([hidden]){padding:16px;border:1px solid var(--line)}
 }
+#fileChoice{width:min(92vw,420px);padding:24px;border:1px solid var(--line);border-radius:12px;background:#fffaf1;color:var(--ink)}
+#fileChoice::backdrop{background:#211c1659}
+#choiceTitle{margin:0}
+#choiceDetail{white-space:pre-line;overflow-wrap:anywhere}
+.fileRow,#choiceActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fileRow{padding:14px 0;border-top:1px solid var(--line)}
+.fileRow span,.fileRow strong{flex:1 1 140px;overflow-wrap:anywhere;min-width:0}
+.fileRow small{display:block}
+.fileRow button,#choiceActions button{min-height:44px}
+#books .danger,#fileChoice .danger{color:#903d30;background:#f7e9de}
+#books .bad{color:#903d30}
+@media(max-width:520px){.fileRow span{flex-basis:110px}.fileRow button{padding:8px 12px}.fileRow small{margin:2px 0}}
 </style>
 <main><header><div class=brand><svg xmlns="http://www.w3.org/2000/svg" width="38" height="36" viewBox="0 0 42 38" aria-hidden="true"><g stroke="#42463b" stroke-width="1.55" stroke-linejoin="round"><path fill="#fefdf3" d="M2 35L7 10l10-7-5 25zM25 35l5-25 10-7-5 25z"/><path fill="#ccc8b8" d="M2 35L7 10l7 9zM40 3l-5 25-7-9z"/><path fill="#fffdf4" d="M7 10l10-7 18 25-10 7z"/><path fill="#e8e5d9" d="M7 10l28 18-10 7z"/></g></svg>Nooket</div><nav id=tabs aria-label="Companion"></nav><details id=pair><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18V22H6ZM10 19H14"/></svg><span id=pairLabel>Connect X4</span></summary><form id=pairForm><strong id=connection>Offline editor</strong>
 <p>On your X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address on the screen.</p>
@@ -469,11 +481,14 @@ header{height:auto}
 <div class=readingDesk><div><div id=jCount></div><div id=jIndex></div></div>
 <article id=jReader hidden><div id=jMeta></div><h2 tabindex=-1 id=jTitle></h2><div id=jBody></div><button id=jBack>Back to entries ↑</button></article></div>
 </div></section>
-<section id=books hidden><h1>Books</h1>
+<section id=books hidden><h1>Books &amp; files</h1>
+<dialog id=fileChoice aria-labelledby=choiceTitle aria-describedby=choiceDetail><h2 id=choiceTitle></h2><p id=choiceDetail></p><div id=choiceActions></div></dialog>
 <p>Choose DRM-free EPUBs on your phone or computer. Keep File Transfer open and this screen awake until verification finishes.</p>
 <label for=bookFiles>EPUB files</label><input id=bookFiles type=file multiple accept=".epub,application/epub+zip">
-<div class=line><button class=primary id=putBooks>Send to X4</button><button id=getBooks>List books on X4</button></div>
-<p>Books go into /Books. Identical filenames are skipped. On the X4, open Read → Library or Browse Files → Books.</p>
+<div class=line><button class=primary id=putBooks>Send to X4</button></div>
+<p>Books go into /Books. If a name matches, choose Keep both, Skip or Replace.</p>
+<div class=line><button id=getBooks>List books on X4</button><button id=browseFiles>Browse files</button></div>
+<p>Browse books, notes, images and other media. System files, daily journals and planner data stay hidden.</p><p id=fileStatus role=status></p>
 <div id=bookShelf></div></section>
 <div id=compose><section>
 <h1 id=head></h1><p id=desc></p>
@@ -598,7 +613,7 @@ header{height:auto}
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.23.2</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
+<footer><span>Nooket &nbsp; / &nbsp; 0.23.3 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer><aside id=welcome hidden><div><b>Welcome to Nooket</b><br>A little nook in your pocket. Daily habits and recurring tasks use Nooket firmware 0.21 on the original X4. Check setup and dictionary requirements first. Already set up? Go straight to your plan.</div><a href="./install/">Firmware &amp; setup ↗</a><button id=dismiss type=button>Continue to plan</button></aside>
 </main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
@@ -669,8 +684,8 @@ const types=[
 ['Backups','Back up notes',''],['Calendar','Calendar',''],['Sync','Sync',''],['Books','Books',''],['Journal','Journal','']];
 let mode=0,page=0,pages=[],photo=null,busy=false,files=[],ready=false;
 const drafts=types.map(()=>['','']);
-function report(t='',bad=false){$('report').textContent=t;$('report').className=bad?'bad':''}
-function sync(){for(const field of document.querySelectorAll("#calendar input,#calendar textarea"))field.disabled=busy||!!field.dataset?.offline;$("ip").disabled=busy;for(let b of document.querySelectorAll('button'))b.disabled=busy;
+function report(t='',bad=false){$('fileStatus').textContent=mode===8?t:'';$('fileStatus').className=bad?'bad':'';$('report').textContent=mode===8?'':t;$('report').className=bad?'bad':''}
+function sync(){for(const field of document.querySelectorAll("#calendar input,#calendar textarea"))field.disabled=busy||!!field.dataset?.offline;$("ip").disabled=busy;for(let b of document.querySelectorAll('button'))if(!b.closest('#fileChoice'))b.disabled=busy;
  for(let id of ['jSearch','jMonth','jYear','jKind','bookFiles','searchNotes','copyText','localfiles'])$(id).disabled=busy;
 $('send').disabled=busy||!ready||!valid;$('all').disabled=busy;for(const el of document.querySelectorAll('#backup input'))el.disabled=busy}
 async function run(fn){if(busy)return;busy=true;sync();try{await fn()}catch(e){(mode===6?statusCal:report)(e.message||String(e),true)}finally{busy=false;sync()}}
@@ -1272,32 +1287,82 @@ async function bookFolder(create){
  if(!create)return null;
  await mkdir('/','Books');return '/Books';
 }
-async function shelf(){
- const dir=await bookFolder(false),box=$('bookShelf');
- const files=dir?(await list(dir)).filter(f=>!f.isDirectory&&/\.epub$/i.test(f.name)&&!/[\\/]/.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name)):[];
- box.replaceChildren();
- const heading=document.createElement('h2');heading.textContent='Books folder · '+files.length;box.append(heading);
- for(const f of files){
- const row=document.createElement('div'),label=document.createElement('span'),b=document.createElement('button');
- row.className='item';label.textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';b.textContent='Get copy';
- b.onclick=()=>run(async()=>{
- report('Reading '+f.name+'…');
- const res=await request('/download?path='+encodeURIComponent(dir+'/'+f.name),{signal:bookTimeout()});
- const data=await res.blob();if(data.size!==Number(f.size))throw Error('Size changed. Refresh the list and try again.');
- const a=document.createElement('a');a.textContent='Save EPUB';a.href=URL.createObjectURL(data);a.download=f.name;
- row.append(a);b.hidden=true;bookLinks.push(a.href);report('Choose Save EPUB to keep a copy on this device.');
- });
- row.append(label,b);box.append(row);
- }
-}
 let bookLinks=[];
 function clearBooks(){for(const link of bookLinks)URL.revokeObjectURL(link);bookLinks=[];$('bookShelf').replaceChildren()}
-$('getBooks').onclick=()=>run(async()=>{clearBooks();await shelf();report('Showing EPUBs directly in /Books. Use the X4 file manager for other folders.')});
-async function sendBook(file,dir,name){
+function fileButton(label,action,style=''){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.className=style;b.onclick=action;return b
+}
+function fileChoice(title,detail,choices){
+ const d=$('fileChoice');$('choiceTitle').textContent=title;$('choiceDetail').textContent=detail;
+ $('choiceActions').replaceChildren(...choices.map(([value,label,style])=>fileButton(label,()=>d.close(value),style)));
+ return new Promise(resolve=>{
+  d.returnValue='';d.onclose=()=>resolve(d.returnValue);d.showModal()
+ })
+}
+function visibleFile(dir,f){
+ if(!safePart(f.name)||f.name.includes('%')||typeof f.isDirectory!=='boolean')return false;
+ if(dir==='/'&&/^(system volume information|\$recycle.bin|firmware|t4dicts|crosspoint|system|fonts|plugins|config|lost.dir)$/i.test(f.name))return false;
+ if(/^\/nocket$/i.test(dir)&&(!f.isDirectory||!/^(notes|cards|wallet)$/i.test(f.name)))return false;
+ return f.isDirectory||(/\.(epub|xtc|xtch|txt|md|pdf|cbz|bmp|png|jpe?g|gif|webp|mobi|fb2|html?|rtf|docx?|mp3|wav)$/i.test(f.name)&&Number.isSafeInteger(f.size)&&f.size>=0)
+}
+async function verifyEntry(dir,f,host){
+ if(!ready||host!==root)throw Error('Reconnect and refresh the folder.');
+ const matches=(await list(dir)).filter(x=>x.name.toLowerCase()===f.name.toLowerCase());
+ if(matches.length!==1||matches[0].name!==f.name||matches[0].isDirectory!==false||matches[0].size!==f.size||host!==root)
+  throw Error('The file listing changed. Refresh the folder and try again.')
+}
+async function shelf(folder){
+ if(!ready){$('pair').open=true;throw Error('Connect your X4 first.')}
+ const host=root,booksOnly=folder===undefined,dir=booksOnly?await bookFolder(false):folder,box=$('bookShelf');
+ const files=dir?(await list(dir)).filter(f=>visibleFile(dir,f)&&(!booksOnly||(!f.isDirectory&&/\.epub$/i.test(f.name)))).sort((a,b)=>b.isDirectory-a.isDirectory||a.name.localeCompare(b.name)):[];
+ clearBooks();
+ const top=document.createElement('div'),heading=document.createElement('strong');top.className='fileRow';
+ heading.textContent=booksOnly?'Books · '+files.length:dir==='/'?'X4 files':dir;
+ top.append(heading);
+ if(!booksOnly&&dir!=='/')top.append(fileButton('↑ Up',()=>run(()=>shelf(dir.slice(0,dir.lastIndexOf('/'))||'/'))));
+ top.append(fileButton('Refresh',()=>run(()=>shelf(folder))));box.append(top);
+ if(!files.length)box.append(booksOnly?'No EPUBs in /Books.':'No supported files here.');
+ for(const f of files){
+  const path=(dir==='/'?'':dir)+'/'+f.name,row=document.createElement('div'),label=document.createElement('span');
+  row.className='fileRow';label.textContent=f.name;row.append(label);box.append(row);
+  if(f.isDirectory){row.append(fileButton('Open folder',()=>run(()=>shelf(path))));continue}
+  const size=document.createElement('small');size.textContent=f.size>=1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB';label.append(size);
+  const copy=fileButton('Get copy',()=>run(async()=>{
+   report('Reading '+f.name+'…');
+   const data=await (await request('/download?path='+encodeURIComponent(path),{signal:bookTimeout()})).blob();
+   if(data.size!==f.size)throw Error('Size changed. Refresh the folder and try again.');
+   const a=document.createElement('a');a.textContent='Save copy';a.href=URL.createObjectURL(data);a.download=f.name;
+   copy.replaceWith(a);bookLinks.push(a.href);report('Choose Save copy to keep this file.')
+  }));
+  const remove=fileButton('Delete',()=>run(async()=>{
+   if(await fileChoice('Delete from X4?',path+'\n\nThis permanently removes this file from the reader. You can get a copy first.',[['','Cancel'],['delete','Delete permanently','danger']])!=='delete')return;
+   if(nocket&&/^\/(Nocket\/Wallet|QR)\//i.test(path)&&(await list('/Nocket/System')).some(x=>x.name==='pinned.txt')&&
+     new TextDecoder().decode(await pull('/Nocket/System/pinned.txt')).trim().toLowerCase()===path.toLowerCase())throw Error('Unpin this pass in Wallet on the X4 first.');
+   await verifyEntry(dir,f,host);
+   await request('/delete',{method:'POST',body:new URLSearchParams({path})});
+   if((await list(dir)).some(x=>x.name.toLowerCase()===f.name.toLowerCase()))throw Error('The file is still on the X4. Refresh and try again.');
+   await shelf(folder);report('Deleted '+path+' from the X4.')
+  }),'danger');
+  row.append(copy,remove)
+ }
+ report()
+}
+$('getBooks').onclick=()=>run(()=>shelf());
+$('browseFiles').onclick=()=>run(()=>shelf('/'));
+function nextBookName(rows,name){
+ const ext=name.slice(-5),stem=Array.from(name.slice(0,-5));
+ while(stem.length){
+  const candidate=unique(rows,stem.join(''),ext);
+  if(enc.encode(candidate).length<=110)return clean(candidate);
+  stem.pop()
+ }
+ throw Error('Shorten the filename and try again.')
+}
+async function sendBook(file,dir,name,overwrite=false){
  const sig=new Uint8Array(await file.slice(0,4).arrayBuffer());
  if(sig.join(',')!=='80,75,3,4')throw Error(name+' does not have an EPUB archive header.');
  const body=new FormData();body.append('file',file,name);
- await request('/upload?path='+encodeURIComponent(dir),{method:'POST',body,signal:bookTimeout()});
+ await request('/upload?path='+encodeURIComponent(dir)+(overwrite?'&overwrite=1':''),{method:'POST',body,signal:bookTimeout()});
  report('Verifying '+name+'…');
  const response=await request('/download?path='+encodeURIComponent(dir+'/'+name),{signal:bookTimeout()});
  const stream=response.body.getReader();let offset=0;
@@ -1314,20 +1379,27 @@ async function sendBook(file,dir,name){
 $('putBooks').onclick=()=>run(async()=>{
  const chosen=Array.from($('bookFiles').files);
  if(!chosen.length)throw Error('Choose an EPUB first.');
- const dir=await bookFolder(true),known=new Set((await list(dir)).map(f=>f.name.toLowerCase()));
- let sent=0,skipped=[];
+ const host=root,dir=await bookFolder(true);
+ let sent=0,skipped=0;
  clearBooks();
  for(const file of chosen){
- const name=clean(file.name);
- if(!/\.epub$/i.test(name))throw Error('Choose EPUB files only.');
- if(known.has(name.toLowerCase())){skipped.push(name);continue}
- report('Sending '+name+'…');
- await sendBook(file,dir,name);known.add(name.toLowerCase());sent++;
+  let name=clean(file.name),overwrite=false;
+  if(!/\.epub$/i.test(name))throw Error('Choose EPUB files only.');
+  const rows=await list(dir),existing=rows.find(f=>f.name.toLowerCase()===name.toLowerCase());
+  if(existing){
+   const next=nextBookName(rows,name),choices=[['both','Keep both','primary'],['','Skip']];
+   if(existing.isDirectory===false&&visibleFile(dir,existing))choices.push(['replace','Replace','danger']);
+   const answer=await fileChoice('Name already in use',dir+'/'+existing.name+'\n\nKeep both saves the new book as '+next+'.'+(choices.length===3?' Replace overwrites the existing book.':''),choices);
+   if(answer==='replace'){await verifyEntry(dir,existing,host);name=existing.name;overwrite=true}
+   else if(answer==='both')name=next;
+   else{skipped++;continue}
+  }
+  report('Sending '+name+'…');
+  await sendBook(file,dir,name,overwrite);sent++
  }
  $('bookFiles').value='';await shelf();
- report('Verified '+sent+' book'+(sent===1?'':'s')+'.'+(skipped.length?' Existing names skipped — '+skipped.join(', '):''));
+ report('Verified '+sent+' book'+(sent===1?'':'s')+'.'+(skipped?' Skipped '+skipped+'.':''))
 });
-
 let weekRoot='',weekData=new Map(),focusWeek='',weekDrafts=new Map(),yearDrafts=new Map(),dataExpiry=0,weekYear='',loadedSchedule='';
 const prompts=['phraseWeek','grateful','release','priority1','priority2','priority3','being1','being2','being3','learned','weekMemo'];
 const dayKey=(base,n)=>ymd(dateAt(n,new Date(base+'T12:00:00')));
