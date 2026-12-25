@@ -520,6 +520,12 @@ header{height:auto}
  @media(max-width:620px){#nookTitle span{display:block}#nookTitle{font-size:clamp(40px,11vw,56px)}#welcome p{max-width:27ch}}
  @media(max-height:540px){#welcome .archMark{width:58px}#welcome .wordmark{margin:4px 0 16px}#welcome p{margin:10px 0 16px}#welcome:not([hidden]){padding-block:16px}}
 }
+#dayFiles{margin:12px 0 0;border-block:1px solid var(--line)}
+#dayFiles summary{padding:15px 0;font-size:15px}
+#dayFiles summary::after{content:'+';float:right}
+#dayFiles[open] summary::after{content:'−'}
+#dayFiles p{margin:0 0 6px}
+#dayFiles .archiveActions{margin:14px 0}
 </style>
 <section id=welcome hidden aria-labelledby=nookTitle>
 <svg class="archMark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 327">
@@ -567,7 +573,11 @@ if(location.hash==='#welcome'||!location.hash){
 <div class=readingTools><label>Show<select id=jKind><option value="">All entries</option><option>Daily journal</option><option>Daily haikus</option><option>Weekly notes</option><option>Note library</option><option>Task history</option><option>Rhythm history</option></select></label>
 <label>Year<select id=jYear></select></label><label>Month<select id=jMonth></select></label>
 <label>Find<input type=search id=jSearch placeholder="Title or date"></label></div>
-<div class=archiveActions><button id=jIndexAll>Search full text</button><button id=jExport>Export Markdown</button><button id=jClear>Close library</button></div>
+<div class=archiveActions><button id=jIndexAll>Search full text</button><button id=jExport>Export selection</button><button id=jClear>Close library</button></div>
+<details id=dayFiles><summary>Daily Markdown files</summary>
+<p>One file per recorded day, plus Routines.md for daily habits and weekly rhythms. Quick notes stay separate. The unlabelled dot stays out.</p>
+<small>These are reading copies. They use current habit names and schedules. Refresh after changes. X4 copies are in /Nocket/Days, outside the restore backup. Changes to these copies stay separate. Keep a full backup for restore.</small>
+<div class=archiveActions><button id=jDays>Download days (.zip)</button><button id=jPutDays hidden>Save days on X4</button></div></details>
 <p id=jProgress role=status></p><details id=jReview><summary>Look back</summary><div id=jSummary></div><div id=jCalendar></div><small>Choose a year and month to open the haiku calendar. Undated notes appear under All years and All months. Task and rhythm records appear when available. Rhythm names use the current slot labels.</small></details>
 <div class=readingDesk><div><div id=jCount></div><div id=jIndex></div></div>
 <article id=jReader hidden><div id=jMeta></div><h2 tabindex=-1 id=jTitle></h2><div id=jBody></div><button id=jBack>Back to entries ↑</button></article></div>
@@ -686,7 +696,7 @@ if(location.hash==='#welcome'||!location.hash){
 <div class=line><button id=saveLocal class=primary>Sync with X4</button><button id=readLocal>Open copy</button><button id=forgetLocal>Clear copy</button></div>
 <p id=reviewSync role=status></p>
 <details><summary>What’s included and how to back up</summary><p>Sync covers recent writing, active tasks, rhythms and your plan from two weeks ago through four weeks ahead. For a permanent copy, save a dated ZIP on your computer.</p><button id=otherBackup>Backup</button><p id=cacheInfo></p></details>
-<p id=savedAt></p><label for=searchNotes>Find by folder or filename</label><input type=search id=searchNotes placeholder="Journal, Notes, Plan…" autocomplete=off><label for=localfiles>Saved text files · choose one to review</label><select id=localfiles style="width:100%;padding:10px;font:inherit;margin:10px 0"></select>
+<p id=savedAt></p><label for=searchNotes>Find by folder or filename</label><input type=search id=searchNotes placeholder="Date, Routines, Notes…" autocomplete=off><label for=localfiles>Days, routines and notes</label><select id=localfiles style="width:100%;padding:10px;font:inherit;margin:10px 0"></select>
 <label for=copyText>Working copy</label><textarea id=copyText></textarea>
 <p>Revisions go to the Inbox as new notes. The original stays intact. This browser and other devices keep separate copies.</p>
 <button id=saveCopy>Send as new note</button></section>
@@ -704,7 +714,7 @@ if(location.hash==='#welcome'||!location.hash){
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.24.5 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
+<footer><span>Nooket &nbsp; / &nbsp; 0.25 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
@@ -1338,7 +1348,12 @@ async function openLocal(){
  shown=saved?.when||0;sel.onchange=null;
  sel.replaceChildren();$('copyText').value='';$('savedAt').textContent=saved?'Saved '+new Date(saved.when).toLocaleString()+' · '+saved.rows.length+' files · '+(saved.temporary?'Expires '+new Date(saved.when+ttl).toLocaleDateString():'Legacy snapshot · retained until replaced or cleared'):'No local copy yet.';
  $('searchNotes').oninput=null;$('searchNotes').value='';workingBase='';if(!saved)return;
- const rows=saved.rows.filter(x=>/\.(txt|md|tsv)$/i.test(x.p));
+ const rows=saved.rows.filter(x=>x.p.startsWith('/Nocket/Notes/')&&/\.(txt|md)$/i.test(x.p));
+ try{
+  const docs=await dayDocuments(new Map(saved.rows.map(f=>[f.p,f])));
+  rows.unshift(...Array.from(docs,([name,body])=>({p:'Days/'+name,data:enc.encode(body)})).reverse().sort((a,b)=>b.p.localeCompare(a.p)));
+ }catch(e){$('savedAt').textContent+=' Daily files unavailable. '+e.message}
+ if((await activeCopy())?.when!==shown)return;
  let current='',original='';
  const show=()=>{current=sel.value;original=new TextDecoder().decode(rows[Number(current)]?.data||new Uint8Array());$('copyText').value=current===''?'':original;if(!current)original='';workingBase=original};
  const filter=()=>{sel.replaceChildren();const q=$('searchNotes').value.trim().toLowerCase();let first='';
@@ -2397,9 +2412,147 @@ async function browseJournal(local,folder){
  const select=(id,label,values)=>{const el=$(id);el.replaceChildren();for(const [value,title] of [['',label],...values]){const o=piece('option',title);o.value=value;el.append(o)}el.value=''};
  select('jYear','All years',[...new Set(library.filter(x=>x.key).map(x=>x.key.slice(0,4)))].map(y=>[y,y]));
  select('jMonth','All months',Array.from({length:12},(_,i)=>[pad(i+1),fmtDay('2026-'+pad(i+1)+'-01',{month:'long'})]));
- $('jStatus').textContent=source+' · Read only';
+ $('jPutDays').hidden=!deviceAt;$('dayFiles').open=false;$('jStatus').textContent=source;
  $('jWorkspace').hidden=false;changePeriod();
 }
+// The reader's files remain the recovery source. Build a human-readable view without modifying them.
+async function dayDocuments(source,progress=()=>{}){
+ const checksByDay=new Map(),days=new Map(),habits=[],rhythms=[];
+ const base='/Nocket/',plan=base+'Plan/',sys=base+'System/';
+ const decode=b=>new TextDecoder('utf-8',{fatal:true}).decode(b).replace(/\r\n?/g,'\n');
+ let total=0;
+ async function read(path){
+  const f=source.get(path);
+  if(!f)return null;
+  const bytes=await journalBytes(f);
+  if((total+=bytes.length)>16777216)throw Error('Daily records exceed 16 MiB. Use a smaller Sync copy.');
+  return bytes
+ }
+ async function text(path){const b=await read(path);return b?decode(b):''}
+ async function number(path,max,fallback=0){
+  if(!source.has(path))return fallback;
+  const raw=(await text(path)).trim();
+  if(!/^\d+$/.test(raw)||Number(raw)>max)throw Error('Check '+path+'. No files changed.');
+  return Number(raw)
+ }
+ const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ for(let n=1;n<=5;n++){
+  const label=(await text(plan+'Practice-'+n+'.txt')).split('\n')[0].trim();
+  if(label)habits.push({label,bit:1<<(n-1)})
+ }
+ for(let n=1;n<=21;n++){
+  const label=(await text(plan+'Rhythm-'+n+'.txt')).split('\n')[0].trim();
+  if(label)rhythms.push({label,bit:1<<(n-1),mask:await number(sys+'RhythmDays-'+n+'.txt',127,n<=3?127:0)})
+ }
+ const bullets=a=>a.length?a.map(s=>'- '+s).join('\n'):'None recorded.';
+ const recurring='# Routines\n\n## Daily habits\n\n'+bullets(habits.map(h=>h.label))+'\n\n## Weekly rhythms\n\n'+bullets(rhythms.map(r=>r.label+' — '+(r.mask===127?'Every day':r.mask?names.filter((_,i)=>r.mask&(1<<i)).join(', '):'Paused')))+'\n';
+ const doc=k=>{
+  const d=new Date(k+'T12:00:00Z');
+  if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==k)throw Error('Invalid date '+k);
+  if(!days.has(k))days.set(k,{entries:[],weekday:(d.getUTCDay()+6)%7});
+  return days.get(k)
+ };
+ const paths=Array.from(source.keys());
+ const calendar=paths.filter(p=>/^\/Nocket\/Plan\/Calendar-\d{13}\.tsv$/.test(p)).sort().pop();
+ if(calendar)for(const line of (await text(calendar)).split('\n')){
+  if(!line.trim())continue;
+  const row=line.match(/^(\d{4}-\d\d-\d\d)\t(.+)$/);
+  if(!row)throw Error('Check the calendar file. No files changed.');
+  doc(row[1]).entries.push(row[2])
+ }
+ for(const p of paths){
+  const m=p.match(/^\/Nocket\/(?:Journal\/(?:(?:Focus|Gratitude|Writing|Light|Lesson|Reflect)-)?(\d{4}-\d\d-\d\d)\.md|Plan\/Day-(\d{4}-\d\d-\d\d)\.txt|System\/(?:Check|Habits|RhythmTicks)-(\d{4}-\d\d-\d\d)\.txt|System\/Day-(\d{4}-\d\d-\d\d)\.day1)$/);
+  if(m){
+   // A mark in the sixth slot alone must not create a visible day.
+   if(p.startsWith(sys+'Check-')){
+    const mask=(await number(p,63))&31;
+    checksByDay.set(m[3],mask);
+    if(!mask)continue
+   }
+   doc(m[1]||m[2]||m[3]||m[4])
+  }
+ }
+ const docs=new Map([['Routines.md',recurring]]);
+ for(const k of Array.from(days.keys()).sort().reverse()){
+  progress(k);
+  const day=days.get(k),root=base+'Journal/',parts=['# '+k];
+  const add=(heading,value)=>{if(value.trim())parts.push('## '+heading+'\n\n'+value.replace(/\n+$/,''))};
+  const field=prefix=>text(root+prefix+'-'+k+'.md');
+  add('Prepare',await field('Focus'));
+  const entries=(await text(plan+'Day-'+k+'.txt')).split('\n').concat(day.entries).filter(s=>s.trim());
+  if(entries.length)add('Plan',bullets([...new Set(entries)].sort()));
+  const tasks=await read(sys+'Day-'+k+'.day1');
+  if(tasks?.length)add('Tasks',taskRecord(tasks).split('\n').map(s=>s.startsWith('Done · ')?'- [x] '+s.slice(7):'- [ ] '+s.replace(/^Open · /,'')).join('\n'));
+  const checks=checksByDay.get(k)||0;
+  const ticks=await number(sys+'Habits-'+k+'.txt',7)|((await number(sys+'RhythmTicks-'+k+'.txt',262143))<<3);
+  function tracked(title,items,bits,limit){
+   const lines=[];
+   for(let i=0;i<limit;i++){
+    const item=items.find(h=>h.bit===(1<<i)),done=bits&(1<<i);
+    if(!done&&(!item||(item.mask!==undefined&&!(item.mask&(1<<day.weekday)))))continue;
+    lines.push((done?'- [x] ':'- [ ] ')+(item?.label||'Slot '+(i+1)))
+   }
+   add(title,lines.join('\n'))
+  }
+  tracked('Habits',habits,checks,5);tracked('Rhythms',rhythms,ticks,21);
+  for(const [prefix,label] of dailyParts.slice(1))add(label,await field(prefix));
+  add('Haiku',(await text(root+k+'.md')).replace(/\n+$/,'').replace(/\n/g,'  \n'));
+  docs.set(k+'.md',parts.join('\n\n')+'\n')
+ }
+ return docs
+}
+async function exportDays(){
+ await journalValid();
+ if(!confirm('Save all available days and Routines.md from this source? Filters do not apply. Quick notes and the unlabelled dot stay out. Habit names and schedules use your current settings.'))return;
+ if(!window.JSZip)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.onload=resolve;s.onerror=()=>reject(Error('ZIP unavailable. Reconnect to the internet and retry.'));s.src='./jszip.min.js';document.head.append(s)});
+ const src=archiveRows;
+ const docs=await dayDocuments(src,k=>$('jProgress').textContent='Preparing '+k+'…');
+ await journalValid();
+ if(src!==archiveRows)throw Error('Reopen your journal and try again.');
+ const zip=new JSZip();
+ for(const [name,body] of docs)zip.file(name,body);
+ const blob=await zip.generateAsync({type:'blob'});
+ await journalValid();
+ if(src!==archiveRows)throw Error('Reopen your journal and try again.');
+ const link=piece('a',''),url=URL.createObjectURL(blob);
+ link.href=url;link.download='Nooket-Days-'+ymd(new Date())+'.zip';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ $('jProgress').textContent=(docs.size-1)+' daily files and Routines.md prepared. Keep your full backup for restore.'
+}
+$('jDays').onclick=()=>journalAction(exportDays);
+// Only replace a generated copy whose entire body still matches its own checksum.
+async function putDays(){
+ await requireNocket();
+ if(!confirm('Create or refresh Markdown copies in /Nocket/Days on the X4? All recorded days are included. Quick notes and the unlabelled dot are excluded. Current habit names and schedules are used. Keep File Transfer open.'))return;
+ const host=root,dir='/Nocket/Days',rows=await scanX4('sync');
+ const docs=await dayDocuments(new Map(rows.map(f=>[f.p,f])),k=>$('jProgress').textContent='Reading '+k+'…');
+ if(!ready||root!==host||JSON.stringify(rows)!==JSON.stringify(await scanX4('sync')))throw Error('The source changed. Reconnect and retry.');
+ const folder=(await list('/Nocket')).find(x=>x.name.toLowerCase()==='days');
+ if(folder&&(!folder.isDirectory||folder.name!=='Days'))throw Error('An existing item conflicts with /Nocket/Days.');
+ if(!folder)await mkdir('/Nocket','Days');
+ const existing=new Map((await list(dir)).map(x=>[x.name.toLowerCase(),x]));
+ let saved=0,kept=0,skips=[];
+ for(const [name,body] of docs){
+  if(!ready||root!==host)throw Error('Reader changed. Reconnect and retry.');
+  const path=dir+'/'+name,entry=existing.get(name.toLowerCase());
+  const bytes=enc.encode(body+'\n<!-- Nooket copy '+await hashBytes(enc.encode(body))+' -->\n');
+  $('jProgress').textContent='Checking '+name+'…';
+  if(entry){
+   if(entry.name!==name||entry.isDirectory||entry.size>1048576){skips.push(name);continue}
+   const old=await checkedRead({p:path,size:entry.size});
+   const prior=new TextDecoder().decode(old),tail=prior.match(/\n<!-- Nooket copy ([a-f0-9]{64}) -->\n$/);
+   if(!tail||await hashBytes(old.slice(0,old.length-tail[0].length))!==tail[1]){skips.push(name);continue}
+   if(old.length===bytes.length&&old.every((v,i)=>v===bytes[i])){kept++;continue}
+   const form=new FormData();form.append('file',new Blob([bytes]),name);
+   await request('/upload?path='+encodeURIComponent(dir)+'&overwrite=1',{method:'POST',body:form});
+   const copy=await pull(path);
+   if(copy.length!==bytes.length||!copy.every((v,i)=>v===bytes[i]))throw Error('Could not verify '+name+'. Originals are unchanged.');
+  }else await stageNew(dir,name,bytes);
+  saved++
+ }
+ $('jProgress').textContent=saved+' saved · '+kept+' unchanged in /Nocket/Days.'+(skips.length?' Left existing files untouched: '+skips.join(', '):'')
+}
+$('jPutDays').onclick=()=>journalAction(putDays);
+
 async function journalBatch(exporting){
  const items=exporting?matchesNow:library;
  if(!items.length)throw Error('No matching entries.');
