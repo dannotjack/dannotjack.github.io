@@ -691,6 +691,7 @@ if(location.hash==='#welcome'||!location.hash){
 </div></div>
 </section>
 <section id=database hidden><h1>Sync</h1>
+<div id=pagesPanel hidden><details><summary>Markdown storage</summary><p>One page per day and one Routines.md in /Nocket/Pages. Quick notes stay separate. Make a computer Backup first. After conversion, older firmware sees only the original records. Keep the new files intact, including hidden comments and the unlabelled dot.</p><button hidden id=convertPages>Convert to Markdown</button></details><p role=status id=pagesResult></p></div>
 <p>Keep a temporary copy on this device. Your originals stay on the X4.</p>
 <small>Up to 40 recent or undated notes and 1 MiB of text per browser. Expires after 14 days and is cleared when Nooket next runs. Anyone using this browser profile can read it. Drafts stay in this tab.</small>
 <div class=line><button id=saveLocal class=primary>Sync with X4</button><button id=readLocal>Open copy</button><button id=forgetLocal>Clear copy</button></div>
@@ -793,6 +794,219 @@ async function request(url,opts={}){
  if(!root){$('pair').open=true;throw Error('Connect to your X4 first.')}
  let r=await fetch(root+url,{targetAddressSpace:'local',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),...opts});if(!r.ok)throw Error((await r.text()).slice(0,180)||'X4 error '+r.status);return r
 }
+let pageMode=0;
+const pagesDir='/Nocket/Pages',activation='/Nocket/System/pages-v1.ready',signature='Nooket pages 1\n';
+const pageRules=[
+ ['Plan/Practice-','Habit',5],['Plan/Rhythm-','Rhythm',21],['System/RhythmDays-','Schedule',21],['System/Cycle-','Cycle',21],
+ ['Journal/Focus-','Prepare'],['Journal/Reflect-','Reflect'],['Journal/','Haiku'],['Plan/Day-','Plan'],
+ ['Journal/Gratitude-','Gratitude'],['Journal/Writing-','Free writing'],['Journal/Light-','Light'],['Journal/Lesson-','Lesson'],
+ ['System/Check-','Habits',0,5],['System/Habits-','Rhythms',0,3],['System/RhythmTicks-','More rhythms',0,18],['System/Day-','Tasks']
+];
+const validDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isFinite(Date.parse(k))&&new Date(k).toISOString().startsWith(k);
+function slots(k){
+ const fields=[];
+ for(const [pre,h,n,bits] of pageRules){
+ if(Boolean(n)!==(k==='Routines'))continue;
+ for(let i=1;i<=(n||1);i++)fields.push({k,h:n?h+' '+i:h,bits,p:'/Nocket/'+pre+(n?i:k)+(pre.startsWith('Journal/')?'.md':h==='Tasks'?'.day1':'.txt')});
+ }
+ return fields;
+}
+function pageField(p){
+ if(!/^\/Nocket\/(Journal|Plan|System)\//.test(p))return;
+ const k=p.match(/(\d{4}-\d\d-\d\d)\.(md|txt|day1)$/)?.[1]||'Routines';
+ return slots(k).find(f=>f.p===p);
+}
+function pageAssert(ok){if(!ok)throw Error('Unexpected or incomplete Nooket data. Check the backup before continuing.')}
+const pageText=data=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(data);
+const sameBytes=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const scheduleNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const scheduleString=m=>scheduleNames.filter((_,i)=>m&(1<<i)).join(', ')||'Paused';
+function pageValue(f,data,routines){
+ if(f.h==='Tasks'){
+ taskRecord(data);
+ const out=[];
+ for(let i=0;i<data.length;i+=80){
+ const row=data.slice(i,i+80),state=String.fromCharCode(row[16]),title=pageText(row.slice(17,row.indexOf(0,17)));
+ pageAssert(!/[\r\n]/.test(title));
+ const id=Array.from(row.slice(0,16),v=>v.toString(16).padStart(2,'0')).join('');
+ out.push('- ['+(state==='D'?'x':' ')+'] '+title+' <!-- '+state+':'+id+' -->');
+ }
+ return out.join('\n');
+ }
+ const val=pageText(data);
+ pageAssert(data.length<=4096);
+ if(!f.bits&&!f.h.startsWith('Schedule '))return val;
+ const mask=Number(val);
+ pageAssert(/^\d+$/.test(val.trim())&&mask<(1<<(f.bits===5?6:f.bits||7)));
+ if(!f.bits)return scheduleString(mask);
+ const lines=[];
+ for(let i=0;i<f.bits;i++){
+ const num=i+(f.bits===18?4:1);
+ let name=(routines.get((f.bits===5?'Habit ':'Rhythm ')+num)||'').split(/[\r\n]/)[0].slice(0,96);
+ while(enc.encode(name).length>96)name=Array.from(name).slice(0,-1).join('');
+ lines.push('- ['+(mask&(1<<i)?'x':' ')+'] '+num+'. '+name);
+ }
+ if(f.bits===5&&(mask&32))lines.push('<!-- + -->');
+ return lines.join('\n');
+}
+function fieldBytes(f,val){
+ if(f.h==='Tasks'){
+ const rows=val?val.split('\n'):[];
+ pageAssert(rows.length<=128);
+ const data=new Uint8Array(rows.length*80),ids=new Set();
+ rows.forEach((line,i)=>{
+ const m=line.match(/^- \[([ x])\] (.*) <!-- ([OPDC]):([a-f0-9]{32}) -->$/);
+ pageAssert(m&&(m[1]==='x')===(m[3]==='D')&&enc.encode(m[2]).length<=62);
+ pageAssert(!ids.has(m[4]));ids.add(m[4]);data.set(m[4].match(/../g).map(n=>parseInt(n,16)),i*80);data[i*80+16]=m[3].charCodeAt(0);data.set(enc.encode(m[2]),i*80+17);
+ });
+ return data;
+ }
+ if(f.bits){
+ const rows=val.split('\n');let mask=0;
+ if(f.bits===5&&rows.at(-1)==='<!-- + -->'){rows.pop();mask=32}
+ pageAssert(rows.length===f.bits);
+ rows.forEach((s,i)=>{pageAssert(/^- \[[ x]\] /.test(s)&&s.slice(6).startsWith((i+(f.bits===18?4:1))+'. '));if(s[3]==='x')mask|=1<<i});
+ return enc.encode(String(mask));
+ }
+ if(f.h.startsWith('Schedule ')){
+ const m=scheduleNames.reduce((a,n,i)=>a|(val.includes(n)?1<<i:0),0);
+ pageAssert(scheduleString(m)===val);return enc.encode(String(m));
+ }
+ const data=enc.encode(val);pageAssert(data.length<=4096);return data;
+}
+function serializePage(k,fields){
+ pageAssert(k==='Routines'||validDay(k));
+ let out='# '+k+'\n<!-- nooket:1 -->\n';
+ for(const [h,val] of fields){
+ pageAssert(!val.includes('<!-- nk -->')&&!val.includes('\0'));
+ out+='\n## '+h+' <!-- nk -->\n\n'+val+'\n';
+ }
+ const data=enc.encode(out);pageAssert(data.length<=49152);return data;
+}
+function parsePage(k,data){
+ const raw=pageText(data),fields=new Map(),allowed=slots(k);
+ const matches=[...raw.matchAll(/\n## ([^\n]+) <!-- nk -->\n\n/g)];
+ matches.forEach((m,i)=>{
+ const val=raw.slice(m.index+m[0].length,(matches[i+1]?.index??raw.length)-1),f=allowed.find(x=>x.h===m[1]);
+ pageAssert(f&&!fields.has(f.h));fieldBytes(f,val);fields.set(f.h,val);
+ });
+ pageAssert(sameBytes(serializePage(k,fields),data));return fields;
+}
+function checkRecovery(rows,converted){
+ const names=new Set(rows.map(f=>f.p));
+ for(const {p} of rows){
+ const path=p.replace(/\.pocket-(prev|new\d*)$/,'');
+ if(path!==p&&!names.has(path)&&(converted?path.startsWith(pagesDir+'/'):pageField(path)))throw Error('An interrupted save needs recovery. Keep a backup and check '+path);
+ }
+}
+async function projectPages(rows,range){
+ checkRecovery(rows,true);
+ const flag=rows.find(f=>f.p===activation);
+ pageAssert(flag&&pageText(await journalBytes(flag))===signature);
+ const out=rows.filter(f=>!pageField(f.p)&&!f.p.startsWith(pagesDir+'/'));
+ let total=0,shared=false;
+ for(const row of rows.filter(f=>f.p.startsWith(pagesDir+'/')&&f.p.endsWith('.md'))){
+ const k=row.p.slice(pagesDir.length+1,-3);
+ if(range&&validDay(k)&&(k<range[0]||k>range[1]))continue;
+ pageAssert(row.size<=49152&&(total+=row.size)<=16777216);
+ const fields=parsePage(k,await journalBytes(row));
+ if(k==='Routines')shared=true;
+ for(const f of slots(k))if(fields.has(f.h)){
+ const data=fieldBytes(f,fields.get(f.h));out.push({p:f.p,size:data.length,data});
+ }
+ }
+ pageAssert(shared);return out.sort((a,b)=>a.p.localeCompare(b.p));
+}
+async function scanX4(kind,opt,range){
+ const rows=await scanRaw(kind,opt);
+ if(kind!=='sync')return rows;
+ if(pageMode===2)return projectPages(rows,range);
+ pageAssert(!rows.some(f=>f.p===activation));return rows.filter(f=>!f.p.startsWith(pagesDir+'/'));
+}
+async function rawPage(k){
+ const name=k+'.md',rows=await list(pagesDir);
+ const row=rows.find(f=>f.name.toLowerCase()===name.toLowerCase());
+ if(!row){pageAssert(k!=='Routines'&&!rows.some(f=>f.name.startsWith(name+'.')));return null}
+ pageAssert(row.name===name&&row.size<=49152);return checkedRead({p:pagesDir+'/'+name,size:row.size});
+}
+async function liveFields(k){
+ const raw=await rawPage(k);return raw?parsePage(k,raw):new Map();
+}
+function verifyField(f,fields){
+ const value=fields.has(f.h)?pageText(fieldBytes(f,fields.get(f.h))):undefined;
+ if(value!==weekData.get(f.p))throw Error('The X4 changed. Load from X4 again.');
+ return value;
+}
+async function writeFields(entries){
+ await plannerGuard();
+ const host=root,k=pageField(entries[0][0]).k,old=await rawPage(k),fields=old?parsePage(k,old):new Map();
+ const shared=k==='Routines'?fields:await liveFields('Routines');
+ for(const [p,text] of entries){
+ const f=pageField(p);pageAssert(f.k===k);verifyField(f,fields);
+ fields.set(f.h,pageValue(f,enc.encode(text),shared));
+ }
+ const bytes=serializePage(k,fields),name=k+'.md';
+ parsePage(k,bytes);
+ const now=await rawPage(k);
+ pageAssert(ready&&host===root&&pageMode===2&&pageText(await pull(activation))===signature&&(old?now&&sameBytes(old,now):!now));
+ if(!old)await stageNew(pagesDir,name,bytes);
+ else{
+ const body=new FormData();body.append('file',new Blob([bytes]),name);
+ await request('/upload?path='+encodeURIComponent(pagesDir)+'&overwrite=1',{method:'POST',body});
+ pageAssert(sameBytes(bytes,await pull(pagesDir+'/'+name)));
+ }
+ for(const [p] of entries){const f=pageField(p);weekData.set(p,pageText(fieldBytes(f,fields.get(f.h))))}
+}
+async function collectPages(){
+ const rows=await scanRaw('sync'),docs=new Map([['Routines',new Map()]]),source=new Map();
+ checkRecovery(rows,false);
+ pageAssert(!rows.some(x=>x.p===activation));
+ let total=0;
+ for(const row of rows){
+ const f=pageField(row.p);if(!f)continue;
+ pageAssert(row.size<=10240&&(total+=row.size)<=16777216);
+ source.set(row.p,await checkedRead(row));
+ if(!docs.has(f.k))docs.set(f.k,new Map());
+ }
+ for(const [k,fields] of docs)for(const f of slots(k)){
+ if(source.has(f.p))fields.set(f.h,pageValue(f,source.get(f.p),docs.get('Routines')));
+ }
+ total=0;const files=new Map();
+ for(const [k,fields] of docs){
+ const data=serializePage(k,fields);pageAssert((total+=data.length)<=16777216);parsePage(k,data);files.set(k+'.md',data);
+ }
+ return {files,source};
+}
+async function convertPages(){
+ await requireNocket();const host=root,msg=$('pagesResult');
+ const guard=async()=>{const info=await(await request('/api/status')).json();pageAssert(ready&&host===root&&pageMode===1&&info.nooketPages===1)};
+ await guard();msg.textContent='Checking records…';
+ const {files,source}=await collectPages();
+ if(!confirm('Have you saved a fresh computer Backup? Convert '+(files.size-1)+' days and routines now? Older firmware will only see the old records. Quick notes stay separate.')){msg.textContent='Nothing changed.';return}
+ const folder=(await list('/Nocket')).find(x=>x.name.toLowerCase()==='pages');
+ if(!folder)await mkdir('/Nocket','Pages');else pageAssert(folder.isDirectory&&folder.name==='Pages');
+ const check=async final=>{
+ const rows=(await list(pagesDir)).filter(f=>!/^NocketRestore-[a-f0-9-]{36}\.part$/.test(f.name));
+ for(const row of rows){
+ pageAssert(files.has(row.name)&&row.size===files.get(row.name).length&&sameBytes(files.get(row.name),await pull(pagesDir+'/'+row.name)));
+ }
+ if(final)pageAssert(rows.length===files.size);return new Set(rows.map(x=>x.name));
+ };
+ const exists=await check(false);
+ for(const [name,data] of files){
+ msg.textContent='Verifying '+name;
+ if(!exists.has(name))await stageNew(pagesDir,name,data);
+ }
+ const again=await collectPages();
+ pageAssert(source.size===again.source.size);
+ for(const [p,data] of source)pageAssert(again.source.has(p)&&sameBytes(data,again.source.get(p)));
+ await check(true);await guard();
+ await stageNew('/Nocket/System','pages-v1.ready',enc.encode(signature));
+ pageMode=2;closeLibrary();discardLoaded();resetBackup();$('convertPages').hidden=true;
+ msg.textContent='Markdown active. Close File Transfer, reopen Today, then load from X4 for a fresh copy.';
+}
+$('convertPages').onclick=()=>run(async()=>{try{await convertPages()}catch(e){$('pagesResult').textContent=e.message+' Reconnect to check storage status.'}});
+
 const list=async path=>await (await request('/api/files?path='+encodeURIComponent(path))).json();
 const pull=async path=>new Uint8Array(await (await request('/download?path='+encodeURIComponent(path))).arrayBuffer());
 function clean(n){n=n.trim();if(!n||/^\.|[. ]$|[\\/:*?"<>|%\x00-\x1f]/.test(n)||enc.encode(n).length>110)throw Error('Use a short file name without special punctuation.');return n}
@@ -940,9 +1154,9 @@ function safePart(s){
 }
 function included(p,opt){
  if(/^\/Nocket\/(Wallet\/|System\/pinned\.txt)|^\/QR\//i.test(p))return opt.wallet;
- return /^\/Nocket\/(Notes|Plan|Journal|System|Trash|Cards)\//.test(p)||/^\/notes\/.*\.(txt|md|pocket-prev|pocket-new\d*)$/i.test(p)||/^\/My Clippings\.txt$/i.test(p)||(/^\/(Books\/.*|[^/]+)\.epub$/i.test(p)&&opt.books);
+ return /^\/Nocket\/(Notes|Plan|Journal|System|Pages|Trash|Cards)\//.test(p)||/^\/notes\/.*\.(txt|md|pocket-prev|pocket-new\d*)$/i.test(p)||/^\/My Clippings\.txt$/i.test(p)||(/^\/(Books\/.*|[^/]+)\.epub$/i.test(p)&&opt.books);
 }
-async function scanX4(kind,opt=options()){
+async function scanRaw(kind,opt=options()){
  const recent=kind==='sync',queue=[recent?'/Nocket':'/'],seen=new Set(),out=[];
  let count=0;
  while(queue.length){
@@ -953,7 +1167,7 @@ async function scanX4(kind,opt=options()){
  const p=(dir==='/'?'/':dir+'/')+f.name;
  if(f.isDirectory){
  if(dir==='/'&&!(f.name==='Nocket'||/^notes$/i.test(f.name)||(opt.books&&/^books$/i.test(f.name))||(opt.wallet&&/^qr$/i.test(f.name))))continue;
- if(dir==='/Nocket'&&!( ['Notes','Plan','Journal','System'].includes(f.name)||(!recent&&(['Trash','Cards'].includes(f.name)||(opt.wallet&&f.name==='Wallet')))))continue;
+ if(dir==='/Nocket'&&!( ['Notes','Plan','Journal','System','Pages'].includes(f.name)||(!recent&&(['Trash','Cards'].includes(f.name)||(opt.wallet&&f.name==='Wallet')))))continue;
  }else if(!included(p,opt))continue;
  if(!safePart(f.name)||seen.has(p.toLowerCase()))throw Error('Unsupported or duplicate path. Use a card backup. '+p);
  seen.add(p.toLowerCase());
@@ -962,7 +1176,7 @@ async function scanX4(kind,opt=options()){
  }}
  return out.sort((a,b)=>a.p.localeCompare(b.p));
 }
-async function checkedRead(f){
+async function checkedRead(f){if(f.data)return f.data;
  const data=await pull(f.p);
  if(data.length!==f.size)throw Error('Incomplete file. Please retry. '+f.p);
  return data;
@@ -1042,8 +1256,12 @@ async function restoreArchive(){
  const info=$('restoreInfo');info.textContent='Checking folder…';
  const {plan,seen}=await inspectBackup(Array.from($('restoreDir').files));
  await requireNocket();
+ if(plan.some(f=>f.p===activation)){
+ if(!pageMode)throw Error('Install Markdown-capable Nooket firmware first.');
+ await projectPages(plan);plan.sort((a,b)=>Number(a.p===activation)-Number(b.p===activation));
+ }else if(pageMode===2)throw Error('Use a fresh reader for this older backup.');
  const current=await scanX4('backup',{books:true,wallet:true}),byName=new Map(current.map(f=>[f.p.toLowerCase(),f])),todo=[];
- if(current.some(f=>/^\/Nocket\/(Notes|Journal|Plan|System)\//.test(f.p)&&!seen.has(f.p.toLowerCase())&&!/\/index-v1\.(tsv|tmp)$/.test(f.p)))throw Error('Reader contains other Nocket data. Only restore to a freshly set up replacement.');
+ if(current.some(f=>/^\/Nocket\/(Notes|Journal|Plan|System|Pages)\//.test(f.p)&&!seen.has(f.p.toLowerCase())&&!/\/index-v1\.(tsv|tmp)$/.test(f.p)))throw Error('Reader contains other Nocket data. Only restore to a freshly set up replacement.');
  for(const f of plan){
  const old=byName.get(f.p.toLowerCase());
  if(!old)todo.push(f);
@@ -1073,6 +1291,7 @@ async function restoreArchive(){
  await request('/rename',{method:'POST',body:new URLSearchParams({path:(dir==='/'?'':dir)+'/'+tmp,name})});
  if(await hashBytes(await checkedRead(f))!==f.sha256)throw Error('Final file differs. Check '+f.p);
  }
+ if(todo.some(f=>f.p===activation))reset();
  info.textContent='Restored and verified '+todo.length+' files. Exit File Transfer and hold Back on Today to rebuild the index.';
 }
 $('restore').onclick=()=>run(async()=>{try{await restoreArchive()}catch(e){$('restoreInfo').textContent=e.message;throw e}});
@@ -1081,6 +1300,10 @@ const planDir='/Nocket/Plan',pad=n=>String(n).padStart(2,'0');
 const ymd=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
 let v10=false;
 async function requireNocket(){
+ if(ready&&v10){
+ const status=await(await request('/api/status')).json();
+ if((status.nooketPages??0)!==pageMode)throw Error('Storage changed. Reconnect and load from X4 again.');
+ }
  if(!ready||!v10){if(!ready)$('pair').open=true;throw Error('Connect to Nocket 0.10 or newer with File Transfer.')}
  if(new TextDecoder().decode(await pull('/Nocket/System/v1.ready'))!=='Nocket 1\n')throw Error('Complete Nocket setup on the reader first.');
 }
@@ -1279,7 +1502,7 @@ async function syncClock(){
 
 async function syncRecent(){
  const clockStatus=await syncClock();
- const inventory=await scanX4('sync'),today=new Date(),from=ymd(dateAt(-14,today)),to=ymd(dateAt(28,today));
+ const today=new Date(),from=ymd(dateAt(-14,today)),to=ymd(dateAt(28,today)),range=[ymd(dateAt(-20,today)),to],inventory=await scanX4('sync',undefined,range);
  const rows=[],notes=[],core=[],dates={},previous=await activeCopy();
  let bytes=0,skipped=0,latest=null;
  const index=inventory.find(f=>f.p==='/Nocket/System/index-v1.tsv');
@@ -1337,7 +1560,7 @@ async function syncRecent(){
  const summary=rows.length+' files · '+Math.ceil(bytes/1024)+' KiB · '+added+' new · '+changed+' changed · '+old.size+' leaving this browser copy'+(skipped?' · '+skipped+' over the limit':'');
  $('reviewSync').textContent=summary;
  if(!confirm(summary+'\n\n'+(previous&&!previous.temporary?'This replaces your earlier permanent browser copy. Keep a ZIP first.\n':'')+'Save for 14 days in this browser? Your reader stays unchanged.'))return;
- if(JSON.stringify(inventory)!==JSON.stringify(await scanX4('sync')))throw Error('Reader file list changed during Sync. Previous copy retained.');
+ if(JSON.stringify(inventory)!==JSON.stringify(await scanX4('sync',undefined,range)))throw Error('Reader file list changed during Sync. Previous copy retained.');
  await archive('put',{when:Date.now(),temporary:true,rows,origin:root,revision});discardTemp();if(snapshot!==null)closeLibrary();await openLocal();report('Sync complete. Revisions are sent separately.'+(clockStatus?' '+clockStatus:''));
 }
 
@@ -1589,13 +1812,14 @@ function checkMask(d){
 }
 function trackLive(){return !!(flowReady&&weekRoot&&weekRoot===root&&ready)}
 async function compareField(p){
+ if(pageMode===2&&pageField(p)){const f=pageField(p);return verifyField(f,await liveFields(f.k))}
  const dir=p.substring(0,p.lastIndexOf('/')),name=p.split('/').pop();
  const found=(await list(dir)).find(f=>f.name.toLowerCase()===name.toLowerCase());
  const old=found?await pull(p):null;
  if((old?new TextDecoder().decode(old):undefined)!==weekData.get(p))throw Error('The X4 has changed. Load from X4 again.');
  return old;
 }
-async function storeField(p,value){
+async function storeField(p,value){await requireNocket();if(pageMode===2&&pageField(p))return writeFields([[p,value]]);
  const old=await compareField(p),dir=p.substring(0,p.lastIndexOf('/')),name=p.split('/').pop(),bytes=enc.encode(value);
  if(!old)await stageNew(dir,name,bytes);
  else{
@@ -1862,7 +2086,7 @@ async function loadRitual(local){
  saved=await activeCopy();if(!saved)throw Error('Use Sync first or load from the X4.');
  items=saved.rows;
  }else{
- await requireNocket();items=await scanX4('sync');
+ await requireNocket();items=await scanX4('sync',undefined,[dayKey(dateInput.min,-6),dateInput.max]);
  }
  const latest=items.filter(f=>/^\/Nocket\/Plan\/Calendar-\d{13}\.tsv$/.test(f.p)).sort((a,b)=>b.p.localeCompare(a.p))[0];
  const read=async f=>new TextDecoder().decode(local?f.data:await checkedRead(f));
@@ -1983,8 +2207,12 @@ async function pinWeek(){
  if(!labels.length)throw Error('Choose at least one priority. Unpin individual tasks on the X4.');
  if(new Set(labels.map(taskKey)).size!==labels.length)throw Error('Choose different priorities.');
  if(flowReady){
+ if(pageMode===2){
+ const fields=await liveFields('Routines');
+ for(const f of slots('Routines').filter(f=>f.h.startsWith('Cycle ')))verifyField(f,fields);
+ }else{
  const rows=await list('/Nocket/System');
- for(const r of rows.filter(r=>/^Cycle-\d+\.txt$/.test(r.name)))await compareField('/Nocket/System/'+r.name);
+ for(const r of rows.filter(r=>/^Cycle-\d+\.txt$/.test(r.name)))await compareField('/Nocket/System/'+r.name);}
  if(labels.length+pinnedCycles()>3)throw Error('A rhythm is pinned on X4. Leave room within the three priorities.');
  if(labels.some(v=>weeklyModel().rhythms.some(r=>taskKey(r.name)===taskKey(v))))throw Error('Pin a rhythm directly from the X4 task list.');
  }
@@ -2042,6 +2270,16 @@ function rhythmWork(fn){
 async function rhythmInventory(title,except=0){
  await plannerGuard();
  if(!title||/[\x00-\x1f\x7f]/.test(title)||enc.encode(title).length>96)throw Error('Use a short, single-line rhythm name (up to 96 bytes).');
+ if(pageMode===2){
+ const fields=await liveFields('Routines'),names=new Set();
+ for(const f of slots('Routines')){
+ const val=verifyField(f,fields);
+ if(val===undefined)continue;
+ names.add(f.p.split('/').pop().toLowerCase());
+ if(f.h.startsWith('Rhythm ')&&f.h!=='Rhythm '+except&&taskKey(val.split('\n')[0])===taskKey(title))throw Error('That rhythm already exists.');
+ }
+ return names;
+ }
  const names=new Set((await list(planDir)).map(f=>f.name.toLowerCase()));
  for(let i=1;i<=21;i++){
  const file='Rhythm-'+i+'.txt',p=planDir+'/'+file;
@@ -2058,7 +2296,7 @@ async function createRhythm(){
  const mask=repeatKeys.reduce((v,d,i)=>v|($('dayRepeat'+i).checked?1<<i:0),0);
  if(!mask)throw Error('Choose at least one day.');
  const names=await rhythmInventory(title);
- const system='/Nocket/System',days=new Set((await list(system)).map(f=>f.name.toLowerCase()));
+ const system='/Nocket/System',days=pageMode===2?names:new Set((await list(system)).map(f=>f.name.toLowerCase()));
  let i=1;
  while(i<=21&&(names.has('rhythm-'+i+'.txt')||days.has('rhythmdays-'+i+'.txt')))i++;
  if(i>21)throw Error('No free rhythm slots. Review the 21 slots on your X4.');
@@ -2068,10 +2306,11 @@ async function createRhythm(){
  if(!confirm('Create “'+title+'” on the X4 every '+selected.join(', ')+'?'+message))return;
  const file='Rhythm-'+i+'.txt',schedule='RhythmDays-'+i+'.txt';
  try{
- await stageNew(system,schedule,enc.encode(mask+'\n'));
- await stageNew(planDir,file,enc.encode(title+'\n'));
+ await requireNocket();if(pageMode===2)await writeFields([[system+'/'+schedule,String(mask)],[planDir+'/'+file,title+'\n']]);
+ else{await stageNew(system,schedule,enc.encode(mask+'\n'));
+ await stageNew(planDir,file,enc.encode(title+'\n'));}
  }catch(e){throw Error('Creation interrupted. Load from X4 before retrying. Slot '+i+' may contain a partial schedule. '+e.message)}
- weekData.set(system+'/'+schedule,mask+'\n');weekData.set(planDir+'/'+file,title+'\n');
+ if(pageMode!==2)weekData.set(system+'/'+schedule,mask+'\n');weekData.set(planDir+'/'+file,title+'\n');
  $('rhythmTitle').value='';showWeek();
  return title+' saved and verified.'+message;
 }
@@ -2082,6 +2321,7 @@ async function renameRhythm(r,value){
  const file='Rhythm-'+r.slot+'.txt',p=planDir+'/'+file,raw=weekData.get(p);
  if(!confirm('Rename “'+r.name+'” to “'+title+'” for all weeks? Previous ticks stay in place.'))return;
  const bytes=enc.encode(raw.replace(/^[^\r\n]*/,()=>title));
+ await requireNocket();if(pageMode===2){await writeFields([[p,pageText(bytes)]]);showWeek();return 'Renamed to '+title+'.'}
  await upload('/Nocket/Trash',file+'-'+crypto.randomUUID()+'.txt',enc.encode(raw));
  if(new TextDecoder().decode(await pull(p))!==raw)throw Error('The name changed. Load from X4 again.');
  const body=new FormData();body.append('file',new Blob([bytes]),file);
@@ -2107,12 +2347,17 @@ function showRhythms(rhythms){
  const mask=days.reduce((s,x,i)=>s+(x.checked?1<<i:0),0);
  if(mask===r.mask){msg.textContent='Days unchanged.';return}
  const path=planDir+'/Rhythm-'+r.slot+'.txt';
+ if(pageMode===2){
+ await compareField(path);
+ if(!confirm('Change the schedule for '+r.name+'? Existing ticks stay intact.'))return;
+ await writeFields([[key,String(mask)]]);r.mask=mask;pendingDays.delete(r.slot);showWeek();$('rhythmResult').textContent='Schedule verified.';return;
+ }
  if(new TextDecoder().decode(await pull(path))!==weekData.get(path))throw Error('Rhythm changed. Load again.');
  const get=async()=> (await list('/Nocket/System')).some(x=>x.name===name)?await pull(key):null;
  const old=await get();
  if((old?new TextDecoder().decode(old):undefined)!==weekData.get(key))throw Error('Days changed. Load again.');
  if(!confirm('Repeat '+r.name+' on '+(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].filter((_,i)=>mask&(1<<i)).join(', ')||'no days (paused)')+' every week? Existing ticks stay intact.'))return;
- const bytes=enc.encode(mask+'\n');
+ await requireNocket();const bytes=enc.encode(mask+'\n');
  if(old){
  await upload('/Nocket/Trash',name+'-'+crypto.randomUUID()+'.txt',old);
  if(new TextDecoder().decode(await pull(key))!==weekData.get(key))throw Error('Schedule changed.');
@@ -2390,7 +2635,7 @@ async function browseJournal(local,folder){
  closeLibrary('Opening library…');
  let rows,source;
  if(folder){
- const {plan,m}=await inspectBackup(folder);rows=plan;source='Verified backup · '+new Date(m.created).toLocaleDateString();
+ const {plan,m}=await inspectBackup(folder);rows=plan.some(f=>f.p===activation)?await projectPages(plan):plan;source='Verified backup · '+new Date(m.created).toLocaleDateString();
  }else if(local){
  const saved=await activeCopy();if(!saved)throw Error('No Sync copy here yet. Use Sync or browse your X4.');
  rows=saved.rows;snapshot=saved.when;source='Sync copy · '+new Date(snapshot).toLocaleString()+' · Recent files only';
@@ -2412,7 +2657,7 @@ async function browseJournal(local,folder){
  const select=(id,label,values)=>{const el=$(id);el.replaceChildren();for(const [value,title] of [['',label],...values]){const o=piece('option',title);o.value=value;el.append(o)}el.value=''};
  select('jYear','All years',[...new Set(library.filter(x=>x.key).map(x=>x.key.slice(0,4)))].map(y=>[y,y]));
  select('jMonth','All months',Array.from({length:12},(_,i)=>[pad(i+1),fmtDay('2026-'+pad(i+1)+'-01',{month:'long'})]));
- $('jPutDays').hidden=!deviceAt;$('dayFiles').open=false;$('jStatus').textContent=source;
+ $('jPutDays').hidden=!deviceAt||pageMode===2;$('dayFiles').open=false;$('jStatus').textContent=source;
  $('jWorkspace').hidden=false;changePeriod();
 }
 // The reader's files remain the recovery source. Build a human-readable view without modifying them.
@@ -2523,7 +2768,7 @@ $('jDays').onclick=()=>journalAction(exportDays);
 async function putDays(){
  await requireNocket();
  if(!confirm('Create or refresh Markdown copies in /Nocket/Days on the X4? All recorded days are included. Quick notes and the unlabelled dot are excluded. Current habit names and schedules are used. Keep File Transfer open.'))return;
- const host=root,dir='/Nocket/Days',rows=await scanX4('sync');
+ if(pageMode===2)throw Error('Daily Markdown is already active.');const host=root,dir='/Nocket/Days',rows=await scanX4('sync');
  const docs=await dayDocuments(new Map(rows.map(f=>[f.p,f])),k=>$('jProgress').textContent='Reading '+k+'…');
  if(!ready||root!==host||JSON.stringify(rows)!==JSON.stringify(await scanX4('sync')))throw Error('The source changed. Reconnect and retry.');
  const folder=(await list('/Nocket')).find(x=>x.name.toLowerCase()==='days');
@@ -2595,7 +2840,7 @@ function reader(value){
  let [a,b]=parts.map(Number);
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
-function reset(){flowReady=false;plannerReady=false;if(deviceAt)closeLibrary();
+function reset(){pageMode=0;$('pagesPanel').hidden=true;flowReady=false;plannerReady=false;if(deviceAt)closeLibrary();
  clearBooks();resetBackup();weekRoot='';if(focusWeek){pendingDays.clear();showPriorities();showRhythms(weeklyModel().rhythms)}$('pairLabel').textContent='Connect X4';clockReady=false;ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
@@ -2615,6 +2860,8 @@ $('pairForm').onsubmit=e=>{
  const info=await(await request('/api/status',{signal:AbortSignal.timeout(22000)})).json();
  if(info?.firmwareFamily!=='crosspoint'||info.device!=='X4')throw Error('Wrong reader');
  nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));plannerReady=/nocket-(?:0\.(?:1[3-9]|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));flowReady=/nocket-(?:0\.(?:2[1-9]|[3-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
+ pageMode=[1,2].includes(info.nooketPages)?info.nooketPages:0;
+ $('pagesPanel').hidden=!pageMode;$('convertPages').hidden=pageMode!==1;$('pagesResult').textContent=pageMode===2?'Daily Markdown active':'';
  clockReady=nocket&&info.nooketClock===1;
  const dateStatus=await syncClock();
  if(dateStatus)$('connection').textContent+=' · '+dateStatus;
