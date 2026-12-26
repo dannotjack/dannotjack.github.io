@@ -545,6 +545,30 @@ header{height:auto}
 #manageList div:first-of-type button{background:#424539;color:white}
 #manageList div:last-child button:last-child{color:#923c2c;margin-left:auto}
 #manageStatus:not(:empty){position:sticky;bottom:0;padding:10px;background:#fbf8f1}
+#ritual #spread .sheetEntry{padding-block:12px 20px}
+.planSave,.scheduleTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.planSave{justify-content:space-between;flex-direction:row-reverse}
+#ritual #spread #pushCal,#ritual #spread #addEntry{width:auto;min-height:44px;padding:0 18px;border-radius:24px;font:500 15px/1.25 system-ui;letter-spacing:normal;white-space:nowrap}
+#ritual #spread #pushCal{background:#3e4937;color:#fffdf7;border:1px solid #3e4937}
+#ritual #spread #pushCal:hover{background:#263322}
+#ritual #spread #addEntry{color:var(--ink);border:1px solid #c5baa9;background:transparent}
+#ritual #spread #addEntry:hover{background:#eee6d9}
+#saveState,#dotStatus{color:#665c4c;font-size:14px}
+#saveState:empty,#dotStatus:empty{display:none}
+#ritual #spread #editPlan{margin:12px 0 0;padding:0;border:0}
+#ritual #spread #editPlan summary{color:#645a4b;font-size:15px;min-height:36px}
+#ritual #spread #weekGrid .dotKey{display:flex;min-height:44px;min-width:40px;padding:0 0 0 11px;align-items:center;justify-content:flex-start;color:#655f50;opacity:1}
+#ritual #spread #weekGrid .dotKey::before{content:"";display:block;width:14px;height:14px;box-sizing:border-box;border:1.7px solid currentColor;border-radius:50%}
+#ritual #spread #weekGrid .dotKey[aria-pressed=true]::before{background:#282c22;border-color:#282c22}
+#ritual #spread #weekGrid .dotKey[aria-disabled=true][aria-pressed=false]{color:#aea493}
+#ritual #spread #weekGrid .dotKey:focus-visible{outline:2px solid #665c4c;outline-offset:-2px}
+@media(max-width:600px){
+ .scheduleTools{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+ #ritual #spread #pushCal,#ritual #spread #addEntry{justify-content:center;padding:0 5px;font-size:14px}
+ .planSave{display:block}
+ #saveState:not(:empty){display:block;margin:10px 0 0}
+}
+@media print{.dotKey,.planSave,#dotStatus{display:none!important}}
 #setupSteps[open]{margin:1.5rem auto;padding:1.25rem 0;border-block:1px solid #d9d3c8}
 #setupSteps[open] #setupHint{margin:.8rem 0}
 #setupSteps[open] #setupActions{margin-bottom:1rem}
@@ -681,7 +705,10 @@ if(location.hash==='#welcome'||!location.hash){
 <details><summary>Tasks and pins</summary><div id=taskList></div><datalist id=taskOptions></datalist><button id=usePins>Use current pins</button>
 <small id=pinHelp></small><button id=pinWeek>Pin to Today</button><div role=status id=pinStatus></div></details></section>
 <div id=strip><div id=weekGrid aria-label="Select a day"></div><label id=memo>Notes<textarea maxlength=280 id=weekMemo aria-label="Weekly notes"></textarea></label></div>
-<div class=sheetEntry><div class=sectionTitle><h2>Weekly plan</h2><button id=addEntry class=primary><span>＋</span> Add entry</button></div>
+<div class=sheetEntry><div class=planSave>
+<div class=scheduleTools><button id=addEntry type=button><span>＋</span> Add entry</button>
+<button id=pushCal type=button class=primary aria-describedby=saveState>Save to X4</button></div>
+<span id=saveState role=status></span></div>
 <div id=entryBox hidden><div class=sectionTitle><h3 id=entryTitle>New entry</h3><button id=hideEntry aria-label="Close entry">×</button></div><small id=spanDates></small>
 
 <button id=resumePlan hidden>Load schedule</button><form id=manual>
@@ -693,7 +720,13 @@ if(location.hash==='#welcome'||!location.hash){
 <div id=entryRow><input id=whatPlan required maxlength=46 placeholder="What’s planned?"><button>Add to plan</button></div>
 </form>
 </div>
-<p role=status id=calStatus></p><div id=agendaList hidden></div></div>
+<p role=status id=calStatus></p><details id=editPlan><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H20M4 12H20M4 18H20M9 4V8M15 10V14M9 16V20"/></svg>Edit schedule</summary><label for=rows>Appointments</label>
+
+<textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
+<label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
+<button hidden id=savePlanFile type=button></button>
+</details>
+<div id=dotStatus role=status></div><div id=agendaList hidden></div></div>
 <section class=track><h2>Habits</h2><div id=habitsGrid></div><small id=habitTip></small><p id=markResult role=status></p><details id=repeatPanel><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H20L16 3M21 17H4L8 21"/></svg>Weekly rhythms</summary><div id=newRhythm>
 <label for=rhythmTitle>New rhythm</label>
 <input id=rhythmTitle maxlength=60 placeholder="Evening walk" autocomplete=off>
@@ -715,14 +748,8 @@ if(location.hash==='#welcome'||!location.hash){
 <div class="line journalLoad"><button id=readX>Load from X4</button><button id=readCopy>Use Sync copy</button></div>
 <div id=readStatus role=status></div></details>
 <button id=saveReflection hidden>Save</button><div id=reflectionStatus></div></section>
-</div><div id=utilities><div><button id=saveWeek>Save week</button><div id=intentionStatus role=status></div><details id=history hidden><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12"/></svg>Saved weekly notes <span id=noteCount></span></summary><small>Read-only copies for this week. The newest version number appears first.</small><div id=noteHistory></div></details>
-</div><div><details id=editPlan><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H20M4 12H20M4 18H20M9 4V8M15 10V14M9 16V20"/></svg>Edit schedule</summary><label for=rows>Browser schedule</label>
-
-<textarea id=rows aria-label="Your plan" style="height:12em;min-height:8em;white-space:pre-wrap;tab-size:2" spellcheck=false></textarea>
-<label class=calCheck><input id=busyOnly type=checkbox>Show “Busy” instead of titles on the X4</label>
-<button hidden id=savePlanFile type=button></button>
-</details><div class=exchange><button id=pushCal class=primary>Save schedule</button>
-</div><button id=editFold aria-haspopup=dialog><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6ZM17 11H18"/></svg>Edit &amp; print Pocket Mod<span aria-hidden=true>↗</span></button>
+</div><div id=utilities><div><button id=saveWeek>Save weekly note</button><div id=intentionStatus role=status></div><details id=history hidden><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12"/></svg>Saved weekly notes <span id=noteCount></span></summary><small>Read-only copies for this week. The newest version number appears first.</small><div id=noteHistory></div></details>
+</div><div><button id=editFold aria-haspopup=dialog><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6ZM17 11H18"/></svg>Edit &amp; print Pocket Mod<span aria-hidden=true>↗</span></button>
 </div>
 </div></div>
 </section>
@@ -1025,7 +1052,7 @@ async function projectPlanner(rows,range){
  }
  add(f.p,fieldBytes(f,val));
  }
- if(fields.has('Habits')||fields.has('Rhythms')||fields.has('More rhythms'))add(historyKey(k),JSON.stringify(recorded));
+ if(recorded.Habits.length||recorded.Rhythms.length)add(historyKey(k),JSON.stringify(recorded));
  }else if(k.startsWith('Week-')){
  if(fields.has('Phrase'))add(planDir+'/'+k+'.txt',fields.get('Phrase'));
  if(fields.has('Review'))add('/Nocket/Notes/Week of '+k.slice(5)+'.md',fields.get('Review'));
@@ -1101,7 +1128,7 @@ async function saveCalendar(data){
  const split=b=>pageText(b).split('\n').filter(Boolean);
  const prior=split(loadedPlan.original),next=split(data);
  const months=new Set([...prior,...next].filter(l=>inWindow(l.slice(0,10))).map(l=>l.slice(0,7)));
- if(!confirm('Save this schedule to your X4?'))return;
+ if(!confirm(!next.length&&prior.some(l=>inWindow(l.slice(0,10)))?'Remove all appointments in the displayed date range from your X4?':$('busyOnly').checked?'Save times to your X4 and replace appointment titles with “Busy”?':'Save these appointments to your X4?'))return;
  for(const k of months){
  const lines=a=>a.filter(l=>l.startsWith(k+'-')).sort();
  const changed=lines([...prior.filter(l=>!inWindow(l.slice(0,10))),...next]);
@@ -1112,7 +1139,7 @@ async function saveCalendar(data){
  });
  }
  loadedPlan.original=enc.encode([...prior.filter(l=>!inWindow(l.slice(0,10))),...next].sort().join('\n')+'\n');
- loadedSchedule=$('rows').value;statusCal('Schedule saved.');
+ loadedSchedule=$('rows').value;savedBusy=$('busyOnly').checked;scheduleState();statusCal('Schedule saved to X4.');
 }
 
 const pagesDir='/Nocket/Pages',activation='/Nocket/System/pages-v1.ready',signature='Nooket pages 1\n';
@@ -1733,7 +1760,7 @@ function calendarPayload(){
  if(!lines.length&&pageMode!==3)throw Error('Add an entry first.');
  if(lines.length>950)throw Error('Use fewer than 951 entries.');
  if(lines.some(l=>!inWindow(l.slice(0,10))))throw Error('Keep entries within the dates shown above.');
- const data=enc.encode([...new Set(lines)].sort().join('\n')+'\n');
+ const data=enc.encode(lines.length?[...new Set(lines)].sort().join('\n')+'\n':'');
  if(data.length>131072)throw Error('Calendar exceeds 128 KiB.');
  return {data,lines};
 }
@@ -1747,6 +1774,8 @@ $('savePlanFile').onclick=()=>{
  }catch(e){statusCal(e.message,true)}
 };
 $('pushCal').onclick=()=>run(async()=>{
+ if(!ready){$('pair').open=true;throw Error('Connect your X4 first.')}
+ if(weekRoot!==root)throw Error('Load from X4 before saving appointments.');
  if(pageMode!==3)throw Error('Finish setting up your planner first.');const {data,lines}=calendarPayload();
  await requireNocket();
  if(pageMode===3)return saveCalendar(data);const existing=await lastPlan();
@@ -2197,10 +2226,22 @@ function markDay(d,bit){
 }
 function markButton(k,bit,title){
  const val=checkMask(k),active=val>=0&&!!(val&(1<<bit)),dot=bit===5;
- const b=piece('button',dot?(active?'●':'·'):(active?'●':'○'));b.type='button';
+ const b=piece('button',dot?'':(active?'●':'○'));b.type='button';
  b.className=dot?'dotKey':'tickKey';b.setAttribute('aria-label',title+' '+fmtDay(k));b.setAttribute('aria-pressed',String(active));
+ if(dot)b.setAttribute('data-day',k);
  const can=trackLive()&&inWindow(k)&&k<=ymd(new Date())&&val>=0;
- if(can)b.onclick=()=>markDay(k,bit);
+ if(can)b.onclick=async()=>{
+ await markDay(k,bit);
+ if(dot){
+ const err=$('markResult').textContent;
+ $('dotStatus').textContent=err;
+ const updated=$('weekGrid').querySelector?.('[data-day="'+k+'"]');
+ updated?.focus({preventScroll:true});
+ }
+ };
+ else if(dot&&inWindow(k)&&k<=ymd(new Date())){
+ b.onclick=()=>{$('dotStatus').textContent=ready?'Choose Load from X4 to mark a day.':'Connect your X4 and load your week to mark a day.';if(!ready)$('pair').open=true};
+ }
  else b.setAttribute('aria-disabled','true');
  return b;
 }
@@ -2272,7 +2313,14 @@ function weeklyModel(){
  return {days,rhythms,tasks};
 }
 function piece(tag,s){const e=document.createElement(tag);e.textContent=s;return e}
+let savedBusy=false;
+function scheduleState(){
+ const dirty=$('rows').value!==loadedSchedule||($('rows').value.trim()&&$('busyOnly').checked!==savedBusy);
+ $('saveState').textContent=dirty?'Unsaved appointments':'';
+}
+$('busyOnly').onchange=()=>{statusCal('');scheduleState()};
 function showWeek(){
+ scheduleState();$('dotStatus').textContent='';
  if(!focusWeek)return;
  const {days,rhythms,tasks}=weeklyModel(),today=ymd(new Date());
  const monthDate=new Date(wk(3)+'T12:00:00');
@@ -2464,7 +2512,7 @@ async function loadRitual(local){
  pendingDays.clear();$('rhythmResult').textContent='';discardLoaded();weekDrafts=preserved;weekData=data;definitions=items.defs||new Map();boardSnapshot=items.board;practiceSource=local?'Sync copy · '+new Date(saved.when).toLocaleDateString('en-AU'):'X4';weekRoot=local?'':root;
  if(local&&saved.temporary)dataExpiry=saved.when+ttl;
  loadedPlan=local?{local:true,name:latest?.p.split('/').pop(),origin:saved.origin,revision:saved.revision}:{root,name:latest?.p.split('/').pop(),original:rawSchedule};
- loadedSchedule=schedule;$('rows').value=schedule;chooseWeek(date);
+ savedBusy=false;$('busyOnly').checked=false;loadedSchedule=schedule;$('rows').value=schedule;chooseWeek(date);
  $('weekSource').textContent=(preserved.size?'Drafts kept. ':'')+(local?'Saved copy':'Loaded from X4');
  statusCal('');
 }
