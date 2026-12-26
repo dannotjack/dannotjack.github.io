@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Update your X4 · Nooket</title>
+<title>Nooket for X4 · Nooket</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#242922;font:16px/1.5 system-ui,sans-serif}
 main{max-width:560px;margin:auto;padding:20px clamp(20px,5vw,36px) 60px}
@@ -58,11 +58,10 @@ details{padding:6px 0}
 <body>
 <main>
 <header><b>Nooket</b><a href="/">Open planner →</a></header>
-<div id="transfer"><h1>Update your X4</h1>
-<p>Nooket 0.25.0 · Original Xteink X4</p>
+<div id="transfer"><h1>Nooket for X4</h1>
+<p>Version 0.29.0 · Trial</p>
 <p><a href="#setup">Already transferred?</a> &nbsp; <a href="#after-install">Already installed?</a></p>
-<p>New daily Markdown storage is optional. Make a computer Backup first. After conversion, older versions cannot see new journal edits. Show Hidden Files reveals Plan, System and Trash in Browse Files.</p><div class="notice"><b>Before you start</b><p>This trial update is for Nooket 0.23.2 on CrossPoint. Back up your microSD card, including the dictionary and Nocket folder.</p>
-<details><summary>First time here?</summary><p>This page needs CrossPoint File Transfer on your reader. It can’t install from stock firmware. If you’re on another version, check <a href="#versions">earlier releases</a> for setup requirements before sending anything.</p><p>On first launch, follow Set up Nocket on the reader. English predictions use <code>/t4dicts/en.trie</code> on the card. Keep your existing dictionary.</p></details></div>
+<div class="notice"><b>Before you start</b><p>You’ll need CrossPoint on an original X4. Back up your card before trying this release.</p></div>
 <section>
 <label for="host"><i>01</i>Connect the reader</label>
 <p>On the X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address shown.</p>
@@ -71,13 +70,13 @@ details{padding:6px 0}
 <a hidden id="direct" target="_blank" rel="noopener noreferrer">Open the X4 file manager ↗</a>
 </section>
 <section>
-<h2><i>02</i>Get Nooket 0.25.0</h2>
-<p>The browser checks the file before you send it.</p>
-<button id="load" type="button">Load update · 6.14 MB</button>
-<details><summary>Use another X4 firmware file</summary>
-<p><a href="./Nooket-X4-0.25.0.bin" download>Download Nooket-X4-0.25.0.bin</a></p>
+<h2><i>02</i>Get the update</h2>
+<p>You can send it straight from this page.</p>
+<button id="load" type="button">Get update</button>
+<details><summary>Use a saved file</summary>
+<p><a href="./Nooket-X4-0.29.0.bin" download>Download Nooket-X4-0.29.0.bin</a></p>
 <label for="file">Choose a saved .bin</label>
-<p>Choose a trusted CrossPoint X4 application image. Its filename and version can differ. Extract ZIPs first.</p>
+<p>Only install files from a source you trust.</p>
 <input id="file" type="file">
 </details>
 <output id="check" role="status"></output>
@@ -93,8 +92,7 @@ details{padding:6px 0}
 <section id="finish" hidden tabindex="-1" aria-labelledby="nextTitle">
 <div id="verified" class="done" hidden>✓ Transfer verified</div>
 <h1 id="nextTitle">Finish on your X4</h1>
-<div id="installSteps"><p>If you’ve already copied the update, continue below. You can reopen this link after leaving File Transfer.</p>
-<ol>
+<div id="installSteps"><ol>
 <li>Exit <b>File Transfer</b> and connect the X4 to power.</li>
 <li>Open <b>Settings → System → SD Card Firmware Update</b>. Open the <b>Firmware</b> folder.</li>
 <li>Select this file and confirm installation.<code id="filename"></code></li>
@@ -104,13 +102,12 @@ details{padding:6px 0}
 <a id="skipInstall" href="#after-install">I’ve installed it →</a>
 <h2 id="restartTitle">After the restart</h2>
 <ol>
-<li>On the X4, choose <b>Settings → Library → Refresh Library</b> once to clear old planner entries from the book list.</li>
-<li>Reopen <b>File Transfer → Join Network</b>. Check the address on the X4. It may have changed.</li>
-<li>On your computer, open the planner and connect. Choose <b>Backup → Prepare backup → Save ZIP</b>. Select the saved ZIP to verify it.</li>
-<li>For daily files, choose <b>Sync → Markdown storage → Convert to Markdown</b>. If it says <b>Daily Markdown active</b>, skip this step.</li>
-<li>Wait for verification. Exit File Transfer, reopen Today and check your journal and habits. Quick notes stay in Notes.</li>
+<li>Finish setup on your X4 if asked.</li>
+<li>Reopen <b>File Transfer</b> and connect in the planner.</li>
+<li>Choose <b>Start fresh</b> once. Your books and quick notes stay. Previous plans are set aside.</li>
+<li>Exit File Transfer and open <b>Today</b>.</li>
 </ol>
-<a class="go" href="../?v=0250a#setup">Continue in planner →</a>
+<a class="go" href="../?v=0290#setup">Continue in planner →</a>
 <details><summary>Check the installed version</summary>
 <form class="line" id="confirmVersion"><input id="again" aria-label="X4 address after restart" required autocomplete="off" autocapitalize="off" spellcheck="false"><button id="checkVersion">Check version</button></form>
 <output id="confirmed" role="status"></output>
@@ -120,36 +117,19 @@ details{padding:6px 0}
 <button id="startOver" type="button">Return to updater</button>
 </section>
 <details><summary>Connection or transfer trouble?</summary>
-<p>Use Android Chrome, check the address and allow local network access in site settings. Avoid guest networks that isolate devices. This transfer uses local HTTP. Only connect on a network you trust.</p>
-<p>If Chrome blocks the connection, open the reader’s address directly in your browser. Its file manager can upload the original .bin to Firmware manually. This bypasses this page’s read-back check.</p>
-<p>After an interruption, reconnect and try again. Incomplete .part files can be left alone. Never install an unverified file or rename a .part file yourself.</p>
-</details>
-<details><summary>Which file works?</summary><p>The reader must report an original X4 with CrossPoint File Transfer. This is a trial for Nooket 0.23.2 users. Keep your existing dictionary. Build and automated checks only. Physical reader testing is pending. Other versions may need setup or a dictionary. Back up the card first.</p>
-<p>Saved files must be ESP32-C3 applications with an X4 board tag and embedded SHA-256. A valid checksum cannot establish who made a custom build. Never use a full USB flash image. Installation always requires confirmation on the reader.</p>
-<small>SHA-256</small><br><code id="hash"></code></details>
-<p><small><a href="./Nooket-X4-0.25.0-source.zip" download>Build source and licences</a> · English rankings adapted from <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> by Hermit Dave (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</small></p>
-<details id="versions"><summary>Earlier releases</summary><div class="versions"><a href="./v232.html">0.23.2</a>  <a href="./v231.html">0.23.1</a>  <a href="./v230.html">0.23.0</a>  <a href="./v221.html">0.22.1</a>  <a href="./v220.html">0.22.0</a>  <a href="./v210.html">0.21.0</a>  <a href="./v130.html">0.13.0</a>  <a href="./v120.html">0.12.0</a>  <a href="./v110.html">0.11.0</a>  <a href="./v102.html">0.10.2</a>  <a href="./v101.html">0.10.1</a>  <a href="./v10.html">0.10.0</a>  <a href="./v09.html">0.9.0</a>  <a href="./v08.html">0.8.0</a>  <a href="./v05.html">0.4 → 0.5</a>  <a href="./v06.html">0.5 → 0.6</a>  <a href="./v07.html">0.6 → 0.7.0</a></div></details>
-<details id="trial"><summary>Explore Nooket after installation</summary>
-<p>Press Back outside a group on Today to reach CrossPoint. Choose Settings → Display → Default home to change what opens on wake. Hold Back during startup to bypass Nooket.</p>
-<p>Connecting sets the date. Offline, highlight the week grid and hold Select to review the next day. Press Select to apply or Back to cancel.</p>
-<p>The sleep screen can show book covers and pinned passes to anyone holding your reader. Unpin passes in Wallet when you’re finished.</p>
-<p>After the X4 restarts, connect to the companion to set the date. Then check Today. Tick them here as you go. The ticks stay on this page until you reload it.</p>
-<label><input type="checkbox"><span><b>Plan</b> · Open Rhythm library. Choose + New rhythm, name it, then hold side Down for 1.5 seconds and release. Select today’s weekday and one other day. Back returns to the library.</span></label>
-<label><input type="checkbox"><span><b>Today</b> · Open Habits with Select. Back leaves the group. Select an empty row to name a habit. Open To-do and move down to see all open tasks. Select to tick. Hold Select to pin or unpin a task.</span></label>
-<label><input type="checkbox"><span><b>Quick note</b> · In Journal, open Quick note. Type 313333 for “sermon”. Hold front key 3 for a space, then use 123234313 for “Christmas”. Use the side keys if a learned word comes first. Hold side Down to save.</span></label>
-<label><input type="checkbox"><span><b>Read day</b> · Choose Daily journal → Reflect. Write a line and hold side Down to save. Choose Read day. Look for the new note and completed rhythm. Turn pages with the side keys. Back returns to the journal. Tap side Up for yesterday or hold it for a week.</span></label>
-<label><input type="checkbox"><span><b>Note library</b> · Open All notes. Select reads a note, then Select edits it if it fits the editor. Back returns to the list. Hold Select on a listed note to organise it.</span></label>
-<label><input type="checkbox"><span><b>Sleep and wake</b> · Return to Today. Check the sleep screen and wake the reader. A pinned Wallet pass is visible to others while asleep. Reopen the journal and check that your note and tick are still there.</span></label>
-</details>
+<p>Check the address on your X4 and allow local network access in your browser. If a transfer stops, reconnect and try again.</p></details>
+<code hidden id="hash"></code>
+<p><small><a href="./Nooket-X4-0.29.0-source.zip" download>Build source and licences</a> · English rankings adapted from <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> by Hermit Dave (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</small></p>
+<details id="versions"><summary>Earlier releases</summary><div class="versions"><a href="./v250.html">0.25.0</a> <a href="./v232.html">0.23.2</a>  <a href="./v231.html">0.23.1</a>  <a href="./v230.html">0.23.0</a>  <a href="./v221.html">0.22.1</a>  <a href="./v220.html">0.22.0</a>  <a href="./v210.html">0.21.0</a>  <a href="./v130.html">0.13.0</a>  <a href="./v120.html">0.12.0</a>  <a href="./v110.html">0.11.0</a>  <a href="./v102.html">0.10.2</a>  <a href="./v101.html">0.10.1</a>  <a href="./v10.html">0.10.0</a>  <a href="./v09.html">0.9.0</a>  <a href="./v08.html">0.8.0</a>  <a href="./v05.html">0.4 → 0.5</a>  <a href="./v06.html">0.5 → 0.6</a>  <a href="./v07.html">0.6 → 0.7.0</a></div></details>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const latest='Nooket-X4-0.25.0.bin', bytes=6142832, sha='e010c88e204e3935f77fcfcb76ebdc190924f5bdf68adca7c7675568ed20b83a';
+const latest='Nooket-X4-0.29.0.bin', bytes=6149008, sha='9c4e0a9310a98eedc8710bcf8010ea10991d24b419c7e22d355936a203ef7b7f';
 $('hash').textContent=sha;
 let root='',image=null,working=false,revision=0,installed='';
 let target=latest,selectedHash=sha;
-const isLatest=v=>/(?:^|-)noo?cket-0[.]25[.]0$/i.test(v);
+const isLatest=v=>/(?:^|-)noo?cket-0[.]29[.]0$/i.test(v);
 function current(){return isLatest(installed)&&target===latest}
 $('again').oninput=()=>report('confirmed');
 $('confirmVersion').onsubmit=async e=>{
@@ -160,8 +140,8 @@ $('confirmVersion').onsubmit=async e=>{
  report('confirmed','Reading the installed version…');
  try{
   const version=await compatible(base);
-  if(!isLatest(version))return report('confirmed','Reader reports '+version+'. Check the file you selected and finish installation on the X4 before checking again.',true);
-  report('confirmed','Nooket 0.25.0 is installed. You can open the planner.');
+  if(!isLatest(version))return report('confirmed','Finish installing the update on your X4, then check again.',true);
+  report('confirmed','Nooket 0.29.0 is installed. You can open the planner.');
   try{localStorage.setItem('beam-reader',base.slice(7))}catch{}
  }catch(err){report('confirmed','Could not confirm installation. Reopen File Transfer, check the address and try again.',true)}
  finally{working=false;$('again').disabled=$('checkVersion').disabled=$('startOver').disabled=false}
@@ -183,7 +163,7 @@ function openLink(){
  const hash=location.hash;
  if(hash==='#setup'||hash==='#after-install'){showSteps(hash==='#after-install',false);return}
  if(!$('finish').hidden){$('transfer').hidden=false;$('finish').hidden=true}
- if(['#versions','#trial'].includes(hash))$(hash.slice(1)).open=true;
+ if(['#versions'].includes(hash))$(hash.slice(1)).open=true;
 }
 window.addEventListener('hashchange',openLink);
 
@@ -224,7 +204,7 @@ $('pair').onsubmit=async e=>{
  try{
   installed=await compatible(base);root=base;
   if(isLatest(installed)){$('afterLink').hidden=false}
-  report('reader','Connected · X4 · '+installed+(isLatest(installed)?' · Already up to date. Return to the planner.':''));
+  report('reader','Connected to X4'+(isLatest(installed)?' · Already up to date. Return to the planner.':''));
   try{localStorage.setItem('beam-reader',base.slice(7))}catch{}
  }catch(err){report('reader',explain(err),true);
  if(err instanceof TypeError||err instanceof DOMException){$('direct').href=base+'/files';$('direct').hidden=false}}
@@ -262,13 +242,13 @@ async function checkImage(data){
  if(!hash.every((x,i)=>x===b[footer+i]))throw Error('Embedded firmware checksum failed. Nothing sent.');
  return digest(data);
 }
-const known={"60695241846fe0defe953e3aa3b10e2c2fa86032ebb817dec9d6b0976c2e1272": "Nocket-X4-0.7.0.bin", "251839d27946da016abd7621e4a0bfab50c542b14c2f4f76dee6fca6969f0e26": "Nocket-X4-0.7.1.bin", "34789558440d1fe730ba02ac8ee39eb5f10e6553952ff9174dfd09c48fa44641": "Pocketed-X4-0.6.bin", "e67c005e3556ccb0d3971d7ae8fb267913fcd53db8e15e04110c105e87c7c7e6": "Pocketed-X4-0.5.bin", "5fada0cf0e20d136c4715b0d8622ced07e87194adc86b2824778ed8e54bd1785": "Nocket-X4-0.8.0.bin","7668b4dba352c5475cd354ebea615943149cd5727583b6712398a17cca1662cd":"Nocket-X4-0.9.0.bin","0cde4e42cab6d45c3d08c841d6be31d518c2a910cb91fd5056243cc231525c84":"Nocket-X4-0.10.0.bin","78367c5dd4fd7459b3030da4a17cdf07127d82f0de4ec38bf73cebef76b8478e":"Nocket-X4-0.10.1.bin","8c0c0a0e3f33b22a41ae65262b26c36522227806210395fa5e0ef3ebd475a7db":"Nocket-X4-0.10.2.bin","af4c7a9fe8e9104117d0e256a18738abae35d86270b354513f32baadd38e1705":"Nocket-X4-0.11.0.bin","e58d3ad253faa585f2dd80211906bdf21eb8fe5724c83e1ff4c5473cf75963d0":"Nocket-X4-0.12.0.bin","b0a057447e8c068a2b2456013282d7e3d1ea818c27ba33bb8a3eee71bb8fd417":"Nocket-X4-0.13.0.bin","75b0982cbd84ebac768e097e67df802afdef21c8a1fba3b562cf4453dc7a2ca0":"Nooket-X4-0.21.0.bin","8103c7bbc7342c8ab5bd6fe0dc40a1997ad1d01afe3ceb4ce042a6daea7e911f":"Nooket-X4-0.22.0.bin","299d28a50bc8962325e67d6c764a83c1ace7fac8c6738cab2f2bad304e95e4eb":"Nooket-X4-0.22.1.bin","9cef59161988f5c9d22943db73efae0b9d0988c47cbfa64976d2b22b34419ab1":"Nooket-X4-0.23.0.bin","929b8dd5c6455dd0f3712b7d2d87edfb38250ded873ebf02a08d7f4110be94bc":"Nooket-X4-0.23.1.bin","89c27709869c2a9d5d5d249321c944ba846e3d64669f2f26fb8beaed81a4d480":"Nooket-X4-0.23.2.bin","e010c88e204e3935f77fcfcb76ebdc190924f5bdf68adca7c7675568ed20b83a":"Nooket-X4-0.25.0.bin"};
+const known={"60695241846fe0defe953e3aa3b10e2c2fa86032ebb817dec9d6b0976c2e1272": "Nocket-X4-0.7.0.bin", "251839d27946da016abd7621e4a0bfab50c542b14c2f4f76dee6fca6969f0e26": "Nocket-X4-0.7.1.bin", "34789558440d1fe730ba02ac8ee39eb5f10e6553952ff9174dfd09c48fa44641": "Pocketed-X4-0.6.bin", "e67c005e3556ccb0d3971d7ae8fb267913fcd53db8e15e04110c105e87c7c7e6": "Pocketed-X4-0.5.bin", "5fada0cf0e20d136c4715b0d8622ced07e87194adc86b2824778ed8e54bd1785": "Nocket-X4-0.8.0.bin","7668b4dba352c5475cd354ebea615943149cd5727583b6712398a17cca1662cd":"Nocket-X4-0.9.0.bin","0cde4e42cab6d45c3d08c841d6be31d518c2a910cb91fd5056243cc231525c84":"Nocket-X4-0.10.0.bin","78367c5dd4fd7459b3030da4a17cdf07127d82f0de4ec38bf73cebef76b8478e":"Nocket-X4-0.10.1.bin","8c0c0a0e3f33b22a41ae65262b26c36522227806210395fa5e0ef3ebd475a7db":"Nocket-X4-0.10.2.bin","af4c7a9fe8e9104117d0e256a18738abae35d86270b354513f32baadd38e1705":"Nocket-X4-0.11.0.bin","e58d3ad253faa585f2dd80211906bdf21eb8fe5724c83e1ff4c5473cf75963d0":"Nocket-X4-0.12.0.bin","b0a057447e8c068a2b2456013282d7e3d1ea818c27ba33bb8a3eee71bb8fd417":"Nocket-X4-0.13.0.bin","75b0982cbd84ebac768e097e67df802afdef21c8a1fba3b562cf4453dc7a2ca0":"Nooket-X4-0.21.0.bin","8103c7bbc7342c8ab5bd6fe0dc40a1997ad1d01afe3ceb4ce042a6daea7e911f":"Nooket-X4-0.22.0.bin","299d28a50bc8962325e67d6c764a83c1ace7fac8c6738cab2f2bad304e95e4eb":"Nooket-X4-0.22.1.bin","9cef59161988f5c9d22943db73efae0b9d0988c47cbfa64976d2b22b34419ab1":"Nooket-X4-0.23.0.bin","929b8dd5c6455dd0f3712b7d2d87edfb38250ded873ebf02a08d7f4110be94bc":"Nooket-X4-0.23.1.bin","89c27709869c2a9d5d5d249321c944ba846e3d64669f2f26fb8beaed81a4d480":"Nooket-X4-0.23.2.bin","e010c88e204e3935f77fcfcb76ebdc190924f5bdf68adca7c7675568ed20b83a":"Nooket-X4-0.25.0.bin","9c4e0a9310a98eedc8710bcf8010ea10991d24b419c7e22d355936a203ef7b7f":"Nooket-X4-0.29.0.bin"};
 function selectImage(data,hash){
  selectedHash=hash;
  target=known[hash]||'X4-'+hash.slice(0,12)+'.bin';
  image=data;
  $('filename').textContent=target;$('guide').hidden=hash!==sha;
- report('check',(known[hash]?'Verified release · ':'Custom build · source unverified · ')+target+' · '+(data.byteLength/1e6).toFixed(2)+' MB'+(known[hash]?'':' · SHA-256 '+hash));
+ report('check',hash===sha?'Ready to send.':known[hash]?'Ready to send '+target:'Custom file. Only install it if you trust its source.');
 }
 $('load').onclick=async()=>{
  if(working)return;
