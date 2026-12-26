@@ -557,11 +557,39 @@ header{height:auto}
 #saveState:empty,#dotStatus:empty{display:none}
 #ritual #spread #editPlan{margin:12px 0 0;padding:0;border:0}
 #ritual #spread #editPlan summary{color:#645a4b;font-size:15px;min-height:36px}
-#ritual #spread #weekGrid .dotKey{display:flex;min-height:44px;min-width:40px;padding:0 0 0 11px;align-items:center;justify-content:flex-start;color:#655f50;opacity:1}
-#ritual #spread #weekGrid .dotKey::before{content:"";display:block;width:14px;height:14px;box-sizing:border-box;border:1.7px solid currentColor;border-radius:50%}
-#ritual #spread #weekGrid .dotKey[aria-pressed=true]::before{background:#282c22;border-color:#282c22}
-#ritual #spread #weekGrid .dotKey[aria-disabled=true][aria-pressed=false]{color:#aea493}
-#ritual #spread #weekGrid .dotKey:focus-visible{outline:2px solid #665c4c;outline-offset:-2px}
+#ritual #spread #weekGrid .dotKey{min-height:32px;height:32px;min-width:0;padding-left:16px;background:transparent;cursor:default;color:#595648;opacity:1}
+#ritual #spread #weekGrid .dotKey::before{content:none}
+#ritual #spread #weekGrid .dotKey[aria-pressed=true]::before{content:"";display:block;width:4px;height:4px;border:0;border-radius:50%;background:currentColor}
+#ritual #spread #weekGrid .dotKey:focus-visible{outline:1px solid #665c4c;outline-offset:-2px}
+.habitTop,.annualBar,.annualChoice,.annualFoot,#annualGrid h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ritual #spread .habitTop h2{margin:0}
+#ritual #spread #annualOpen{border:0;background:none;font:15px system-ui;color:#615745;padding:8px 0;min-height:44px}
+#annualPanel{background:#fbf8f1;color:#302c26;border:none;width:min(890px,96vw);max-height:91dvh;box-sizing:border-box;overflow:auto;padding:clamp(12px,3vw,30px);border-radius:18px}
+#annualPanel::backdrop{background:#28241f66}
+#annualPanel button{border:0;background:transparent;font-size:22px;color:inherit;padding:4px 8px;min-height:42px;min-width:40px}
+#annualPanel .annualBar h2{font:500 24px Georgia,serif;margin:0}
+#annualPanel .annualBar form{margin:0}
+#annualPanel .annualBar nav{display:flex;align-items:center;gap:0;margin:0}
+#annualPanel #annualTitle{font:26px Georgia,serif;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#annualPanel .annualChoice{margin:12px 0 16px;font:18px Georgia,serif}
+#annualPanel #annualHabit{min-width:0;max-width:70%;width:auto;border:1px solid #dad3c7;background:none;color:inherit;font:16px system-ui;padding:8px 14px;border-radius:20px}
+#annualCaption:empty{display:none}
+#annualTotal{white-space:nowrap}
+#annualGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
+#annualGrid section{padding:0;margin:0;min-width:0;border:none;background:none}
+#annualGrid h3{font:500 18px Georgia,serif;border-top:1px solid #d8d1c7;padding:10px 0 4px;margin:0}
+#annualGrid h3 span,.annualFoot,#annualPanel #annualBackup{font:13px system-ui;color:#62584b}
+.annualFoot{margin-top:16px}
+#annualPanel #annualBackup{text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.monthMarks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font:12px system-ui;font-variant-numeric:tabular-nums;text-align:center}
+.monthMarks span,.monthMarks small{display:grid;place-items:center;aspect-ratio:1;color:#605948;border-radius:50%}
+.monthMarks small{font-size:10px;color:#817766}
+.monthMarks .marked{background:#49573c;color:white}
+.monthMarks .now{outline:1px solid #965139;outline-offset:1px}
+.monthMarks .later{color:#aaa194}
+@media(max-width:760px){#annualGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}}
+@media(max-width:575px){#annualGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.monthMarks{font-size:11px}#annualPanel .annualBar h2{font-size:20px}}
+@media print{#annualPanel,#annualOpen{display:none!important}}
 @media(max-width:600px){
  .scheduleTools{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
  #ritual #spread #pushCal,#ritual #spread #addEntry{justify-content:center;padding:0 5px;font-size:14px}
@@ -606,6 +634,14 @@ if(location.hash==='#welcome'||!location.hash){
 <button id=connect class=primary>Connect</button><a id=direct target=_blank rel="noopener noreferrer">X4 file manager ↗</a></div>
 <a hidden id=checkReader target=_blank rel="noopener noreferrer">Check connection</a><small id=hint role=status></small></form></details>
 </header>
+<dialog id=annualPanel aria-labelledby=annualLabel>
+<div class=annualBar><h2 id=annualLabel>Habits</h2>
+<nav aria-label="Year"><button id=annualPrev aria-label="Previous year">‹</button><button id=annualTitle></button><button id=annualNext aria-label="Next year">›</button></nav>
+<form method=dialog><button aria-label="Close">×</button></form></div>
+<div class=annualChoice><select hidden id=annualHabit aria-label="Choose habit"></select><span id=annualCaption></span><span id=annualTotal></span></div>
+<div id=annualGrid></div>
+<div class=annualFoot><span role=status id=annualStatus></span><button id=annualBackup>Open backup</button><input hidden type=file webkitdirectory multiple id=annualFiles></div>
+</dialog>
 <dialog id=managePanel aria-labelledby=manageTitle>
 <form method=dialog><button aria-label="Close">×</button></form>
 <h2 id=manageTitle>Manage</h2>
@@ -637,7 +673,7 @@ if(location.hash==='#welcome'||!location.hash){
 <label>Find<input type=search id=jSearch placeholder="Title or date"></label></div>
 <div class=archiveActions><button id=jIndexAll>Search full text</button><button id=jExport>Export selection</button><button id=jClear>Close library</button></div>
 <details id=dayFiles><summary>Daily Markdown files</summary>
-<p>One file per recorded day, plus Routines.md for daily habits and weekly rhythms. Quick notes stay separate. The unlabelled dot stays out.</p>
+<p>One file per recorded day, plus Routines.md for daily habits and weekly rhythms. Quick notes stay separate.</p>
 <div class=archiveActions><button id=jDays>Download days (.zip)</button><button id=jPutDays hidden>Save days on X4</button></div></details>
 <p id=jProgress role=status></p><details id=jReview><summary>Look back</summary><div id=jSummary></div><div id=jCalendar></div><small>Choose a year and month to open the haiku calendar. Undated notes appear under All years and All months. Task and rhythm records appear when available. Rhythm names use the current slot labels.</small></details>
 <div class=readingDesk><div><div id=jCount></div><div id=jIndex></div></div>
@@ -727,7 +763,7 @@ if(location.hash==='#welcome'||!location.hash){
 <button hidden id=savePlanFile type=button></button>
 </details>
 <div id=dotStatus role=status></div><div id=agendaList hidden></div></div>
-<section class=track><h2>Habits</h2><div id=habitsGrid></div><small id=habitTip></small><p id=markResult role=status></p><details id=repeatPanel><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H20L16 3M21 17H4L8 21"/></svg>Weekly rhythms</summary><div id=newRhythm>
+<section class=track><div class=habitTop><h2>Habits</h2><button type=button id=annualOpen>Year view</button></div><div id=habitsGrid></div><small id=habitTip></small><p id=markResult role=status></p><details id=repeatPanel><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H20L16 3M21 17H4L8 21"/></svg>Weekly rhythms</summary><div id=newRhythm>
 <label for=rhythmTitle>New rhythm</label>
 <input id=rhythmTitle maxlength=60 placeholder="Evening walk" autocomplete=off>
 <div class=rhythmEdit id=newDays>
@@ -858,6 +894,171 @@ async function request(url,opts={}){
  let r=await fetch(root+url,{targetAddressSpace:'local',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000),...opts});if(!r.ok)throw Error((await r.text()).slice(0,180)||'X4 error '+r.status);return r
 }
 let pageMode=0;
+let annualData=null,annualSource=null,annualRequest=0,annualChosen='',annualPrivate=false,annualTimer=0;
+function collectYearMarks(data,key,fields){
+ const lines=fields.get('Habits');
+ if(lines==null)return;
+ const mask=Number(pageText(fieldBytes({h:'Habits',bits:5},lines)));
+ const rows=lines.split('\n');
+ for(let i=0;i<5;i++){
+  if(!(mask&(1<<i)))continue;
+  const id=(i+1)+'/'+Number(rows[i].match(/ <!-- run:(\d+) -->$/)?.[1]||0);
+  const name=rows[i].replace(/^- \[x\] \d+\. /,'').replace(/ <!-- run:\d+ -->$/,'').trim();
+  if(!data.habits.has(id))data.habits.set(id,{name:name||'Habit '+(i+1),days:new Set()});
+  const h=data.habits.get(id);
+  if(name&&!h.live)h.name=name;
+  h.days.add(key);
+ }
+ if(mask&32)data.marks.add(key);
+}
+async function yearRecords(year,files,progress=()=>{},cancelled=()=>false){
+ const dir=plannerDir+'/',byName=new Map(files.map(f=>[f.p,f]));
+ const rules=byName.get(dir+'Routines.md');
+ pageAssert(rules&&rules.size<=49152);
+ const defs=parseDoc('Routines',await journalBytes(rules));
+ const data={year,habits:new Map(),marks:new Set()};
+ for(let i=1;i<=5;i++){
+  const name=defs.get('Habit '+i)?.split('\n')[0].trim();
+  const {run,state}=life(defs,'Habit '+i);
+  if(name&&state==='Active')data.habits.set(i+'/'+run,{name,days:new Set(),live:true});
+ }
+ const daily=[];
+ for(const {p} of files){
+  if(!p.startsWith(dir+year+'-'))continue;
+  const path=p.replace(/\.pocket-(prev|new\d*)$/,'');
+  const key=path.slice(dir.length,-3);
+  if(!path.endsWith('.md')||!validDay(key))continue;
+  if(path!==p){if(!byName.has(path))throw Error('A day needs recovery. Check your backup.');continue}
+  daily.push(key);
+ }
+ let n=0;
+ for(const key of daily.sort()){
+  if(cancelled())return null;
+  const f=byName.get(dir+key+'.md');pageAssert(f.size<=49152);
+  progress(++n,daily.length);
+  const doc=parseDoc(key,await journalBytes(f));
+  collectYearMarks(data,key,doc);
+ }
+ return data;
+}
+function annualMonths(year,days){
+ return Array.from({length:12},(_,m)=>{
+  const first=new Date(year,m,1),len=new Date(year,m+1,0).getDate();
+  const dates=Array.from({length:len},(_,j)=>year+'-'+pad(m+1)+'-'+pad(j+1));
+  return {title:first.toLocaleDateString('en-AU',{month:'short'}),start:(first.getDay()+6)%7,dates,count:dates.filter(k=>days.has(k)).length};
+ });
+}
+function paintYear(){
+ if(!annualData)return;
+ const {year,habits,marks}=annualData;
+ const days=annualPrivate?marks:habits.get(annualChosen)?.days||new Set();
+ const select=$('annualHabit');
+ select.hidden=annualPrivate||!habits.size;
+ $('annualCaption').textContent=annualPrivate?'·':habits.size?'':'No habits recorded';
+ $('annualTotal').textContent=days.size+' '+(days.size===1?'day':'days');
+ $('annualGrid').replaceChildren();
+ const now=ymd(new Date());
+ for(const month of annualMonths(year,days)){
+  const card=piece('section',''),name=piece('h3',month.title);
+  name.append(piece('span',month.count||''));card.append(name);
+  const grid=piece('div','');grid.className='monthMarks';
+  for(const l of 'MTWTFSS')grid.append(piece('small',l));
+  month.dates.forEach((k,j)=>{
+   const d=piece('span',String(j+1));
+   if(!j)d.style.gridColumnStart=String(month.start+1);
+   d.className=days.has(k)?'marked':k>now?'later':'';
+   if(k===now)d.className+=' now';
+   d.setAttribute('aria-label',k+(days.has(k)?' marked':''));
+   grid.append(d);
+  });
+  card.append(grid);$('annualGrid').append(card);
+ }
+}
+function stopYearHold(){if(annualTimer)clearTimeout(annualTimer);annualTimer=0}
+function hideYearMarks(){
+ stopYearHold();
+ if(annualPrivate){annualPrivate=false;paintYear()}
+}
+function resetYear(){
+ stopYearHold();annualData=null;annualPrivate=false;
+ $('annualGrid').replaceChildren();$('annualHabit').replaceChildren();
+ $('annualHabit').hidden=true;$('annualTotal').textContent=$('annualCaption').textContent='';
+}
+function closeYear(){
+ ++annualRequest;resetYear();annualChosen='';annualSource=null;
+ $('annualStatus').textContent='';$('annualFiles').value='';
+}
+async function loadYear(year,folder){
+ const token=++annualRequest;
+ resetYear();
+ const host=root;
+ const current=()=>token===annualRequest&&$('annualPanel').open;
+ $('annualTitle').textContent=String(year);
+ $('annualStatus').textContent='Reading your year…';
+ try{
+ if(folder){
+ annualSource=null;
+ const {plan}=await inspectBackup(folder);
+ if(!current())return;
+ annualSource=plan;
+ }
+ let files=annualSource;
+ if(!files){
+ await requireNocket();
+ if(!current())return;
+ if(pageMode!==3)throw Error('Finish planner setup on your X4 first.');
+ files=(await list(plannerDir)).filter(x=>!x.isDirectory).map(x=>({p:plannerDir+'/'+x.name,size:x.size}));
+ }
+ if(!current())return;
+ const source=files.find(f=>f.p===planFlag);
+ if(annualSource&&(!source||pageText(await journalBytes(source))!==planStamp))throw Error('Choose a backup from your Markdown planner.');
+ const data=await yearRecords(year,files,(n,total)=>{if(current())$('annualStatus').textContent='Reading '+n+' of '+total+' days…'},()=>!current()||(!annualSource&&host!==root));
+ if(!current()||!data)return;
+ annualData=data;
+ const select=$('annualHabit');
+ for(const [id,h] of data.habits){
+ const duplicate=[...data.habits.values()].some(o=>o!==h&&o.name===h.name);
+ const suffix=duplicate?' · '+(h.live?'Current '+id.split('/')[0]:[...h.days][0]):'';
+ select.add(new Option(h.name+suffix,id));
+ }
+ if(!data.habits.has(annualChosen))annualChosen=data.habits.keys().next().value||'';
+ select.value=annualChosen;
+ $('annualStatus').textContent=annualSource?'From backup':'From X4';
+ paintYear();
+ }catch(e){if(current())$('annualStatus').textContent=e.message||'Could not read this year.'}
+}
+function changeYear(delta){
+ const year=Number($('annualTitle').textContent)+delta;
+ if(year>=2000&&year<=2099)return loadYear(year);
+}
+function holdYear(){
+ if(annualTimer||!annualData)return;
+ annualTimer=setTimeout(()=>{
+  annualTimer=0;
+  if(annualData&&$('annualPanel').open&&!document.hidden){annualPrivate=!annualPrivate;paintYear()}
+ },800);
+}
+$('annualOpen').onclick=()=>{
+ closeYear();$('annualPanel').showModal();
+ const y=Number(weekYear)||new Date().getFullYear();
+ $('annualTitle').textContent=String(y);
+ if(ready)return loadYear(y);
+ $('annualStatus').textContent='Connect your X4 or open a backup.';
+};
+$('annualPanel').onclose=closeYear;
+$('annualPrev').onclick=()=>changeYear(-1);
+$('annualNext').onclick=()=>changeYear(1);
+$('annualBackup').onclick=()=>$('annualFiles').click();
+$('annualFiles').onchange=()=>{const files=Array.from($('annualFiles').files);if(files.length)return loadYear(Number($('annualTitle').textContent),files)};
+$('annualHabit').onchange=()=>{annualChosen=$('annualHabit').value;annualPrivate=false;paintYear()};
+$('annualTitle').onpointerdown=e=>{if(e.isPrimary&&e.button===0)holdYear()};
+$('annualTitle').oncontextmenu=e=>e.preventDefault();
+$('annualTitle').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)holdYear()}};
+for(const evt of ['pointerup','pointerleave','pointercancel','keyup','blur'])$('annualTitle')['on'+evt]=stopYearHold;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideYearMarks()});
+window.addEventListener('blur',hideYearMarks);
+window.addEventListener('pagehide',hideYearMarks);
+
 let definitions=new Map(),manageReady=false;
 const historyKey=k=>'/Nocket/System/Recorded-'+k+'.json';
 function life(fields,key){
@@ -2239,9 +2440,7 @@ function markButton(k,bit,title){
  updated?.focus({preventScroll:true});
  }
  };
- else if(dot&&inWindow(k)&&k<=ymd(new Date())){
- b.onclick=()=>{$('dotStatus').textContent=ready?'Choose Load from X4 to mark a day.':'Connect your X4 and load your week to mark a day.';if(!ready)$('pair').open=true};
- }
+ 
  else b.setAttribute('aria-disabled','true');
  return b;
 }
@@ -2342,7 +2541,7 @@ function showWeek(){
  button.append(piece('b',Number(k.slice(8))),bar);
  button.onclick=()=>openEntry(k);
  const cell=piece('div','');cell.className='dateCell';
- cell.append(markButton(k,5,'Dot'),button);
+ cell.append(markButton(k,5,'Mark'),button);
  const notes=piece('span','');notes.className='entries';
  for(const e of events)notes.append(piece('span',e));
  button.append(notes);$('weekGrid').append(cell);
@@ -3165,7 +3364,7 @@ async function dayDocuments(source,progress=()=>{}){
 }
 async function exportDays(){
  await journalValid();
- if(!confirm('Save all available days and Routines.md from this source? Filters do not apply. Quick notes and the unlabelled dot stay out. Habit names and schedules use your current settings.'))return;
+ if(!confirm('Save all available days and Routines.md from this source? Filters do not apply. Quick notes stay separate. Habit names and schedules use your current settings.'))return;
  if(!window.JSZip)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.onload=resolve;s.onerror=()=>reject(Error('ZIP unavailable. Reconnect to the internet and retry.'));s.src='./jszip.min.js';document.head.append(s)});
  const src=archiveRows;
  const docs=await dayDocuments(src,k=>$('jProgress').textContent='Preparing '+k+'…');
@@ -3184,7 +3383,7 @@ $('jDays').onclick=()=>journalAction(exportDays);
 // Only replace a generated copy whose entire body still matches its own checksum.
 async function putDays(){
  await requireNocket();
- if(!confirm('Create or refresh Markdown copies in /Nocket/Days on the X4? All recorded days are included. Quick notes and the unlabelled dot are excluded. Current habit names and schedules are used. Keep File Transfer open.'))return;
+ if(!confirm('Create or refresh Markdown copies in /Nocket/Days on the X4? All recorded days are included. Quick notes stay separate. Current habit names and schedules are used. Keep File Transfer open.'))return;
  if(pageMode>=2)throw Error('Daily Markdown is already active.');const host=root,dir='/Nocket/Days',rows=await scanX4('sync');
  const docs=await dayDocuments(new Map(rows.map(f=>[f.p,f])),k=>$('jProgress').textContent='Reading '+k+'…');
  if(!ready||root!==host||JSON.stringify(rows)!==JSON.stringify(await scanX4('sync')))throw Error('The source changed. Reconnect and retry.');
@@ -3267,7 +3466,7 @@ function setupView(){
 $('freshPlanner').onclick=()=>run(async()=>{try{await startFresh()}catch(e){$('setupHint').textContent=$('pagesResult').textContent=e.message;$('setupSteps').hidden=false;$('setupSteps').open=true}});
 $('setupBackup').onclick=()=>tab(5);
 $('setupConvert').onclick=()=>run(async()=>{try{await startFresh()}catch(e){$('setupHint').textContent=$('pagesResult').textContent=e.message;$('setupSteps').hidden=false;$('setupSteps').open=true}});
-function reset(){manageReady=false;capable=false;pageMode=0;$('pagesPanel').hidden=true;flowReady=false;plannerReady=false;if(deviceAt)closeLibrary();
+function reset(){if($('annualPanel').open){closeYear();$('annualPanel').close()}manageReady=false;capable=false;pageMode=0;$('pagesPanel').hidden=true;flowReady=false;plannerReady=false;if(deviceAt)closeLibrary();
  clearBooks();resetBackup();weekRoot='';if(focusWeek){pendingDays.clear();showPriorities();showRhythms(weeklyModel().rhythms)}$('pairLabel').textContent='Connect X4';clockReady=false;ready=false;setupView();v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Connect your X4';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
