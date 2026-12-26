@@ -60,19 +60,20 @@ details{padding:6px 0}
 <header><b>Nooket</b><a href="/">Open planner →</a></header>
 <div id="transfer"><h1>Update your X4</h1>
 <p>Nooket 0.25.0 · Original Xteink X4</p>
+<p><a href="#setup">Already transferred?</a> &nbsp; <a href="#after-install">Already installed?</a></p>
 <p>New daily Markdown storage is optional. Make a computer Backup first. After conversion, older versions cannot see new journal edits. Show Hidden Files reveals Plan, System and Trash in Browse Files.</p><div class="notice"><b>Before you start</b><p>This trial update is for Nooket 0.23.2 on CrossPoint. Back up your microSD card, including the dictionary and Nocket folder.</p>
 <details><summary>First time here?</summary><p>This page needs CrossPoint File Transfer on your reader. It can’t install from stock firmware. If you’re on another version, check <a href="#versions">earlier releases</a> for setup requirements before sending anything.</p><p>On first launch, follow Set up Nocket on the reader. English predictions use <code>/t4dicts/en.trie</code> on the card. Keep your existing dictionary.</p></details></div>
 <section>
 <label for="host"><i>01</i>Connect the reader</label>
 <p>On the X4, open <b>File Transfer → Join Network</b>. Use the same trusted Wi-Fi and enter the address shown.</p>
 <form class="line" id="pair"><input id="host" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="X4 IP address" aria-label="X4 IP address" required><button id="connect">Connect</button></form>
-<output id="reader" role="status"></output>
+<output id="reader" role="status"></output><a id="afterLink" hidden href="#after-install">Continue setup →</a>
 <a hidden id="direct" target="_blank" rel="noopener noreferrer">Open the X4 file manager ↗</a>
 </section>
 <section>
 <h2><i>02</i>Get Nooket 0.25.0</h2>
 <p>The browser checks the file before you send it.</p>
-<button id="load" type="button">Load update · 6.13 MB</button>
+<button id="load" type="button">Load update · 6.14 MB</button>
 <details><summary>Use another X4 firmware file</summary>
 <p><a href="./Nooket-X4-0.25.0.bin" download>Download Nooket-X4-0.25.0.bin</a></p>
 <label for="file">Choose a saved .bin</label>
@@ -90,22 +91,30 @@ details{padding:6px 0}
 </section>
 </div>
 <section id="finish" hidden tabindex="-1" aria-labelledby="nextTitle">
-<div class="done">✓ Transfer verified</div>
+<div id="verified" class="done" hidden>✓ Transfer verified</div>
 <h1 id="nextTitle">Finish on your X4</h1>
-<p>The file is on the card. Installation starts when you confirm on the reader.</p>
+<div id="installSteps"><p>If you’ve already copied the update, continue below. You can reopen this link after leaving File Transfer.</p>
 <ol>
 <li>Exit <b>File Transfer</b> and connect the X4 to power.</li>
 <li>Open <b>Settings → System → SD Card Firmware Update</b>. Open the <b>Firmware</b> folder.</li>
 <li>Select this file and confirm installation.<code id="filename"></code></li>
 <li>Keep power connected until the reader restarts.</li>
-</ol>
+</ol></div>
 <div id="guide">
-<h2>After the restart</h2><p>Connect to the planner and open <b>Sync → Markdown storage</b>. With a fresh Backup, choose <b>Convert to Markdown</b>. Wait for verification and close File Transfer. Quick notes stay separate.</p><p>Choose <b>Settings → Library → Refresh Library</b> once to clear older planner records from the book index. Previously opened items can stay in Recent. Use Remove from Recents to clear those shortcuts.</p>
-<p>Reopen <b>File Transfer</b> on the X4. Check the address below, then check the installed version.</p>
+<a id="skipInstall" href="#after-install">I’ve installed it →</a>
+<h2 id="restartTitle">After the restart</h2>
+<ol>
+<li>On the X4, choose <b>Settings → Library → Refresh Library</b> once to clear old planner entries from the book list.</li>
+<li>Reopen <b>File Transfer → Join Network</b>. Check the address on the X4. It may have changed.</li>
+<li>On your computer, open the planner and connect. Choose <b>Backup → Prepare backup → Save ZIP</b>. Select the saved ZIP to verify it.</li>
+<li>For daily files, choose <b>Sync → Markdown storage → Convert to Markdown</b>. If it says <b>Daily Markdown active</b>, skip this step.</li>
+<li>Wait for verification. Exit File Transfer, reopen Today and check your journal and habits. Quick notes stay in Notes.</li>
+</ol>
+<a class="go" href="../?v=0250a#setup">Continue in planner →</a>
+<details><summary>Check the installed version</summary>
 <form class="line" id="confirmVersion"><input id="again" aria-label="X4 address after restart" required autocomplete="off" autocapitalize="off" spellcheck="false"><button id="checkVersion">Check version</button></form>
 <output id="confirmed" role="status"></output>
-<p>Connect in the planner to set the date. Exit File Transfer to see Today.</p>
-<a class="go" href="../">Open planner →</a>
+</details>
 </div>
 <p id="otherGuide" hidden>Check the version on the reader after restart. Follow the setup instructions for your chosen firmware.</p>
 <button id="startOver" type="button">Return to updater</button>
@@ -157,10 +166,26 @@ $('confirmVersion').onsubmit=async e=>{
  }catch(err){report('confirmed','Could not confirm installation. Reopen File Transfer, check the address and try again.',true)}
  finally{working=false;$('again').disabled=$('checkVersion').disabled=$('startOver').disabled=false}
 };
-$('startOver').onclick=()=>{if(working)return;$('transfer').hidden=false;reset();$('host').focus()};
+$('startOver').onclick=()=>{if(working)return;history.replaceState(null,'',location.pathname+location.search);$('transfer').hidden=false;reset();$('host').focus()};
 
-function openLink(){if(['#versions','#trial'].includes(location.hash))$(location.hash.slice(1)).open=true}
-window.addEventListener('hashchange',openLink);openLink();
+function showSteps(after,verified){
+ $('transfer').hidden=true;$('finish').hidden=false;$('verified').hidden=!verified;
+ $('installSteps').hidden=after;$('skipInstall').hidden=after;
+ $('nextTitle').textContent=after?'After the restart':'Finish on your X4';
+ $('restartTitle').hidden=after;
+ $('filename').textContent=verified?target:latest;
+ $('guide').hidden=verified&&selectedHash!==sha;$('otherGuide').hidden=!$('guide').hidden;
+ $('again').value=$('host').value;report('confirmed');
+ $('finish').focus();$('finish').scrollIntoView({block:'start'});
+}
+function openLink(){
+ if(working)return;
+ const hash=location.hash;
+ if(hash==='#setup'||hash==='#after-install'){showSteps(hash==='#after-install',false);return}
+ if(!$('finish').hidden){$('transfer').hidden=false;$('finish').hidden=true}
+ if(['#versions','#trial'].includes(hash))$(hash.slice(1)).open=true;
+}
+window.addEventListener('hashchange',openLink);
 
 function report(id,msg='',bad=false){$(id).textContent=msg;$(id).classList.toggle('bad',bad)}
 function controls(){
@@ -168,7 +193,7 @@ function controls(){
  $('send').disabled=working||!root||!image||current();
  $('busy').hidden=!working;
 }
-function reset(){root='';installed='';report('reader');report('status');$('direct').hidden=true;$('finish').hidden=true;controls()}
+function reset(){$('afterLink').hidden=true;root='';installed='';report('reader');report('status');$('direct').hidden=true;$('finish').hidden=true;controls()}
 $('host').oninput=reset;
 function address(input){
  const h=input.trim().toLowerCase().replace(/^http:\/\//,'').replace(/\/$/,'');
@@ -179,6 +204,7 @@ function address(input){
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:'';
 }
 try{const old=localStorage.getItem('beam-reader');if(old&&address(old))$('host').value=old}catch{}
+openLink();
 async function request(base,path,body,timeout=180000){
  const r=await fetch(base+path,{method:body?'POST':'GET',body,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(timeout)});
  if(!r.ok)throw Error('Reader returned HTTP '+r.status+'. Check File Transfer and free space on the card.');
@@ -197,6 +223,7 @@ $('pair').onsubmit=async e=>{
  working=true;controls();report('reader','Checking model and firmware…');
  try{
   installed=await compatible(base);root=base;
+  if(isLatest(installed)){$('afterLink').hidden=false}
   report('reader','Connected · X4 · '+installed+(isLatest(installed)?' · Already up to date. Return to the planner.':''));
   try{localStorage.setItem('beam-reader',base.slice(7))}catch{}
  }catch(err){report('reader',explain(err),true);
@@ -303,9 +330,8 @@ $('send').onclick=async()=>{
    if(!final||final.isDirectory||Number(final.size)!==image.byteLength)throw Error('Could not confirm the final file. Reconnect and retry before installing.');
   }
   report('status','Transfer verified. Install on the X4.');
-  $('transfer').hidden=true;$('again').value=$('host').value;$('otherGuide').hidden=selectedHash===sha;
-  report('confirmed');
-  $('finish').hidden=false;$('finish').focus();$('finish').scrollIntoView({block:'start'});root='';
+  if(selectedHash===sha){try{history.replaceState(null,'','#setup')}catch{}}
+  showSteps(false,true);root='';
  }catch(e){report('status',explain(e)+' Installation has not started.',true);root='';report('reader','Reconnect before retrying.')}
  finally{working=false;controls()}
 };

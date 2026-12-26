@@ -534,7 +534,7 @@ header{height:auto}
 <h1 id=nookTitle tabindex=-1>A nook in <span>your pocket.</span></h1>
 <p>Slow down. Read, plan and reflect on paper or e-ink.</p>
 <button id=dismiss>Open planner</button>
-<div class=nookLinks><button id=nookPaper aria-haspopup=dialog>Print Pocket Mod</button><a href="./install/" id=nookReader>Set up X4</a></div>
+<div class=nookLinks><button id=nookPaper aria-haspopup=dialog>Print Pocket Mod</button><a href="./install/?v=0250a" id=nookReader>Set up X4</a></div>
 </section>
 <script>
 if(location.hash==='#welcome'||!location.hash){
@@ -559,11 +559,16 @@ if(location.hash==='#welcome'||!location.hash){
 <button id=showIntro>About Nooket · A nook in your pocket</button>
 <details open><summary>Connect your reader</summary>
 <p>On the X4, open File Transfer → Join Network. Join the same trusted Wi-Fi on your phone or computer. Choose Connect X4 and enter the address shown on the reader.</p>
-<a href="./install/" target=_blank rel="noopener">Check firmware and update instructions ↗</a></details>
+<a href="./install/?v=0250a" target=_blank rel="noopener">Install or update ↗</a> · <a href="./install/?v=0250a#after-install" target=_blank rel="noopener">After installation ↗</a></details>
 <details><summary>Plan your week</summary><p>Choose Load from X4 before editing an existing week. Open Google Calendar for reference and add the events you want by hand. Send appointments and save your weekly note separately. Unsent drafts stay in this tab.</p></details>
 <details><summary>Read, write and manage files</summary><p>Find daily writing in Journal. Send a quick note from Write or a QR code from Wallet. In Books, choose Browse files to save a copy or delete a file from the X4.</p></details>
 <details><summary>Sync or back up?</summary><p>Sync keeps a temporary copy in this browser for up to 14 days. Anyone using this browser profile can read it. For a lasting copy, choose Backup on your computer and save the ZIP.</p></details>
 </dialog>
+<details id=setupSteps hidden><summary>Finish X4 setup</summary>
+<p id=setupHint>On the X4, refresh the library once in Settings → Library. Reopen File Transfer and connect above.</p>
+<div id=setupActions><p>Save a computer backup before switching to daily Markdown. Keep File Transfer open while you work.</p>
+<div class=line><button id=setupBackup>1. Backup</button><button id=setupConvert>2. Markdown storage</button></div></div>
+<a href="./install/?v=0250a#after-install" target=_blank rel="noopener">Full instructions ↗</a></details>
 <div id=due hidden>It’s been over two weeks since the backup checked here. <button id=goBackup>Backup</button></div><nav id=tools aria-label="Tools"></nav>
 <section id=shelf hidden>
 <div class=shelfHead><div><h1>Journal</h1><p>Daily writing, haikus and weekly reflections.</p></div>
@@ -691,7 +696,7 @@ if(location.hash==='#welcome'||!location.hash){
 </div></div>
 </section>
 <section id=database hidden><h1>Sync</h1>
-<div id=pagesPanel hidden><details><summary>Markdown storage</summary><p>One page per day and one Routines.md in /Nocket/Pages. Quick notes stay separate. Make a computer Backup first. After conversion, older firmware sees only the original records. Keep the new files intact, including hidden comments and the unlabelled dot.</p><button hidden id=convertPages>Convert to Markdown</button></details><p role=status id=pagesResult></p></div>
+<div id=pagesPanel hidden><details id=storageOptions><summary>Markdown storage</summary><p>One page per day and one Routines.md in /Nocket/Pages. Quick notes stay separate. Make a computer Backup first. After conversion, older firmware sees only the original records. Keep the new files intact, including hidden comments and the unlabelled dot.</p><button hidden id=convertPages>Convert to Markdown</button></details><p role=status id=pagesResult></p></div>
 <p>Keep a temporary copy on this device. Your originals stay on the X4.</p>
 <small>Up to 40 recent or undated notes and 1 MiB of text per browser. Expires after 14 days and is cleared when Nooket next runs. Anyone using this browser profile can read it. Drafts stay in this tab.</small>
 <div class=line><button id=saveLocal class=primary>Sync with X4</button><button id=readLocal>Open copy</button><button id=forgetLocal>Clear copy</button></div>
@@ -715,7 +720,7 @@ if(location.hash==='#welcome'||!location.hash){
 <p id=printWarnings role=status></p><button class=primary id=printPocket>Print or save PDF</button></div></div>
 <details><summary>Full A4 sheet · cut and fold</summary><p>Landscape · 100% scale · no margins or headers. The top row is upside down for folding.</p><div id=paperPreview></div></details>
 </dialog>
-<footer><span>Nooket &nbsp; / &nbsp; 0.25 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
+<footer><span>Nooket &nbsp; / &nbsp; 0.25 web</span><span>Drafts stay in this tab. Transfers use local Wi-Fi.</span><a href="./install/?v=0250a">Install &amp; update ↗</a></footer></main><div id=printSheet></div>
 <script>
 // QR Model 2, byte mode, medium recovery, versions 1–17. Coordinates start at top left.
 function qr(text,mask=0){
@@ -1002,7 +1007,7 @@ async function convertPages(){
  for(const [p,data] of source)pageAssert(again.source.has(p)&&sameBytes(data,again.source.get(p)));
  await check(true);await guard();
  await stageNew('/Nocket/System','pages-v1.ready',enc.encode(signature));
- pageMode=2;closeLibrary();discardLoaded();resetBackup();$('convertPages').hidden=true;
+ pageMode=2;setupView();closeLibrary();discardLoaded();resetBackup();$('convertPages').hidden=true;
  msg.textContent='Markdown active. Close File Transfer, reopen Today, then load from X4 for a fresh copy.';
 }
 $('convertPages').onclick=()=>run(async()=>{try{await convertPages()}catch(e){$('pagesResult').textContent=e.message+' Reconnect to check storage status.'}});
@@ -2840,8 +2845,17 @@ function reader(value){
  let [a,b]=parts.map(Number);
  return a===10||a===192&&b===168||a===172&&b>=16&&b<=31?'http://'+h:''
 }
+function setupView(){
+ const direct=location.hash==='#setup',panel=$('setupSteps');
+ panel.hidden=!direct&&pageMode!==1;
+ if(direct)panel.open=true;
+ $('setupActions').hidden=pageMode!==1;
+ $('setupHint').textContent=pageMode===2?'Daily Markdown active. Exit File Transfer and check Today.':pageMode===1?'Reader connected. Quick notes will stay separate.':ready?'Check your firmware version before converting.':'On the X4, refresh the library once in Settings → Library. Reopen File Transfer and connect above.';
+}
+$('setupBackup').onclick=()=>tab(5);
+$('setupConvert').onclick=()=>{tab(7);$('storageOptions').open=true;$('pagesPanel').scrollIntoView({block:'nearest'})};
 function reset(){pageMode=0;$('pagesPanel').hidden=true;flowReady=false;plannerReady=false;if(deviceAt)closeLibrary();
- clearBooks();resetBackup();weekRoot='';if(focusWeek){pendingDays.clear();showPriorities();showRhythms(weeklyModel().rhythms)}$('pairLabel').textContent='Connect X4';clockReady=false;ready=false;v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
+ clearBooks();resetBackup();weekRoot='';if(focusWeek){pendingDays.clear();showPriorities();showRhythms(weeklyModel().rhythms)}$('pairLabel').textContent='Connect X4';clockReady=false;ready=false;setupView();v10=false;nocket=false;root='';files=[];$('items').replaceChildren();$('zip').hidden=true;
  $('connection').textContent='Offline editor';$('connect').textContent='Connect';
  let addr=reader($('ip').value);
  $('checkReader').hidden=!addr;
@@ -2861,7 +2875,7 @@ $('pairForm').onsubmit=e=>{
  if(info?.firmwareFamily!=='crosspoint'||info.device!=='X4')throw Error('Wrong reader');
  nocket=/(?:^|-)nocket-\d/i.test(String(info.version));v10=nocket&&/nocket-(?:0\.(?:1\d|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));plannerReady=/nocket-(?:0\.(?:1[3-9]|[2-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));flowReady=/nocket-(?:0\.(?:2[1-9]|[3-9]\d|\d{3,})\.|[1-9])/i.test(String(info.version));ready=true;$('connection').textContent=info.device+' • '+info.version+' / Connected';$('connect').textContent='Reconnect';
  pageMode=[1,2].includes(info.nooketPages)?info.nooketPages:0;
- $('pagesPanel').hidden=!pageMode;$('convertPages').hidden=pageMode!==1;$('pagesResult').textContent=pageMode===2?'Daily Markdown active':'';
+ setupView();$('pagesPanel').hidden=!pageMode;$('convertPages').hidden=pageMode!==1;$('pagesResult').textContent=pageMode===2?'Daily Markdown active':'';
  clockReady=nocket&&info.nooketClock===1;
  const dateStatus=await syncClock();
  if(dateStatus)$('connection').textContent+=' · '+dateStatus;
@@ -2913,7 +2927,7 @@ $('dismiss').onclick=()=>{dismiss();tab(6);$('weekNow').focus({preventScroll:tru
 $('nookPaper').onclick=()=>{dismiss();tab(6);$('editFold').focus({preventScroll:true});openFold(0)};
 $('nookReader').onclick=dismiss;
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))dismiss()});
-window.addEventListener('hashchange',()=>{if(location.hash==='#welcome')openNook();else if(!$('welcome').hidden)dismiss()});
+window.addEventListener('hashchange',()=>{if(location.hash==='#setup'){dismiss();setupView();tab(5)}else if(location.hash==='#welcome')openNook();else if(!$('welcome').hidden)dismiss()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('welcome').hidden)$('dismiss').click()});
 backupLabel();void expireCache();
 if(typeof window.addEventListener==='function'){
@@ -2921,5 +2935,5 @@ if(typeof window.addEventListener==='function'){
  setInterval(expireCache,60000);
 }
 if(typeof window.addEventListener==='function')startWeek();
-tab(({'#journal':9,'#books':8,'#sync':7,'#write':0,'#wallet':3,'#backup':5})[location.hash]??6);reset();
+tab(({'#journal':9,'#books':8,'#sync':7,'#write':0,'#wallet':3,'#backup':5,'#setup':5})[location.hash]??6);reset();setupView();
 </script></html>
